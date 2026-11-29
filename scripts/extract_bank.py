@@ -31,7 +31,9 @@ for r in ov[1:17]:
                      'VDL': num(r[6]), 'NII': num(r[7]), 'NoII': num(r[8]), 'TOI': num(r[9]),
                      'PBT': num(r[10]), 'PBT_YoY': num(r[11])})
 
-banks = [{'code': c, 'name': names.get(c, c), 'segment': seg.get(c, ''), 'focus': focus.get(c, '')}
+FULL_NAMES = {"VCB": "Ngân hàng TMCP Ngoại thương Việt Nam", "BID": "Ngân hàng TMCP Đầu tư và Phát triển Việt Nam", "CTG": "Ngân hàng TMCP Công Thương Việt Nam", "TCB": "Ngân hàng TMCP Kỹ Thương Việt Nam", "VPB": "Ngân hàng TMCP Việt Nam Thịnh Vượng", "MBB": "Ngân hàng TMCP Quân đội", "ACB": "Ngân hàng TMCP Á Châu", "HDB": "Ngân hàng TMCP Phát triển TP. Hồ Chí Minh", "STB": "Ngân hàng TMCP Sài Gòn Thương Tín", "SHB": "Ngân hàng TMCP Sài Gòn – Hà Nội", "LPB": "Ngân hàng TMCP Lộc Phát Việt Nam", "VIB": "Ngân hàng TMCP Quốc tế Việt Nam", "TPB": "Ngân hàng TMCP Tiên Phong", "EIB": "Ngân hàng TMCP Xuất Nhập khẩu Việt Nam", "MSB": "Ngân hàng TMCP Hàng Hải Việt Nam", "OCB": "Ngân hàng TMCP Phương Đông"}
+
+banks = [{'code': c, 'name': FULL_NAMES.get(c, names.get(c, c)), 'segment': seg.get(c, ''), 'focus': focus.get(c, '')}
          for c in [s['code'] for s in snapshot]]
 codes = [b['code'] for b in banks]
 

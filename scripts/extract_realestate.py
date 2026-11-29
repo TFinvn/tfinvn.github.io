@@ -145,7 +145,8 @@ ng = list(wb['Ngành'].iter_rows(values_only=True))
 supply = [{'label': r[0], 'open': num(r[1]), 'sold': num(r[2])} for r in ng[5:8] if r[0]]
 rates = [{'label': r[0], 'low': num(r[1]), 'high': num(r[2])} for r in ng[14:] if r[0]]
 
-entities = [{'code': c, 'name': NAMES[c], 'segment': '', 'focus': ''} for c in codes]
+FULL_NAMES = {"DIG": "Tổng CTCP Đầu tư Phát triển Xây dựng", "NLG": "CTCP Đầu tư Nam Long", "NVL": "CTCP Tập đoàn Đầu tư Địa ốc No Va", "KDH": "CTCP Đầu tư và Kinh doanh Nhà Khang Điền", "PDR": "CTCP Phát triển Bất động sản Phát Đạt", "DXG": "CTCP Tập đoàn Đất Xanh", "HDC": "CTCP Phát triển Nhà Bà Rịa – Vũng Tàu", "HDG": "CTCP Tập đoàn Hà Đô", "NTL": "CTCP Phát triển Đô thị Từ Liêm", "CEO": "CTCP Tập đoàn C.E.O", "IDJ": "CTCP Đầu tư IDJ Việt Nam", "VHM": "CTCP Vinhomes", "TCH": "CTCP Đầu tư Dịch vụ Tài chính Hoàng Huy"}
+entities = [{'code': c, 'name': FULL_NAMES.get(c, NAMES[c]), 'segment': '', 'focus': ''} for c in codes]
 out = {'sector': 'realestate', 'asOf': quarters[-1], 'entities': entities, 'quarters': quarters,
        'years': years, 'categories': categories, 'meta': meta, 'series': seriesQ, 'seriesY': seriesY,
        'safety': safety, 'projects': projects, 'portfolio': portfolio, 'supply': supply, 'rates': rates}

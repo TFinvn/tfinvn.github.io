@@ -104,7 +104,8 @@ for c in codes:
         snap[c] = {'code': c, 'VCSH': e, 'MARGIN': m, 'MARGIN_VCSH': (m / e) if m and e else None,
                    'FVTPL': lastv('FVTPL', c), 'HTM': lastv('HTM', c), 'AFS': lastv('AFS', c)}
 
-entities = [{'code': c, 'name': names.get(c, c), 'segment': seg.get(c, ''), 'focus': ''} for c in codes]
+FULL_NAMES = {"SSI": "CTCP Chứng khoán SSI", "VND": "CTCP Chứng khoán VNDIRECT", "HCM": "CTCP Chứng khoán Thành phố Hồ Chí Minh", "VCI": "CTCP Chứng khoán Vietcap", "VIX": "CTCP Chứng khoán VIX", "MBS": "CTCP Chứng khoán MB", "FTS": "CTCP Chứng khoán FPT", "SHS": "CTCP Chứng khoán Sài Gòn – Hà Nội", "BSI": "CTCP Chứng khoán BIDV", "DSE": "CTCP Chứng khoán DNSE", "CTS": "CTCP Chứng khoán Ngân hàng Công thương Việt Nam", "VDS": "CTCP Chứng khoán Rồng Việt", "ORS": "CTCP Chứng khoán Tiên Phong", "VCK": "CTCP Chứng khoán VPS", "VPX": "CTCP Chứng khoán VPBank", "TCX": "CTCP Chứng khoán Kỹ Thương", "LPS": "CTCP Chứng khoán LPBank", "KAI": "CTCP Chứng khoán KAFI"}
+entities = [{'code': c, 'name': FULL_NAMES.get(c, names.get(c, c)), 'segment': seg.get(c, ''), 'focus': ''} for c in codes]
 out = {'sector': 'securities', 'asOf': quarters_out[-1], 'entities': entities, 'quarters': quarters_out,
        'categories': categories, 'meta': meta, 'series': series,
        'snapshot': [snap[c] for c in codes if c in snap], 'marketShare': share}

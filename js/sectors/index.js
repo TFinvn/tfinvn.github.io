@@ -1,0 +1,13 @@
+// Danh sách ngành trong mục Số liệu. Thêm ngành mới: tạo file cấu hình + file data/sectors/<key>.json rồi khai báo ở đây.
+import bank from './bank.js';
+import securities from './securities.js';
+import realestate from './realestate.js';
+
+export const SECTORS = [
+  bank,
+  securities,
+  realestate,
+  // Chưa có dữ liệu tổng hợp: hiện trong menu với nhãn "Sắp có"
+  { slug: 'doanh-nghiep-khac', key: 'others', label: 'Các DN còn lại', comingSoon: true },
+];
+export const sectorBySlug = (slug) => SECTORS.find((s) => s.slug === slug);

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Quản trị — TFin</title>
+<link rel="icon" href="assets/img/favicon-64.png" type="image/png">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/admin.css">
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <a class="logo" href="./"><img src="assets/img/tfin-logo.png" alt="TFin"></a>
+    <span class="admin-badge">Quản trị</span>
+    <div class="user"><a href="./" target="_blank" rel="noopener">Xem web ↗</a><button class="linkbtn hidden" id="btn-disconnect" type="button">Ngắt kết nối GitHub</button></div>
+  </div>
+</header>
+
+<main>
+  <!-- Kết nối GitHub (lần đầu trên mỗi máy) -->
+  <section id="gh-setup" class="hidden">
+    <form class="card adm-login" id="gh-form" autocomplete="off">
+      <h2>Kết nối GitHub</h2>
+      <p class="note">Trang quản trị lưu thay đổi thẳng vào kho GitHub của web. Token chỉ được lưu trên trình duyệt của máy này, không gửi đi đâu khác ngoài GitHub.</p>
+      <div class="row2">
+        <label>Tài khoản / tổ chức <input id="gh-owner" required placeholder="tfinvn"></label>
+        <label>Kho (repo) <input id="gh-repo" required placeholder="tfinvn.github.io"></label>
+      </div>
+      <label>Nhánh <input id="gh-branch" value="main" required></label>
+      <label>GitHub token (quyền Contents: Read and write cho kho này) <input id="gh-token" type="password" required></label>
+      <button class="btn" type="submit">Kết nối</button>
+      <div class="err" id="gh-err" role="alert"></div>
+    </form>
+  </section>
+
+  <!-- Hiển thị biểu đồ -->
+  <section id="pane-display" class="hidden">
+    <div class="page-h"><div><h1>Hiển thị biểu đồ</h1><p>Bỏ tick để ẩn. Bấm <b>Lưu thay đổi</b> — web cập nhật sau khoảng 1–3 phút.</p></div></div>
+    <div class="filters"><span class="flabel">Ngành</span><div class="seg" id="disp-sector"></div></div>
+    <div id="disp-body"></div>
+    <div class="savebar" id="savebar">
+      <span id="save-msg">Chưa có thay đổi</span>
+      <button class="btn ghost" id="btn-reset" type="button">Hiện lại tất cả (ngành này)</button>
+      <button class="btn" id="btn-save" type="button" disabled>Lưu thay đổi</button>
+    </div>
+  </section>
+  <div class="toast hidden" id="toast" role="status"></div>
+</main>
+
+<script type="module" src="js/admin.js"></script>
+</body>
+</html>

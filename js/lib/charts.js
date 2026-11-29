@@ -82,6 +82,7 @@ export const lineDs = (label, data, color, dashed) => ({
   type: 'line', label, data, borderColor: color, backgroundColor: color, borderWidth: 2, pointRadius: 0,
   pointHoverRadius: 4, pointHoverBorderWidth: 2, pointHoverBorderColor: C.surface, tension: 0.25, spanGaps: true,
   borderDash: dashed ? [5, 4] : [],
+  order: dashed ? -1 : 0, // đường TB ngành (nét đứt) luôn vẽ đè lên cột
 });
 export const barDs = (label, data, color) => ({
   type: 'bar', label, data, backgroundColor: color, hoverBackgroundColor: color + 'cc', borderRadius: 4,

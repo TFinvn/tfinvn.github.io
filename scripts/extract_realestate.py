@@ -145,7 +145,8 @@ ng = list(wb['Ngành'].iter_rows(values_only=True))
 supply = [{'label': r[0], 'open': num(r[1]), 'sold': num(r[2])} for r in ng[5:8] if r[0]]
 rates = [{'label': r[0], 'low': num(r[1]), 'high': num(r[2])} for r in ng[14:] if r[0]]
 
-FULL_NAMES = {"DIG": "Tổng CTCP Đầu tư Phát triển Xây dựng", "NLG": "CTCP Đầu tư Nam Long", "NVL": "CTCP Tập đoàn Đầu tư Địa ốc No Va", "KDH": "CTCP Đầu tư và Kinh doanh Nhà Khang Điền", "PDR": "CTCP Phát triển Bất động sản Phát Đạt", "DXG": "CTCP Tập đoàn Đất Xanh", "HDC": "CTCP Phát triển Nhà Bà Rịa – Vũng Tàu", "HDG": "CTCP Tập đoàn Hà Đô", "NTL": "CTCP Phát triển Đô thị Từ Liêm", "CEO": "CTCP Tập đoàn C.E.O", "IDJ": "CTCP Đầu tư IDJ Việt Nam", "VHM": "CTCP Vinhomes", "TCH": "CTCP Đầu tư Dịch vụ Tài chính Hoàng Huy"}
+# Tên đầy đủ theo CafeF (29/11/2026)
+FULL_NAMES = {"DIG": "Tổng Công ty Cổ phần Đầu tư Phát triển Xây dựng", "NLG": "Công ty Cổ phần Đầu tư Nam Long", "NVL": "Công ty Cổ phần Tập đoàn Đầu tư Địa ốc No Va", "KDH": "Công ty Cổ phần Đầu tư và Kinh doanh nhà Khang Điền", "PDR": "Công ty Cổ phần Phát triển Bất động sản Phát Đạt", "DXG": "Công ty Cổ phần BLUEMARQ GROUP", "HDC": "Công ty Cổ phần Phát triển nhà Bà Rịa-Vũng Tàu", "HDG": "Công ty Cổ phần Tập đoàn Hà Đô", "NTL": "Công ty Cổ phần Phát triển Đô thị Từ Liêm", "CEO": "Công ty Cổ phần Tập đoàn C.E.O", "IDJ": "Công ty Cổ phần Đầu tư IDJ Việt Nam", "VHM": "Công ty Cổ phần Vinhomes", "TCH": "Công ty Cổ phần Đầu tư Dịch vụ Tài chính Hoàng Huy"}
 entities = [{'code': c, 'name': FULL_NAMES.get(c, NAMES[c]), 'segment': '', 'focus': ''} for c in codes]
 out = {'sector': 'realestate', 'asOf': quarters[-1], 'entities': entities, 'quarters': quarters,
        'years': years, 'categories': categories, 'meta': meta, 'series': seriesQ, 'seriesY': seriesY,

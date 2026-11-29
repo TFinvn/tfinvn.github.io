@@ -1,5 +1,6 @@
 // Trang quản trị TFin (bản GitHub Pages): bật/tắt biểu đồ, lưu thẳng config/display.json vào kho GitHub
 import { $, el } from './lib/dom.js';
+import { initPosts, showList, isDirty } from './admin-posts.js';
 
 const SECTOR_LABEL = { 'ngan-hang': 'Ngân hàng', 'chung-khoan': 'Chứng khoán', 'bat-dong-san': 'Bất động sản', 'doanh-nghiep-khac': 'Các DN còn lại' };
 const FILE = 'config/display.json';
@@ -22,24 +23,39 @@ function guessRepo() { // đoán kho từ địa chỉ web: <owner>.github.io[/<
 }
 const b64decode = (s) => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g, '')), (c) => c.charCodeAt(0)));
 const b64encode = (s) => { const b = new TextEncoder().encode(s); let x = ''; b.forEach((c) => { x += String.fromCharCode(c); }); return btoa(x); };
-async function gh(method, body) {
-  const url = `https://api.github.com/repos/${encodeURIComponent(GH.owner)}/${encodeURIComponent(GH.repo)}/contents/${FILE}` + (method === 'GET' ? `?ref=${encodeURIComponent(GH.branch)}` : '');
+async function gh(method, body, path = FILE) {
+  const url = `https://api.github.com/repos/${encodeURIComponent(GH.owner)}/${encodeURIComponent(GH.repo)}/contents/${path.split('/').map(encodeURIComponent).join('/')}`
+    + (method === 'GET' ? `?ref=${encodeURIComponent(GH.branch)}&t=${Date.now()}` : '');
   const r = await fetch(url, {
     method, cache: 'no-store',
     headers: { Authorization: `Bearer ${GH.token}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' },
     body: body ? JSON.stringify(body) : undefined,
   });
   const j = await r.json().catch(() => ({}));
+  if (r.status === 404 && method === 'GET' && path !== FILE) return null; // file chưa có
   if (r.status === 401) throw new Error('Token không hợp lệ hoặc đã hết hạn.');
   if (r.status === 403) throw new Error('Token chưa có quyền ghi (Contents: Read and write) cho kho này.');
-  if (r.status === 404) throw new Error('Không tìm thấy kho hoặc file cấu hình — kiểm tra tên tài khoản, kho, nhánh.');
-  if (r.status === 409) throw new Error('File vừa được sửa ở nơi khác — tải lại trang rồi chỉnh lại.');
+  if (r.status === 404) throw new Error('Không tìm thấy kho hoặc file — kiểm tra tên tài khoản, kho, nhánh.');
+  if (r.status === 409 || (r.status === 422 && /sha/i.test(j.message || ''))) throw new Error('File vừa được sửa ở nơi khác — tải lại trang rồi làm lại.');
   if (!r.ok) throw new Error(j.message || `GitHub báo lỗi ${r.status}`);
   return j;
 }
+// Đọc/ghi file bất kỳ trong kho — dùng cho Bài viết & Đầu tư
+const api = {
+  async get(path) {
+    const j = await gh('GET', null, path); if (!j) return null;
+    if (j.content == null || (j.encoding === 'none')) { // file > 1MB: lấy qua download_url
+      const t = await fetch(j.download_url, { cache: 'no-store' }).then((x) => x.text()); return { sha: j.sha, text: t };
+    }
+    return { sha: j.sha, text: b64decode(j.content) };
+  },
+  put: (path, b64, sha, message) => gh('PUT', { message, content: b64, branch: GH.branch, ...(sha ? { sha } : {}) }, path),
+  putText: (path, text, sha, message) => api.put(path, b64encode(text), sha, message),
+  del: (path, sha, message) => gh('DELETE', { message, sha, branch: GH.branch }, path),
+};
 
 function showSetup(msg) {
-  $('pane-display').classList.add('hidden'); $('btn-disconnect').classList.add('hidden');
+  ['pane-display', 'pane-posts', 'pane-editor', 'adm-tabs'].forEach((id) => $(id).classList.add('hidden')); $('btn-disconnect').classList.add('hidden');
   $('gh-setup').classList.remove('hidden');
   const g = GH || guessRepo();
   $('gh-owner').value = g.owner || ''; $('gh-repo').value = g.repo || ''; $('gh-branch').value = g.branch || 'main';
@@ -59,7 +75,8 @@ let CFG = {}, SAVED = '', SHA = null, curSector = null;
 async function load() {
   const j = await gh('GET');
   SHA = j.sha; CFG = JSON.parse(b64decode(j.content)); SAVED = JSON.stringify(CFG);
-  $('gh-setup').classList.add('hidden'); $('pane-display').classList.remove('hidden'); $('btn-disconnect').classList.remove('hidden');
+  $('gh-setup').classList.add('hidden'); $('btn-disconnect').classList.remove('hidden'); $('adm-tabs').classList.remove('hidden');
+  showPane(curPane);
   const sectors = Object.keys(CFG).filter((k) => !k.startsWith('_'));
   if (!sectors.includes(curSector)) curSector = sectors[0];
   $('disp-sector').replaceChildren(...sectors.map((s) => {
@@ -130,7 +147,23 @@ $('btn-reset').onclick = () => {
   const walk = (o) => { for (const k of Object.keys(o)) { if (o[k] === false) o[k] = true; else if (typeof o[k] === 'object' && o[k]) walk(o[k]); } };
   walk(CFG[curSector] || {}); render(); updateBar();
 };
-window.addEventListener('beforeunload', (e) => { if (SAVED && countChanges()) { e.preventDefault(); e.returnValue = ''; } });
+window.addEventListener('beforeunload', (e) => { if ((SAVED && countChanges()) || isDirty()) { e.preventDefault(); e.returnValue = ''; } });
+
+/* ================= Chuyển mục: Hiển thị biểu đồ / Bài viết / Đầu tư ================= */
+let curPane = sessionStorage.getItem('tfin_admin_pane') || 'display';
+function showPane(p) {
+  curPane = p; sessionStorage.setItem('tfin_admin_pane', p);
+  $('adm-tabs').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pane === p)));
+  $('pane-display').classList.toggle('hidden', p !== 'display');
+  if (p === 'display') { $('pane-posts').classList.add('hidden'); $('pane-editor').classList.add('hidden'); }
+  else showList(p);
+}
+$('adm-tabs').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-pane]'); if (!b || b.dataset.pane === curPane && b.dataset.pane === 'display') return;
+  if (curPane === 'display' && countChanges()) { toast('Bạn còn thay đổi biểu đồ chưa lưu — bấm “Lưu thay đổi” trước.'); return; }
+  showPane(b.dataset.pane);
+});
+initPosts({ api, toast });
 
 /* ================= Khởi động ================= */
 if (loadGH()) load().catch((e) => showSetup(e.message)); else showSetup();

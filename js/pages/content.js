@@ -8,8 +8,10 @@ export const SECTIONS = {
   'dau-tu': { dir: 'invest', title: 'Đầu tư', intro: 'Ý tưởng đầu tư, danh mục theo dõi và cập nhật định kỳ.', empty: 'Mục Đầu tư đang được xây dựng.' },
 };
 
-async function loadIndex(sec) {
-  const data = await getJSON(`content/${sec.dir}/index.json`).catch(() => []);
+const fresh = () => `t=${Math.floor(Date.now() / 60000)}`; // bài mới đăng hiện ngay, không chờ cache
+
+export async function loadIndex(sec) {
+  const data = await getJSON(`content/${sec.dir}/index.json?${fresh()}`).catch(() => []);
   const items = Array.isArray(data) ? data : (data.items || []);
   return items.slice().sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
 }
@@ -50,7 +52,7 @@ export async function renderItem(root, key, { slug }) {
   const back = root.querySelector('.back'); back.href = `#/${key}`; back.textContent = `← ${sec.title}`;
   root.querySelector('.post-meta').textContent = [p.date && fmtDate(p.date), p.category].filter(Boolean).join(' · ');
   root.querySelector('h1').textContent = p.title;
-  const md = await fetch(`content/${sec.dir}/${encodeURIComponent(slug)}.md`).then((r) => (r.ok ? r.text() : ''));
+  const md = await fetch(`content/${sec.dir}/${encodeURIComponent(slug)}.md?${fresh()}`).then((r) => (r.ok ? r.text() : ''));
   // Nội dung Markdown do TFin tự soạn (không nhận từ người dùng ngoài)
   root.querySelector('.article-body').innerHTML = md ? window.marked.parse(md) : '<p class="note">Nội dung đang được cập nhật.</p>';
 }

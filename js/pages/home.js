@@ -1,8 +1,9 @@
 // TRANG CHỦ: tổng hợp nhanh các ngành + lối vào Bài viết, Đầu tư
-import { el, getJSON } from '../lib/dom.js';
+import { el } from '../lib/dom.js';
 import { fmt, withUnit, qLabel, pctChg, chgHtml, fmtDate } from '../lib/format.js';
 import { SECTORS } from '../sectors/index.js';
 import { loadSector, sumEnt } from './data.js';
+import { loadIndex, SECTIONS } from './content.js';
 
 export async function render(root) {
   document.title = 'TFin — Dữ liệu & phân tích đầu tư';
@@ -42,15 +43,15 @@ export async function render(root) {
     }).catch(() => card.appendChild(el('div', { class: 'sc-meta' }, 'Không tải được dữ liệu')));
   }
 
-  const posts = await getJSON('content/posts/index.json').catch(() => []);
+  const posts = await loadIndex(SECTIONS['bai-viet']);
   const pb = root.querySelector('#home-posts');
   if (!posts.length) pb.appendChild(el('div', { class: 'card empty-sm' }, 'Chưa có bài viết.'));
   posts.slice(0, 3).forEach((p) => pb.appendChild(postItem(p)));
 
-  const inv = await getJSON('content/invest/index.json').catch(() => ({ items: [] }));
+  const inv = await loadIndex(SECTIONS['dau-tu']);
   const ib = root.querySelector('#home-invest');
-  if (!inv.items?.length) ib.appendChild(el('div', { class: 'card empty-sm' }, 'Mục Đầu tư đang được xây dựng.'));
-  (inv.items || []).slice(0, 3).forEach((p) => ib.appendChild(postItem(p, '#/dau-tu/')));
+  if (!inv.length) ib.appendChild(el('div', { class: 'card empty-sm' }, 'Mục Đầu tư đang được xây dựng.'));
+  inv.slice(0, 3).forEach((p) => ib.appendChild(postItem(p, '#/dau-tu/')));
 }
 
 export function postItem(p, base = '#/bai-viet/') {

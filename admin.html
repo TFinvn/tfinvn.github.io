@@ -7,7 +7,7 @@
 <title>Quản trị — TFin</title>
 <link rel="icon" href="assets/img/favicon-64.png" type="image/png">
 <link rel="stylesheet" href="assets/css/style.css">
-<link rel="stylesheet" href="assets/css/admin.css">
+<link rel="stylesheet" href="assets/css/admin.css?v=20261129d">
 </head>
 <body>
 <header class="top">
@@ -35,6 +35,13 @@
     </form>
   </section>
 
+  <!-- Thanh chọn mục quản trị -->
+  <nav class="adm-tabs hidden" id="adm-tabs" aria-label="Mục quản trị">
+    <button type="button" data-pane="display" aria-pressed="true">Hiển thị biểu đồ</button>
+    <button type="button" data-pane="bai-viet" aria-pressed="false">Bài viết</button>
+    <button type="button" data-pane="dau-tu" aria-pressed="false">Đầu tư</button>
+  </nav>
+
   <!-- Hiển thị biểu đồ -->
   <section id="pane-display" class="hidden">
     <div class="page-h"><div><h1>Hiển thị biểu đồ</h1><p>Bỏ tick để ẩn. Bấm <b>Lưu thay đổi</b> — web cập nhật sau khoảng 1–3 phút.</p></div></div>
@@ -46,9 +53,57 @@
       <button class="btn" id="btn-save" type="button" disabled>Lưu thay đổi</button>
     </div>
   </section>
+  <!-- Bài viết / Đầu tư: danh sách -->
+  <section id="pane-posts" class="hidden">
+    <div class="page-h"><div><h1 id="posts-h"></h1><p>Bài đăng xong hiện trên web sau khoảng 1–2 phút.</p></div>
+      <button class="btn" id="btn-new" type="button">+ Viết bài mới</button></div>
+    <div id="posts-list"></div>
+  </section>
+
+  <!-- Soạn bài -->
+  <section id="pane-editor" class="hidden">
+    <div class="page-h"><div><a class="back" href="#" id="ed-back">← Danh sách</a><h1 id="ed-h">Viết bài mới</h1></div></div>
+    <div class="ed-grid">
+      <div class="card ed-form">
+        <label>Tiêu đề <input id="ed-title" maxlength="180" placeholder="VD: Ngành ngân hàng Q3/2026: lợi nhuận tăng 20%"></label>
+        <div class="row3">
+          <label>Chuyên mục <input id="ed-cat" list="ed-cats" placeholder="VD: Ngân hàng"><datalist id="ed-cats"></datalist></label>
+          <label>Ngày đăng <input id="ed-date" type="date"></label>
+          <label>Đường dẫn <input id="ed-slug" placeholder="tu-dong-theo-tieu-de"></label>
+        </div>
+        <label>Tóm tắt (hiện ở danh sách bài) <textarea id="ed-sum" rows="2" maxlength="300"></textarea></label>
+        <div class="ed-tools" id="ed-tools">
+          <button type="button" data-md="h2" title="Tiêu đề lớn">H2</button>
+          <button type="button" data-md="h3" title="Tiêu đề nhỏ">H3</button>
+          <button type="button" data-md="b" title="In đậm (Ctrl+B)"><b>B</b></button>
+          <button type="button" data-md="i" title="In nghiêng (Ctrl+I)"><i>I</i></button>
+          <button type="button" data-md="ul" title="Gạch đầu dòng">• Danh sách</button>
+          <button type="button" data-md="ol" title="Đánh số">1. Danh sách</button>
+          <button type="button" data-md="quote" title="Trích dẫn">❝ Trích</button>
+          <button type="button" data-md="link" title="Chèn link">🔗 Link</button>
+          <button type="button" data-md="table" title="Chèn bảng">▦ Bảng</button>
+          <button type="button" data-md="hr" title="Đường kẻ">― Kẻ</button>
+          <button type="button" data-md="img" title="Chèn ảnh từ máy">🖼 Ảnh</button>
+          <input type="file" id="ed-file" accept="image/*" multiple hidden>
+        </div>
+        <textarea id="ed-body" rows="22" placeholder="Gõ nội dung bài ở đây. Có thể dán thẳng từ Word / Google Docs — định dạng in đậm, tiêu đề, danh sách, bảng được giữ lại. Kéo-thả hoặc dán ảnh vào đây để chèn ảnh."></textarea>
+        <div class="ed-foot">
+          <span id="ed-msg" class="note"></span>
+          <button class="btn ghost danger hidden" id="ed-del" type="button">Xoá bài</button>
+          <button class="btn" id="ed-pub" type="button">Đăng bài</button>
+        </div>
+      </div>
+      <div class="card ed-preview">
+        <div class="post-meta" id="pv-meta"></div>
+        <h1 id="pv-title"></h1>
+        <div class="article-body" id="pv-body"></div>
+      </div>
+    </div>
+  </section>
   <div class="toast hidden" id="toast" role="status"></div>
 </main>
 
-<script type="module" src="js/admin.js"></script>
+<script src="vendor/marked.umd.js"></script>
+<script type="module" src="js/admin.js?v=20261129d"></script>
 </body>
 </html>

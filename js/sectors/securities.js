@@ -1,12 +1,13 @@
 // Cấu hình ngành Chứng khoán
-import { el, tableCard } from '../lib/dom.js?v=202611302158';
-import { fmt, nf2, qLabel } from '../lib/format.js?v=202611302158';
-import { C, draw, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202611302158';
+import { el, tableCard } from '../lib/dom.js?v=202611302206';
+import { fmt, nf2, qLabel } from '../lib/format.js?v=202611302206';
+import { C, draw, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202611302206';
 
 export default {
   slug: 'chung-khoan', key: 'securities', label: 'Chứng khoán', title: 'Toàn cảnh ngành Chứng khoán', ent: 'công ty chứng khoán',
   refLabel: 'TB ngành', note: 'ROE, ROA, biên lợi nhuận tính theo từng quý (chưa quy năm).',
   def: 'SSI', cmp: ['SSI', 'VCK', 'KAI'], cmpMetric: 'Margin spread (%)', rank: 'ROE (%)', lowerBetter: [],
+  combos: [{ bar: 'Dư nợ margin', line: 'Tỷ lệ margin ĐANG CHO VAY (%)', title: 'Dư nợ margin & tỷ lệ margin đang cho vay', lineLabel: 'Tỷ lệ margin đang cho vay' }],
   ovKpis: [], // bỏ ô số liệu toàn ngành (dữ liệu không đủ toàn ngành)
   rankList: ['ROE (%)', 'Biên LNTT (%)', 'Dư nợ margin', 'Margin spread (%)', 'Margin rate (%)', 'Funding cost (%)', 'Take rate môi giới (%)',
     'Tỷ trọng DT môi giới (%)', 'Tự doanh / VCSH', 'Tổng tài sản / VCSH (%)', 'Tăng trưởng LNTT YoY (%)'],

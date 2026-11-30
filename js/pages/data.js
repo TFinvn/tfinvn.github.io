@@ -1,9 +1,9 @@
 // Mục SỐ LIỆU: /so-lieu/<ngành>/<tong-quan|chi-tiet|so-sanh>
-import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202611302158';
-import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202611302158';
-import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202611302158';
-import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202611302158';
-import { navigate, setUrl, link } from '../router.js?v=202611302158';
+import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202611302206';
+import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202611302206';
+import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202611302206';
+import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202611302206';
+import { navigate, setUrl, link } from '../router.js?v=202611302206';
 
 export const TABS = [['tong-quan', 'Tổng quan'], ['chi-tiet', 'Chi tiết'], ['so-sanh', 'So sánh']];
 const cache = {}, ST = {};
@@ -318,8 +318,12 @@ function renderDetail() {
 
   dropCharts('bc-');
   const grid = $('ent-charts'); grid.replaceChildren();
+  const combos = SC.combos || [], comboLines = new Set(combos.map((c) => c.line));
   (cats.find((c) => c.name === st.cat) || { items: [] }).items.forEach((n, i) => {
     const id = 'bc-' + i, unit = unitOf(n);
+    const cb = combos.find((c) => c.bar === n);
+    if (comboLines.has(n) && combos.some((c) => c.line === n && D.series[c.bar] && visibleInd(c.bar))) return; // đã vẽ chung với cột
+    if (cb && D.series[cb.line]) { drawCombo(grid, id, code, cb); return; }
     const v = view(n, code, st.freq, st.range), t = view(n, 'TB', st.freq, st.range);
     const tr = trim(v.labels, [v.values, t.values]);
     if (tr.sets[0].every((x) => x == null)) return;
@@ -395,4 +399,25 @@ function renderCompare() {
     tb.appendChild(row);
   });
   $('cmp-table').replaceChildren(thead, tb);
+}
+
+// Biểu đồ kết hợp: cột (tỷ đồng, trục trái) + đường tỷ lệ (%, trục phải)
+function drawCombo(grid, id, code, cb) {
+  const ub = unitOf(cb.bar), ul = unitOf(cb.line);
+  const b = view(cb.bar, code, st.freq, st.range), l = view(cb.line, code, st.freq, st.range);
+  const tr = trim(b.labels, [b.values, l.values]);
+  if (tr.sets[0].every((x) => x == null) && tr.sets[1].every((x) => x == null)) return;
+  const nb = cb.barLabel || short(cb.bar), nl = cb.lineLabel || short(cb.line);
+  chartCard(grid, id, cb.title, `cột: ${nb} (tỷ đồng, trục trái) · đường: ${nl} (%, trục phải)`,
+    legendItem(C.s[0], nb, 'box') + legendItem(C.s[2], nl, 'line'));
+  const bar = { ...barDs(nb, tr.sets[0], C.s[0]), yAxisID: 'y', order: 1 };
+  const line = { ...lineDs(nl, tr.sets[1], C.s[2]), yAxisID: 'y1', order: 0 };
+  draw(id, {
+    type: 'bar', data: { labels: tr.labels, datasets: [bar, { ...line, type: 'line' }] },
+    options: {
+      interaction: { mode: 'index', intersect: false },
+      scales: { x: xCat, y: axisOpts(ub), y1: { ...axisOpts(ul), position: 'right', grid: { drawOnChartArea: false } } },
+      plugins: { tooltip: { callbacks: { label: (c) => tipLabel(c.dataset.yAxisID === 'y1' ? ul : ub)(c) } } },
+    },
+  }, { head: ['Kỳ', nb + ' (tỷ)', nl], rows: tr.labels.map((x, i) => [x, fmt(tr.sets[0][i], ub), fmt(tr.sets[1][i], ul)]) });
 }

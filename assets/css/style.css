@@ -264,3 +264,4 @@ a.focus-card:hover { border-color: var(--navy-300); transform: translateY(-1px);
 @media (max-width: 1000px) { .about-card summary { flex-wrap: wrap; } .about-more { margin-left: 58px; } }
 .share-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; }
 .share-chips .chip { padding: 4px 10px; font-size: 13px; }
+.share-chips .chip-all { border-style: dashed; }

@@ -1,7 +1,7 @@
 // Cấu hình ngành Bất động sản
-import { el, tableCard } from '../lib/dom.js?v=202611302155';
-import { fmt, nf0 } from '../lib/format.js?v=202611302155';
-import { C, draw, chartCard, barDs, lineDs, axisOpts, xCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202611302155';
+import { el, tableCard } from '../lib/dom.js?v=202611302158';
+import { fmt, nf0 } from '../lib/format.js?v=202611302158';
+import { C, draw, chartCard, barDs, lineDs, axisOpts, xCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202611302158';
 
 const SAFE = (v) => (v > 0 ? '✓ Đạt' : v < 0 ? '✗ Chưa đạt' : '–');
 

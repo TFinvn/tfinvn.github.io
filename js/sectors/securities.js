@@ -1,7 +1,7 @@
 // Cấu hình ngành Chứng khoán
-import { el, tableCard } from '../lib/dom.js?v=202611302155';
-import { fmt, nf2, qLabel } from '../lib/format.js?v=202611302155';
-import { C, draw, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202611302155';
+import { el, tableCard } from '../lib/dom.js?v=202611302158';
+import { fmt, nf2, qLabel } from '../lib/format.js?v=202611302158';
+import { C, draw, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202611302158';
 
 export default {
   slug: 'chung-khoan', key: 'securities', label: 'Chứng khoán', title: 'Toàn cảnh ngành Chứng khoán', ent: 'công ty chứng khoán',
@@ -41,25 +41,30 @@ function overviewExtras(box, D) {
     options: { indexAxis: 'y', scales: { y: yCat, x: axisOpts('%', { beginAtZero: true }) }, plugins: { tooltip: { callbacks: { label: (c) => ` ${fmt(c.parsed.x, '%')} thị phần` } } } },
   }, { head: ['Công ty', ms.periods[L], ms.periods[L - 1], 'Thay đổi'],
     rows: rows.map((r) => [r.k, fmt(r.v, '%'), fmt(r.p, '%'), r.p == null ? '–' : (r.v - r.p >= 0 ? '+' : '−') + nf2.format(Math.abs(r.v - r.p) * 100) + ' điểm %']) });
-  // Diễn biến thị phần: chọn công ty để so (mặc định top 3, tối đa 6)
+  // Diễn biến thị phần: chọn công ty để so (mặc định top 3, có thể chọn tất cả)
   const all = Object.keys(ms.rows).filter((k) => !/^Q\d\/\d{4}$/.test(k) && ms.rows[k].some((x) => x != null))
     .sort((a, b) => (ms.rows[b][L] ?? -1) - (ms.rows[a][L] ?? -1));
   let pick = all.slice(0, 3);
-  const card = chartCard(g, 'ox-share-t', 'Diễn biến thị phần', 'Theo quý · chọn tối đa 6 công ty để so sánh', ' ', true);
+  const PAL = [...C.s, '#5B6B82', '#D4A017', '#2E7D5B', '#B03A6F', '#6C8EBF', '#8C6D46', '#3B3F8F', '#7FA36B'];
+  const col = (k) => PAL[all.indexOf(k) % PAL.length]; // màu cố định theo công ty
+  const card = chartCard(g, 'ox-share-t', 'Diễn biến thị phần', 'Theo quý · bấm tên công ty để thêm/bớt', ' ', true);
   const lg = card.querySelector('.legend'), chips = el('div', { class: 'chips share-chips' });
   card.insertBefore(chips, lg);
   const render = () => {
-    chips.replaceChildren(...all.map((k) => {
+    const allOn = pick.length === all.length;
+    const bAll = el('button', { class: 'chip chip-all', type: 'button', 'aria-pressed': String(allOn) }, allOn ? 'Chỉ top 3' : 'Chọn tất cả');
+    bAll.onclick = () => { pick = allOn ? all.slice(0, 3) : all.slice(); render(); };
+    chips.replaceChildren(bAll, ...all.map((k) => {
       const b = el('button', { class: 'chip', type: 'button', 'aria-pressed': String(pick.includes(k)) }, k);
       b.onclick = () => {
         if (pick.includes(k)) { if (pick.length > 1) pick = pick.filter((x) => x !== k); }
-        else if (pick.length < 6) pick = [...pick, k];
+        else pick = all.filter((x) => pick.includes(x) || x === k);
         render();
       };
       return b;
     }));
-    lg.innerHTML = pick.map((k, i) => legendItem(C.s[i], k)).join('');
-    const sets = pick.map((k, i) => lineDs(k, ms.rows[k], C.s[i]));
+    lg.innerHTML = pick.map((k) => legendItem(col(k), k)).join('');
+    const sets = pick.map((k) => lineDs(k, ms.rows[k], col(k)));
     draw('ox-share-t', {
       type: 'line', data: { labels: ms.periods, datasets: sets },
       options: { interaction: { mode: 'index', intersect: false }, scales: { x: xCat, y: axisOpts('%') }, plugins: { tooltip: { callbacks: { label: tipLabel('%') } } } },

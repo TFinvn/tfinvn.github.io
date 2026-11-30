@@ -8,9 +8,9 @@ import { loadIndex, SECTIONS } from './content.js';
 // Mỗi ngành một "biến số sống còn" — chỉnh nội dung tại đây
 const FOCUS = [
   { slug: 'ngan-hang', label: 'Ngân hàng', lead: 'Chất lượng lợi nhuận đi kèm chất lượng tài sản',
-    metrics: ['Tăng trưởng tín dụng, huy động', 'NIM', 'Nợ xấu và nợ nhóm 2', 'Chất lượng tài sản (LLR bao phủ nợ xấu)'] },
+    metrics: ['Tăng trưởng tín dụng, huy động', 'NIM', 'Nợ xấu và nợ nhóm 2', 'LLR bao phủ nợ xấu'] },
   { slug: 'chung-khoan', label: 'Chứng khoán', lead: 'Lợi nhuận gắn với thanh khoản và quy mô vốn',
-    metrics: ['Môi giới', 'Cho vay margin', 'Tự doanh', 'IB'] },
+    metrics: ['Môi giới', 'Cho vay margin', 'Tự doanh', 'IB (ngân hàng đầu tư)'] },
   { slug: 'bat-dong-san', label: 'Bất động sản', lead: 'Bán hàng đi trước, lợi nhuận theo sau',
     metrics: ['Presales', 'Backlog', 'Người mua trả tiền trước', 'Hàng tồn kho', 'Nợ vay', 'Quỹ đất'] },
   { slug: 'doanh-nghiep-khac', label: 'Sản xuất', lead: 'Tăng trưởng đến từ công suất và giá bán',

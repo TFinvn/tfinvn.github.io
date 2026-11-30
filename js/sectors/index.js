@@ -1,7 +1,7 @@
 // Danh sách ngành trong mục Số liệu. Thêm ngành mới: tạo file cấu hình + file data/sectors/<key>.json rồi khai báo ở đây.
-import bank from './bank.js?v=202611302106';
-import securities from './securities.js?v=202611302106';
-import realestate from './realestate.js?v=202611302106';
+import bank from './bank.js?v=202611302112';
+import securities from './securities.js?v=202611302112';
+import realestate from './realestate.js?v=202611302112';
 
 export const SECTORS = [
   bank,

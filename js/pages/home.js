@@ -1,9 +1,9 @@
 // TRANG CHỦ: tổng hợp nhanh các ngành + lối vào Bài viết, Đầu tư
-import { el } from '../lib/dom.js?v=202611302106';
-import { fmt, withUnit, qLabel, pctChg, chgHtml, fmtDate } from '../lib/format.js?v=202611302106';
-import { SECTORS } from '../sectors/index.js?v=202611302106';
-import { loadSector, sumEnt } from './data.js?v=202611302106';
-import { loadIndex, SECTIONS } from './content.js?v=202611302106';
+import { el } from '../lib/dom.js?v=202611302112';
+import { fmt, withUnit, qLabel, pctChg, chgHtml, fmtDate } from '../lib/format.js?v=202611302112';
+import { SECTORS } from '../sectors/index.js?v=202611302112';
+import { loadSector, sumEnt } from './data.js?v=202611302112';
+import { loadIndex, SECTIONS } from './content.js?v=202611302112';
 
 // Mỗi ngành một "biến số sống còn" — chỉnh nội dung tại đây
 const FOCUS = [
@@ -24,7 +24,7 @@ export async function render(root) {
   <main class="home">
     <section class="hero">
       <div>
-        <div class="hero-eyebrow">TFin · Trust · Finance · Independence</div>
+        <div class="hero-eyebrow">Trust · Finance · Independence</div>
         <p>Số liệu tài chính các ngành niêm yết được tổng hợp mỗi quý, trình bày bằng biểu đồ trực quan, so sánh được giữa các doanh nghiệp.</p>
         <div class="hero-cta"><a class="btn" href="#/so-lieu/ngan-hang">Xem số liệu</a><a class="btn ghost" href="#/bai-viet">Đọc bài viết</a></div>
       </div>

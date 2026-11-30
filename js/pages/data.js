@@ -1,9 +1,9 @@
 // Mục SỐ LIỆU: /so-lieu/<ngành>/<tong-quan|chi-tiet|so-sanh>
-import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202611302138';
-import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202611302138';
-import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202611302138';
-import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202611302138';
-import { navigate, setUrl, link } from '../router.js?v=202611302138';
+import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202611302146';
+import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202611302146';
+import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202611302146';
+import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202611302146';
+import { navigate, setUrl, link } from '../router.js?v=202611302146';
 
 export const TABS = [['tong-quan', 'Tổng quan'], ['chi-tiet', 'Chi tiết'], ['so-sanh', 'So sánh']];
 const cache = {}, ST = {};
@@ -182,7 +182,7 @@ function renderComingSoon(root, sc) {
 function renderOverview() {
   $('ov-title').textContent = SC.title;
   $('ov-sub').textContent = `${D.entities.length} ${SC.ent} · dữ liệu ${lastQ()}`;
-  $('rank-legend').innerHTML = legendItem(C.s[0], SC.ent[0].toUpperCase() + SC.ent.slice(1), 'box') + legendItem(C.ref, SC.refLabel, 'dash');
+  $('rank-legend').innerHTML = legendItem(C.s[0], SC.ent[0].toUpperCase() + SC.ent.slice(1), 'box'); // bỏ TB ngành: dữ liệu không đủ toàn ngành
   const lb = LB();
   $('ov-kpis').classList.toggle('hidden', !SC.ovKpis.length || !show('Tổng quan', 'Ô số liệu'));
   $('card-rank').classList.toggle('hidden', !show('Tổng quan', 'Xếp hạng theo chỉ số'));
@@ -239,7 +239,7 @@ function renderRank() {
     type: 'bar', data: { labels: rows.map((r) => r.code), datasets: [{ ...barDs(short(n), rows.map((r) => r.v), C.s[0]), maxBarThickness: 18 }] },
     options: {
       indexAxis: 'y', layout: { padding: { top: 18 } }, scales: { y: yCat, x: axisOpts(unit) },
-      plugins: { refLine: { value: tb, label: `${SC.refLabel} ${fmt(tb, unit)}` }, tooltip: { callbacks: { label: (c) => ` ${fmt(c.parsed.x, unit)}   ${short(n)}` } } },
+      plugins: { tooltip: { callbacks: { label: (c) => ` ${fmt(c.parsed.x, unit)}   ${short(n)}` } } },
       onClick: (_, els) => { if (els.length) openEnt(rows[els[0].index].code); },
     },
   });
@@ -302,7 +302,7 @@ function renderDetail() {
     const u = unitOf(n), v = last(n, code), v4 = last(n, code, 4), tb = last(n, 'TB');
     const chg = u === '%' ? chgHtml(v4 == null || v == null ? null : v - v4, 'pp', lb.has(n)) : chgHtml(pctChg(v, v4), '%', lb.has(n));
     const lbl = (SC.kpiLabels || {})[n] || short(n);
-    return kpiCard(u === 'tỷ' ? `${lbl} ${lastQ()}` : lbl, withUnit(v, u), `YoY ${chg}<br>${SC.refLabel} ${withUnit(tb, u)}`);
+    return kpiCard(u === 'tỷ' ? `${lbl} ${lastQ()}` : lbl, withUnit(v, u), `YoY ${chg}`);
   }));
 
   const cats = visibleCats();
@@ -321,13 +321,12 @@ function renderDetail() {
     if (tr.sets[0].every((x) => x == null)) return;
     const isLine = unit !== 'tỷ';
     const sub = ({ 'tỷ': 'tỷ đồng', 'đ': 'đồng', x: 'lần' }[unit] || 'tỷ lệ') + (v.yearly && st.freq === 'Q' ? ' · số liệu theo năm' : '') + (lb.has(n) ? ' · thấp hơn là tốt hơn' : '');
-    chartCard(grid, id, short(n), sub, legendItem(C.s[0], code, isLine ? 'line' : 'box') + legendItem(C.ref, SC.refLabel, 'dash'));
+    chartCard(grid, id, short(n), sub, legendItem(C.s[0], code, isLine ? 'line' : 'box'));
     const main = isLine ? lineDs(code, tr.sets[0], C.s[0]) : barDs(code, tr.sets[0], C.s[0]);
-    const ref = lineDs(SC.refLabel, tr.sets[1], C.ref, true);
     draw(id, {
-      type: isLine ? 'line' : 'bar', data: { labels: tr.labels, datasets: [main, ref] },
+      type: isLine ? 'line' : 'bar', data: { labels: tr.labels, datasets: [main] },
       options: { interaction: { mode: 'index', intersect: false }, scales: { x: xCat, y: axisOpts(unit) }, plugins: { tooltip: { callbacks: { label: tipLabel(unit) } } } },
-    }, seriesTable(tr.labels, [main, ref], unit));
+    }, seriesTable(tr.labels, [main], unit));
   });
 
   dropCharts('dx-'); const ex = $('dt-extras'); ex.replaceChildren();
@@ -373,14 +372,13 @@ function renderCompare() {
   const t = view(n, 'TB', 'Q', st.cmpRange);
   const tr = trim(t.labels, [...st.cmp.map((code) => view(n, code, 'Q', st.cmpRange).values), t.values]);
   const sets = st.cmp.map((code, i) => lineDs(code, tr.sets[i], C.s[st.cmpColor[code]]));
-  sets.push(lineDs(SC.refLabel, tr.sets[tr.sets.length - 1], C.ref, true));
-  $('cmp-legend').innerHTML = st.cmp.map((c) => legendItem(C.s[st.cmpColor[c]], c)).join('') + legendItem(C.ref, SC.refLabel, 'dash');
+  $('cmp-legend').innerHTML = st.cmp.map((c) => legendItem(C.s[st.cmpColor[c]], c)).join('');
   draw('cmp-chart', {
     type: 'line', data: { labels: tr.labels, datasets: sets },
     options: { interaction: { mode: 'index', intersect: false }, scales: { x: xCat, y: axisOpts(unit) }, plugins: { tooltip: { callbacks: { label: tipLabel(unit) } } } },
   }, seriesTable(tr.labels, sets, unit));
 
-  const cols = [...st.cmp, 'TB'], thead = el('thead'), trh = el('tr');
+  const cols = [...st.cmp], thead = el('thead'), trh = el('tr');
   trh.appendChild(el('th', { class: 'l' }, `Chỉ số (${lastQ()})`));
   cols.forEach((c) => trh.appendChild(el('th', {}, c === 'TB' ? SC.refLabel : c)));
   thead.appendChild(trh);

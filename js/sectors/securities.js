@@ -1,14 +1,13 @@
 // Cấu hình ngành Chứng khoán
-import { el, tableCard } from '../lib/dom.js?v=202611302112';
-import { fmt, nf2, qLabel } from '../lib/format.js?v=202611302112';
-import { C, draw, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202611302112';
+import { el, tableCard } from '../lib/dom.js?v=202611302130';
+import { fmt, nf2, qLabel } from '../lib/format.js?v=202611302130';
+import { C, draw, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202611302130';
 
 export default {
   slug: 'chung-khoan', key: 'securities', label: 'Chứng khoán', title: 'Toàn cảnh ngành Chứng khoán', ent: 'công ty chứng khoán',
   refLabel: 'TB ngành', note: 'ROE, ROA, biên lợi nhuận tính theo từng quý (chưa quy năm).',
   def: 'SSI', cmp: ['SSI', 'VCK', 'KAI'], cmpMetric: 'Margin spread (%)', rank: 'ROE (%)', lowerBetter: [],
-  ovKpis: [{ sum: 'Dư nợ margin', label: 'Dư nợ margin toàn ngành' }, { snapSum: 'PBT', prev: 'PBT_LY', label: 'LNTT toàn ngành' },
-    { tb: 'ROE (%)', label: 'ROE quý trung bình ngành' }, { tb: 'Margin spread (%)' }],
+  ovKpis: [], // bỏ ô số liệu toàn ngành (dữ liệu không đủ toàn ngành)
   rankList: ['ROE (%)', 'Biên LNTT (%)', 'Dư nợ margin', 'Margin spread (%)', 'Margin rate (%)', 'Funding cost (%)', 'Take rate môi giới (%)',
     'Tỷ trọng DT môi giới (%)', 'Tự doanh / VCSH', 'Tổng tài sản / VCSH (%)', 'Tăng trưởng LNTT YoY (%)'],
   ovChart: { name: 'Dư nợ margin', title: 'Dư nợ margin toàn ngành theo quý', sub: 'Tổng các công ty chứng khoán, tỷ đồng' },

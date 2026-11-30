@@ -1,7 +1,7 @@
 // Cấu hình ngành Ngân hàng
-import { el } from '../lib/dom.js?v=202611302112';
-import { nf0 } from '../lib/format.js?v=202611302112';
-import { C, draw, chartCard, barDs, axisOpts, xCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202611302112';
+import { el } from '../lib/dom.js?v=202611302130';
+import { nf0 } from '../lib/format.js?v=202611302130';
+import { C, draw, chartCard, barDs, axisOpts, xCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202611302130';
 
 export default {
   slug: 'ngan-hang', key: 'bank', label: 'Ngân hàng', title: 'Toàn cảnh ngành Ngân hàng', ent: 'ngân hàng',
@@ -9,7 +9,7 @@ export default {
   def: 'MBB', cmp: ['MBB', 'TCB', 'VPB'], cmpMetric: 'ROE (%)', rank: 'ROE (%)',
   lowerBetter: ['NPL (%)', 'CIR (%)', 'COF (%)', 'Nợ nhóm 2 (%)', 'Nợ xấu hình thành mới (%)', 'Chi phí dự phòng / TOI (%)',
     'Nợ dưới tiêu chuẩn (%)', 'Nợ nghi ngờ (%)', 'Nợ có khả năng mất vốn (%)'],
-  ovKpis: [{ sum: 'Lợi nhuận trước thuế (PBT)', label: 'LNTT toàn ngành' }, { tb: 'ROE (%)' }, { tb: 'NIM (%)' }, { tb: 'NPL (%)' }],
+  ovKpis: [], // bỏ ô số liệu toàn ngành (dữ liệu không đủ toàn ngành)
   rankList: ['ROE (%)', 'NIM (%)', 'CASA (%)', 'Lợi nhuận trước thuế (PBT)', 'Tăng trưởng tín dụng YTD (%)', 'NPL (%)', 'Nợ nhóm 2 (%)', 'CIR (%)', 'COF (%)', 'LLR (%)'],
   ovChart: { name: 'Lợi nhuận trước thuế (PBT)', title: 'Lợi nhuận trước thuế toàn ngành theo quý', sub: 'Tổng các ngân hàng, tỷ đồng' },
   cols: [

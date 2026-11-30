@@ -1,9 +1,9 @@
 // Mục SỐ LIỆU: /so-lieu/<ngành>/<tong-quan|chi-tiet|so-sanh>
-import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202611302130';
-import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202611302130';
-import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202611302130';
-import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202611302130';
-import { navigate, setUrl, link } from '../router.js?v=202611302130';
+import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202611302138';
+import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202611302138';
+import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202611302138';
+import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202611302138';
+import { navigate, setUrl, link } from '../router.js?v=202611302138';
 
 export const TABS = [['tong-quan', 'Tổng quan'], ['chi-tiet', 'Chi tiết'], ['so-sanh', 'So sánh']];
 const cache = {}, ST = {};
@@ -48,7 +48,7 @@ const TEMPLATE = `
       <span class="flabel">Khoảng</span>
       <div class="seg" id="range-seg"><button data-v="3">3 năm</button><button data-v="5">5 năm</button><button data-v="99">Tất cả</button></div>
     </div>
-    <div class="bank-h"><h2 id="ent-name"></h2><span class="tag" id="ent-seg"></span><span class="tag" id="ent-focus"></span></div>
+    <div class="bank-h"><h2 id="ent-name"></h2></div>
     <div class="grid g6" id="ent-kpis"></div>
     <div class="filters" style="margin-top:20px"><span class="flabel">Nhóm chỉ số</span><div class="chips" id="cat-chips"></div></div>
     <div class="grid g3" id="ent-charts"></div>
@@ -296,8 +296,6 @@ function renderDetail() {
   segControl($('freq-seg'), st.freq, (v) => { st.freq = v; renderDetail(); });
   segControl($('range-seg'), st.range, (v) => { st.range = +v; renderDetail(); });
   $('ent-name').textContent = `${b.code} · ${b.name}`;
-  $('ent-seg').textContent = b.segment; $('ent-seg').classList.toggle('hidden', !b.segment);
-  $('ent-focus').textContent = b.focus ? 'Trọng tâm: ' + b.focus : ''; $('ent-focus').classList.toggle('hidden', !b.focus);
 
   $('ent-kpis').classList.toggle('hidden', !show('Chi tiết', 'Ô số liệu'));
   $('ent-kpis').replaceChildren(...SC.kpis.filter((n) => D.series[n]).map((n) => {

@@ -1,7 +1,7 @@
 // Cấu hình ngành Chứng khoán
-import { el, tableCard } from '../lib/dom.js?v=202611302146';
-import { fmt, nf2, qLabel } from '../lib/format.js?v=202611302146';
-import { C, draw, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202611302146';
+import { el, tableCard } from '../lib/dom.js?v=202611302150';
+import { fmt, nf2, qLabel } from '../lib/format.js?v=202611302150';
+import { C, draw, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202611302150';
 
 export default {
   slug: 'chung-khoan', key: 'securities', label: 'Chứng khoán', title: 'Toàn cảnh ngành Chứng khoán', ent: 'công ty chứng khoán',
@@ -10,7 +10,6 @@ export default {
   ovKpis: [], // bỏ ô số liệu toàn ngành (dữ liệu không đủ toàn ngành)
   rankList: ['ROE (%)', 'Biên LNTT (%)', 'Dư nợ margin', 'Margin spread (%)', 'Margin rate (%)', 'Funding cost (%)', 'Take rate môi giới (%)',
     'Tỷ trọng DT môi giới (%)', 'Tự doanh / VCSH', 'Tổng tài sản / VCSH (%)', 'Tăng trưởng LNTT YoY (%)'],
-  ovChart: { name: 'Dư nợ margin', title: 'Dư nợ margin toàn ngành theo quý', sub: 'Tổng các công ty chứng khoán, tỷ đồng' },
   cols: [
     { k: 'TTS', h: 'Tổng TS (tỷ)', snap: 'TTS', u: 'tỷ' }, { k: 'VCSH', h: 'VCSH (tỷ)', snap: 'VCSH', u: 'tỷ' },
     { k: 'MARGIN', h: 'Dư nợ margin (tỷ)', snap: 'MARGIN', u: 'tỷ' }, { k: 'MARGIN_VCSH', h: 'Margin/VCSH', snap: 'MARGIN_VCSH', u: '%' },

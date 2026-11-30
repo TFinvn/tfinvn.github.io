@@ -1,7 +1,7 @@
 // Cấu hình ngành Ngân hàng
-import { el } from '../lib/dom.js?v=202611302146';
-import { nf0 } from '../lib/format.js?v=202611302146';
-import { C, draw, chartCard, barDs, axisOpts, xCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202611302146';
+import { el } from '../lib/dom.js?v=202611302150';
+import { nf0 } from '../lib/format.js?v=202611302150';
+import { C, draw, chartCard, barDs, axisOpts, xCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202611302150';
 
 export default {
   slug: 'ngan-hang', key: 'bank', label: 'Ngân hàng', title: 'Toàn cảnh ngành Ngân hàng', ent: 'ngân hàng',
@@ -11,7 +11,6 @@ export default {
     'Nợ dưới tiêu chuẩn (%)', 'Nợ nghi ngờ (%)', 'Nợ có khả năng mất vốn (%)'],
   ovKpis: [], // bỏ ô số liệu toàn ngành (dữ liệu không đủ toàn ngành)
   rankList: ['ROE (%)', 'NIM (%)', 'CASA (%)', 'Lợi nhuận trước thuế (PBT)', 'Tăng trưởng tín dụng YTD (%)', 'NPL (%)', 'Nợ nhóm 2 (%)', 'CIR (%)', 'COF (%)', 'LLR (%)'],
-  ovChart: { name: 'Lợi nhuận trước thuế (PBT)', title: 'Lợi nhuận trước thuế toàn ngành theo quý', sub: 'Tổng các ngân hàng, tỷ đồng' },
   cols: [
     { k: 'TTS', h: 'Tổng TS (tỷ)', snap: 'TTS', u: 'tỷ' }, { k: 'CV', h: 'Cho vay KH (tỷ)', snap: 'CV', u: 'tỷ' },
     { k: 'PBT', h: 'LNTT quý (tỷ)', snap: 'PBT', u: 'tỷ' }, { k: 'PBT_YoY', h: 'LNTT YoY', snap: 'PBT_YoY', u: 'chg' },

@@ -1,9 +1,9 @@
 // Mục SỐ LIỆU: /so-lieu/<ngành>/<tong-quan|chi-tiet|so-sanh>
-import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202611302146';
-import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202611302146';
-import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202611302146';
-import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202611302146';
-import { navigate, setUrl, link } from '../router.js?v=202611302146';
+import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202611302150';
+import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202611302150';
+import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202611302150';
+import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202611302150';
+import { navigate, setUrl, link } from '../router.js?v=202611302150';
 
 export const TABS = [['tong-quan', 'Tổng quan'], ['chi-tiet', 'Chi tiết'], ['so-sanh', 'So sánh']];
 const cache = {}, ST = {};
@@ -186,9 +186,10 @@ function renderOverview() {
   const lb = LB();
   $('ov-kpis').classList.toggle('hidden', !SC.ovKpis.length || !show('Tổng quan', 'Ô số liệu'));
   $('card-rank').classList.toggle('hidden', !show('Tổng quan', 'Xếp hạng theo chỉ số'));
-  $('card-ovc').classList.toggle('hidden', !show('Tổng quan', 'Biểu đồ tổng theo quý'));
+  $('card-ovc').classList.toggle('hidden', !SC.ovChart || !show('Tổng quan', 'Biểu đồ tổng theo quý')); // bỏ biểu đồ cộng toàn ngành: dữ liệu không đại diện ngành
+  document.querySelector('.ov-main').classList.toggle('g2', !$('card-ovc').classList.contains('hidden'));
   $('ov-table-block').classList.toggle('hidden', !show('Tổng quan', 'Bảng chỉ số'));
-  document.querySelector('.ov-main').classList.toggle('hidden', !show('Tổng quan', 'Xếp hạng theo chỉ số') && !show('Tổng quan', 'Biểu đồ tổng theo quý'));
+  document.querySelector('.ov-main').classList.toggle('hidden', $('card-rank').classList.contains('hidden') && $('card-ovc').classList.contains('hidden'));
   $('ov-kpis').replaceChildren(...SC.ovKpis.map((k) => {
     if (k.sum) {
       const v = sumEnt(D, k.sum), v4 = sumEnt(D, k.sum, 4);
@@ -211,13 +212,16 @@ function renderOverview() {
   sel.value = st.rank; sel.onchange = () => { st.rank = sel.value; renderRank(); };
   renderRank();
 
-  const oc = SC.ovChart, n = Math.min(oc.n || 12, D.quarters.length), Q = D.quarters.slice(-n);
+  const oc = SC.ovChart;
+  if (oc) {
+  const n = Math.min(oc.n || 12, D.quarters.length), Q = D.quarters.slice(-n);
   const tr = trim(Q.map(qLabel), [Q.map((_, i) => sumEnt(D, oc.name, n - 1 - i))]);
   $('ovc-title').textContent = oc.title; $('ovc-sub').textContent = oc.sub;
   draw('ovc-chart', {
     type: 'bar', data: { labels: tr.labels, datasets: [barDs(oc.title, tr.sets[0], C.s[0])] },
     options: { scales: { x: xCat, y: axisOpts('tỷ') }, plugins: { tooltip: { callbacks: { label: (c) => ` ${fmt(c.parsed.y, 'tỷ')} tỷ` } } } },
   }, seriesTable(tr.labels, [{ label: 'Tỷ đồng', data: tr.sets[0] }], 'tỷ'));
+  }
 
   if (SC.overviewExtras) { SC.overviewExtras($('ov-extras'), D); applyHidden($('ov-extras'), 'Tổng quan'); }
 

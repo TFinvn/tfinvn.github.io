@@ -1,7 +1,7 @@
 // Cấu hình ngành Bất động sản
-import { el, tableCard } from '../lib/dom.js?v=202611302146';
-import { fmt, nf0 } from '../lib/format.js?v=202611302146';
-import { C, draw, chartCard, barDs, lineDs, axisOpts, xCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202611302146';
+import { el, tableCard } from '../lib/dom.js?v=202611302150';
+import { fmt, nf0 } from '../lib/format.js?v=202611302150';
+import { C, draw, chartCard, barDs, lineDs, axisOpts, xCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202611302150';
 
 const SAFE = (v) => (v > 0 ? '✓ Đạt' : v < 0 ? '✗ Chưa đạt' : '–');
 
@@ -14,7 +14,6 @@ export default {
   ovKpis: [], // tạm để trống — chờ chốt nội dung (dữ liệu chỉ gồm 13 DN, không đại diện toàn ngành)
   rankList: ['Người mua trả tiền trước', 'Tăng trưởng người mua trả tiền trước (QoQ)', 'Doanh thu thuần', 'Lợi nhuận sau thuế',
     'Hàng tồn kho', 'Hàng tồn kho/Tổng tài sản', 'Tiền mặt/Nợ ngắn hạn', 'Tổng nợ vay/VCSH', 'Nợ phải trả/TTS'],
-  ovChart: { name: 'Người mua trả tiền trước', title: 'Người mua trả tiền trước toàn ngành theo quý', sub: 'Tổng các doanh nghiệp, tỷ đồng · chỉ báo doanh số bán hàng', n: 19 },
   cols: [
     { k: 'name', h: 'Tên', l: true, get: (c, D) => (D.entities.find((e) => e.code === c) || {}).name },
     { k: 'Doanh thu thuần', h: 'Doanh thu quý (tỷ)' }, { k: 'Lợi nhuận sau thuế', h: 'LNST quý (tỷ)' },

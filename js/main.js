@@ -1,11 +1,11 @@
 // Điểm khởi động: khai báo các trang và dựng menu chính
-import { $, el } from './lib/dom.js';
-import { route, fallback, afterChange, resolve, navigate } from './router.js';
-import { SECTORS, sectorBySlug } from './sectors/index.js';
-import * as home from './pages/home.js';
-import * as data from './pages/data.js';
-import * as content from './pages/content.js';
-import { dropCharts } from './lib/charts.js';
+import { $, el } from './lib/dom.js?v=202611302106';
+import { route, fallback, afterChange, resolve, navigate } from './router.js?v=202611302106';
+import { SECTORS, sectorBySlug } from './sectors/index.js?v=202611302106';
+import * as home from './pages/home.js?v=202611302106';
+import * as data from './pages/data.js?v=202611302106';
+import * as content from './pages/content.js?v=202611302106';
+import { dropCharts } from './lib/charts.js?v=202611302106';
 
 const view = $('view');
 const page = (fn) => (p) => { dropCharts(); return fn(p); }; // dọn biểu đồ trang cũ trước khi vẽ trang mới

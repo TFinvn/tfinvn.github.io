@@ -1,6 +1,6 @@
 // Trang quản trị TFin (bản GitHub Pages): bật/tắt biểu đồ, lưu thẳng config/display.json vào kho GitHub
-import { $, el } from './lib/dom.js';
-import { initPosts, showList, isDirty } from './admin-posts.js';
+import { $, el } from './lib/dom.js?v=202611302106';
+import { initPosts, showList, isDirty } from './admin-posts.js?v=202611302106';
 
 const SECTOR_LABEL = { 'ngan-hang': 'Ngân hàng', 'chung-khoan': 'Chứng khoán', 'bat-dong-san': 'Bất động sản', 'doanh-nghiep-khac': 'Các DN còn lại' };
 const FILE = 'config/display.json';

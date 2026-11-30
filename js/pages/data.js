@@ -1,9 +1,9 @@
 // Mục SỐ LIỆU: /so-lieu/<ngành>/<tong-quan|chi-tiet|so-sanh>
-import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js';
-import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js';
-import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js';
-import { SECTORS, sectorBySlug } from '../sectors/index.js';
-import { navigate, setUrl, link } from '../router.js';
+import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202611302106';
+import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202611302106';
+import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202611302106';
+import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202611302106';
+import { navigate, setUrl, link } from '../router.js?v=202611302106';
 
 export const TABS = [['tong-quan', 'Tổng quan'], ['chi-tiet', 'Chi tiết'], ['so-sanh', 'So sánh']];
 const cache = {}, ST = {};

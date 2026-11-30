@@ -12,7 +12,7 @@
       "Biểu đồ chỉ số": {
         "Sinh lời": {
           "NIM (%)": true,
-          "YOEA (%)": true,
+          "YOEA (%)": false,
           "COF (%)": true,
           "CASA (%)": true,
           "CIR (%)": true,
@@ -65,7 +65,7 @@
         }
       },
       "Cổ tức tiền mặt": true,
-      "LNTT: kế hoạch và thực hiện": true
+      "LNTT: kế hoạch và thực hiện": false
     },
     "So sánh": {
       "Biểu đồ so sánh": true,

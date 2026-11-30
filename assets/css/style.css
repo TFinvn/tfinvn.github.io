@@ -262,3 +262,5 @@ a.focus-card:hover { border-color: var(--navy-300); transform: translateY(-1px);
 /* Về TFin luôn nằm ngang (3 ô), chỉ xếp dọc trên điện thoại */
 @media (min-width: 601px) { .about .g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 1000px) { .about-card summary { flex-wrap: wrap; } .about-more { margin-left: 58px; } }
+.share-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; }
+.share-chips .chip { padding: 4px 10px; font-size: 13px; }

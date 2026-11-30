@@ -1,7 +1,7 @@
 // Cấu hình ngành Ngân hàng
-import { el } from '../lib/dom.js?v=202611302150';
-import { nf0 } from '../lib/format.js?v=202611302150';
-import { C, draw, chartCard, barDs, axisOpts, xCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202611302150';
+import { el } from '../lib/dom.js?v=202611302155';
+import { nf0 } from '../lib/format.js?v=202611302155';
+import { C, draw, chartCard, barDs, axisOpts, xCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202611302155';
 
 export default {
   slug: 'ngan-hang', key: 'bank', label: 'Ngân hàng', title: 'Toàn cảnh ngành Ngân hàng', ent: 'ngân hàng',

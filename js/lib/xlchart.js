@@ -1,0 +1,75 @@
+// Vẽ biểu đồ theo định nghĩa lấy từ file Excel: cột / đường / vùng; cụm, chồng, chồng 100%; 2 trục khi khác đơn vị.
+import { fmt } from './format.js?v=202612012059';
+import { C, draw, chartCard, axisOpts, xCat, legendItem } from './charts.js?v=202612012059';
+
+// Bảng màu cố định (đủ cho 16 mã) — mã nào cũng giữ một màu
+export const PAL = [...C.s, '#5B6B82', '#D4A017', '#2E7D5B', '#B03A6F', '#6C8EBF', '#8C6D46', '#3B3F8F', '#7FA36B', '#C0504D', '#4BACC6'];
+const alpha = (hex, a) => hex + Math.round(a * 255).toString(16).padStart(2, '0');
+const UNIT_TXT = { '%': 'tỷ lệ', 'tỷ': 'tỷ đồng', x: 'lần', 'đ': 'đồng' };
+
+/* spec: { title, sub, labels, tall, parts: [{ kind: 'bar'|'line'|'area', grouping, series: [{ name, data, unit, tb }] }] } */
+export function xlDraw(grid, id, spec) {
+  const parts = spec.parts.map((p) => {
+    if (p.grouping !== 'percentStacked') return p;
+    const tot = spec.labels.map((_, i) => p.series.reduce((a, s) => a + Math.abs(s.data[i] ?? 0), 0));
+    return { ...p, series: p.series.map((s) => ({ ...s, unit: '%', raw: s.data, rawUnit: s.unit,
+      data: s.data.map((v, i) => (v == null || !tot[i] ? null : Math.abs(v) / tot[i])) })) };
+  });
+  const all = parts.flatMap((p) => p.series);
+  if (!all.length || all.every((s) => s.data.every((v) => v == null || v === 0))) return null; // không có số liệu -> không vẽ
+  // trục trái = đơn vị của phần cột/vùng đầu tiên; đơn vị khác sang trục phải
+  const u1 = (parts.find((p) => p.kind !== 'line') || parts[0]).series[0].unit;
+  const u2 = all.map((s) => s.unit).find((u) => u !== u1);
+  let ci = 0;
+  const sets = [];
+  parts.forEach((p, pi) => {
+    const stacked = p.grouping === 'stacked' || p.grouping === 'percentStacked';
+    p.series.forEach((s, si) => {
+      const color = s.tb ? C.ref : PAL[ci++ % PAL.length];
+      const yAxisID = s.unit === u1 ? 'y' : 'y1';
+      const base = { label: s.name, data: s.data, unit: s.unit, raw: s.raw, rawUnit: s.rawUnit, yAxisID };
+      if (p.kind === 'bar') {
+        sets.push({ ...base, type: 'bar', backgroundColor: color, hoverBackgroundColor: alpha(color, 0.8), borderRadius: stacked ? 0 : 3,
+          borderWidth: stacked ? { top: 1 } : 0, borderColor: C.surface, maxBarThickness: 30, categoryPercentage: 0.8, barPercentage: 0.9,
+          stack: stacked ? 'b' + pi : 'c' + pi + '-' + si, order: 2 });
+      } else if (p.kind === 'area') {
+        sets.push({ ...base, type: 'line', borderColor: color, backgroundColor: alpha(color, stacked ? 0.75 : 0.25), borderWidth: 1.5,
+          pointRadius: 0, pointHoverRadius: 3, tension: 0.2, spanGaps: true, fill: stacked ? (si === 0 ? 'origin' : '-1') : 'origin',
+          stack: stacked ? 'a' + pi : 'a' + pi + '-' + si, order: 3 });
+      } else {
+        sets.push({ ...base, type: 'line', borderColor: color, backgroundColor: color, borderWidth: 2, pointRadius: 0, pointHoverRadius: 4,
+          pointHoverBorderWidth: 2, pointHoverBorderColor: C.surface, tension: 0.25, spanGaps: true,
+          borderDash: s.tb ? [5, 4] : [], stack: 'l' + pi + '-' + si, order: s.tb ? -1 : 0 });
+      }
+    });
+  });
+  const anyStack = parts.some((p) => p.kind !== 'line' && (p.grouping === 'stacked' || p.grouping === 'percentStacked'));
+  const pct100 = parts.some((p) => p.grouping === 'percentStacked');
+  const unitTxt = (u) => UNIT_TXT[u] || u;
+  const sub = spec.sub ?? (u2 ? `${unitTxt(u1)} (trục trái) · ${unitTxt(u2)} (trục phải)` : (pct100 ? 'tỷ trọng %' : unitTxt(u1)));
+  const legend = sets.map((d) => legendItem(d.type === 'bar' || d.fill ? d.backgroundColor.slice(0, 7) : d.borderColor,
+    d.label, d.type === 'bar' || d.fill ? 'box' : d.borderDash.length ? 'dash' : 'line')).join('');
+  chartCard(grid, id, spec.title, sub, legend, spec.tall);
+  const scales = { x: { ...xCat, stacked: anyStack, ...(spec.allLabels ? { ticks: { ...xCat.ticks, autoSkip: false, font: { size: 10 } } } : {}) }, y: { ...axisOpts(u1), stacked: anyStack, ...(pct100 && u1 === '%' ? { max: 1, min: 0 } : {}) } };
+  if (u2) scales.y1 = { ...axisOpts(u2), position: 'right', grid: { drawOnChartArea: false }, stacked: false };
+  const head = ['Kỳ', ...sets.map((d) => d.label)];
+  const rows = spec.labels.map((l, i) => [l, ...sets.map((d) => fmt(d.raw ? d.raw[i] : d.data[i], d.raw ? d.rawUnit : d.unit))]);
+  draw(id, {
+    type: 'bar', data: { labels: spec.labels, datasets: sets },
+    options: {
+      interaction: { mode: 'index', intersect: false }, scales,
+      plugins: { tooltip: { callbacks: { label: (c) => {
+        const d = c.dataset, v = c.raw;
+        return ` ${fmt(v, d.unit)}${d.raw ? ` (${fmt(d.raw[c.dataIndex], d.rawUnit)}${d.rawUnit === 'tỷ' ? ' tỷ' : ''})` : ''}   ${d.label}`;
+      } } } },
+    },
+  }, { head, rows });
+  return true;
+}
+
+// Cắt các kỳ đầu không có số liệu
+export function trimLabels(labels, arrays) {
+  let s = 0;
+  while (s < labels.length - 1 && arrays.every((a) => a[s] == null)) s++;
+  return s;
+}

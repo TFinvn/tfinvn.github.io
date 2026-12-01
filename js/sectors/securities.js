@@ -1,16 +1,20 @@
 // Cấu hình ngành Chứng khoán
-import { el, tableCard } from '../lib/dom.js?v=202611302206';
-import { fmt, nf2, qLabel } from '../lib/format.js?v=202611302206';
-import { C, draw, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202611302206';
+import { el, tableCard } from '../lib/dom.js?v=202612012059';
+import { fmt, nf0, nf2, qLabel } from '../lib/format.js?v=202612012059';
+import { C, draw, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612012059';
 
 export default {
   slug: 'chung-khoan', key: 'securities', label: 'Chứng khoán', title: 'Toàn cảnh ngành Chứng khoán', ent: 'công ty chứng khoán',
-  refLabel: 'TB ngành', note: 'ROE, ROA, biên lợi nhuận tính theo từng quý (chưa quy năm).',
+  refLabel: 'TB ngành', excelTB: true, xl: 'securities_charts', note: 'ROE, ROA, biên lợi nhuận tính theo từng quý (chưa quy năm).',
   def: 'SSI', cmp: ['SSI', 'VCK', 'KAI'], cmpMetric: 'Margin spread (%)', rank: 'ROE (%)', lowerBetter: [],
   combos: [{ bar: 'Dư nợ margin', line: 'Tỷ lệ margin ĐANG CHO VAY (%)', title: 'Dư nợ margin & tỷ lệ margin đang cho vay', lineLabel: 'Tỷ lệ margin đang cho vay' }],
   ovKpis: [], // bỏ ô số liệu toàn ngành (dữ liệu không đủ toàn ngành)
-  rankList: ['ROE (%)', 'Biên LNTT (%)', 'Dư nợ margin', 'Margin spread (%)', 'Margin rate (%)', 'Funding cost (%)', 'Take rate môi giới (%)',
-    'Tỷ trọng DT môi giới (%)', 'Tự doanh / VCSH', 'Tổng tài sản / VCSH (%)', 'Tăng trưởng LNTT YoY (%)'],
+  // 19 chỉ số của sheet "Vị thế" (thứ tự như Excel) + các chỉ số đã có
+  rankList: ['Tăng trưởng LNTT YoY (%)', 'Tỷ trọng DT môi giới (%)', 'Tăng trưởng tài sản tự doanh (%)', 'ROA (%)', 'ROE (%)',
+    'Tăng trưởng doanh thu YoY (%)', 'Biên LN môi giới (%)', 'Tăng trưởng LNST YoY (%)', 'Dư nợ margin', 'Biên LNTT (%)',
+    'Biên LN tự doanh (%)', 'Margin spread (%)', 'Tăng trưởng margin (%)', 'Biên LNST (%)', 'Biên lợi nhuận gộp (%)',
+    'Tỷ lệ margin ĐANG CHO VAY (%)', 'LN môi giới', 'LN cho vay', 'LN tự doanh',
+    'Margin rate (%)', 'Funding cost (%)', 'Take rate môi giới (%)', 'Tự doanh / VCSH', 'Tổng tài sản / VCSH (%)'],
   cols: [
     { k: 'TTS', h: 'Tổng TS (tỷ)', snap: 'TTS', u: 'tỷ' }, { k: 'VCSH', h: 'VCSH (tỷ)', snap: 'VCSH', u: 'tỷ' },
     { k: 'MARGIN', h: 'Dư nợ margin (tỷ)', snap: 'MARGIN', u: 'tỷ' }, { k: 'MARGIN_VCSH', h: 'Margin/VCSH', snap: 'MARGIN_VCSH', u: '%' },
@@ -27,7 +31,7 @@ export default {
       'Dư nợ margin', 'Tài sản tự doanh', 'FVTPL', 'HTM', 'AFS', 'VCSH thuộc về cổ đông công ty mẹ', 'BVPS'],
   },
   aggDefault: (unit) => (unit === '%' ? 'avg' : 'sum'),
-  overviewExtras, detailExtras,
+  overviewExtras, detailExtras, groupExtras,
 };
 
 function overviewExtras(box, D) {
@@ -90,3 +94,16 @@ function detailExtras(box, code, D) {
     ['Margin / VCSH', fmt(s.MARGIN_VCSH, '%')], ['FVTPL', fmt(s.FVTPL, 'tỷ')], ['HTM', fmt(s.HTM, 'tỷ')], ['AFS', fmt(s.AFS, 'tỷ')],
     ['Doanh thu hoạt động', fmt(s.DT, 'tỷ')], ['LNTT', fmt(s.PBT, 'tỷ')]]);
 }
+
+// Danh mục tự doanh (sheet "Danh mục tự doanh"), hiện trong nhóm Tự doanh
+function groupExtras(box, code, group, XL) {
+  if (group !== 'Tự doanh') return;
+  const rows = (XL.portfolio || {})[code];
+  const n0 = (v) => (v == null ? '–' : nf0.format(v));
+  box.appendChild(el('div', { class: 'section-t' }, 'Danh mục tự doanh'));
+  if (!rows || !rows.length) { box.appendChild(el('p', { class: 'note' }, `Chưa có số liệu danh mục tự doanh của ${code}.`)); return; }
+  tableCard(box, `Danh mục tự doanh ${code}`, `Giá thị trường ngày ${XL.portfolioDate} · giá trị: tỷ đồng`,
+    ['Hạng mục', 'Mã', 'Khối lượng', 'Giá vốn', 'Giá TT', 'Giá trị vốn', 'Giá trị TT', 'Lãi/Lỗ tạm tính', `% Lãi/Lỗ`],
+    rows.map((r) => [r.cat || '', r.ma, n0(r.kl), n0(r.gv), n0(r.gtt), fmtB(r.vgv), fmtB(r.vtt), fmtB(r.ll), r.pct == null ? '–' : fmt(r.pct, '%')]));
+}
+const fmtB = (v) => (v == null ? '–' : nf2.format(v / 1e9));

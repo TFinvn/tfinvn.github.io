@@ -1,13 +1,14 @@
 // Mục SỐ LIỆU: /so-lieu/<ngành>/<tong-quan|chi-tiet|so-sanh>
-import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202611302206';
-import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202611302206';
-import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202611302206';
-import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202611302206';
-import { navigate, setUrl, link } from '../router.js?v=202611302206';
+import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612012059';
+import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612012059';
+import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612012059';
+import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612012059';
+import { navigate, setUrl, link } from '../router.js?v=202612012059';
+import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612012059';
 
 export const TABS = [['tong-quan', 'Tổng quan'], ['chi-tiet', 'Chi tiết'], ['so-sanh', 'So sánh']];
 const cache = {}, ST = {};
-let D, SC, st, CFG = null, VIEW = {};
+let D, SC, st, XL = null, CFG = null, VIEW = {}, tabs = TABS;
 
 const TEMPLATE = `
 <div class="subbar"><div class="subbar-in">
@@ -40,11 +41,19 @@ const TEMPLATE = `
     <div class="card tbl-wrap"><table id="ov-table"></table></div>
     </div>
   </section>
+  <section id="p-nganh" class="hidden">
+    <div class="page-h"><div><h2 id="ng-title"></h2><p id="ng-sub"></p></div></div>
+    <div class="grid g2" id="ng-charts"></div>
+  </section>
+  <section id="p-co-cau" class="hidden">
+    <div class="page-h"><div><h2 id="cc-title"></h2><p id="cc-sub"></p></div></div>
+    <div class="grid g2" id="cc-charts"></div>
+  </section>
   <section id="p-chi-tiet" class="hidden">
     <div class="filters"><span class="flabel">Mã</span><div class="chips" id="ent-chips"></div></div>
     <div class="filters">
       <span class="flabel">Kỳ</span>
-      <div class="seg" id="freq-seg"><button data-v="Q">Theo quý</button><button data-v="Y">Theo năm</button></div>
+      <div class="seg" id="freq-seg" data-k="freq"><button data-v="Q">Theo quý</button><button data-v="Y">Theo năm</button></div>
       <span class="flabel">Khoảng</span>
       <div class="seg" id="range-seg"><button data-v="3">3 năm</button><button data-v="5">5 năm</button><button data-v="99">Tất cả</button></div>
     </div>
@@ -52,10 +61,11 @@ const TEMPLATE = `
     <div class="grid g6" id="ent-kpis"></div>
     <div class="filters" style="margin-top:20px"><span class="flabel">Nhóm chỉ số</span><div class="chips" id="cat-chips"></div></div>
     <div class="grid g3" id="ent-charts"></div>
+    <div id="grp-extras"></div>
     <div id="dt-extras"></div>
   </section>
   <section id="p-so-sanh" class="hidden">
-    <div class="page-h"><div><h2 id="cmp-h"></h2><p>Chọn tối đa 3 mã và một chỉ số.</p></div></div>
+    <div class="page-h"><div><h2 id="cmp-h"></h2><p id="cmp-hint">Chọn tối đa 3 mã và một chỉ số.</p></div></div>
     <div class="filters"><span class="flabel">Mã</span><div class="chips" id="cmp-chips"></div></div>
     <div class="filters">
       <span class="flabel">Chỉ số</span><select id="cmp-metric" aria-label="Chọn chỉ số so sánh"></select>
@@ -124,7 +134,9 @@ const path = (tab, q = '') => `/so-lieu/${SC.slug}/${tab}${q}`;
 
 /* ---------- cấu hình hiển thị: config/display.json (chỉnh trên trang admin.html) ---------- */
 const show = (tab, key) => ((VIEW[tab] || {})[key]) !== false;
-const showInd = (cat, n) => ((((VIEW['Chi tiết'] || {})['Biểu đồ chỉ số'] || {})[cat] || {})[n]) !== false;
+// ngành có biểu đồ Excel: danh sách chỉ số (dùng cho So sánh) nằm ở "So sánh › Chỉ số"
+const indBox = () => (SC.xl ? (VIEW['So sánh'] || {})['Chỉ số'] : (VIEW['Chi tiết'] || {})['Biểu đồ chỉ số']) || {};
+const showInd = (cat, n) => ((indBox()[cat] || {})[n]) !== false;
 const visibleCats = () => D.categories.map((c) => ({ name: c.name, items: c.items.filter((n) => showInd(c.name, n)) })).filter((c) => c.items.length);
 const visibleInd = (n) => D.categories.some((c) => c.items.includes(n) && showInd(c.name, n)) || !D.categories.some((c) => c.items.includes(n));
 // Ẩn các khu vực phụ (thẻ hoặc cả nhóm) theo tên trong cấu hình
@@ -147,9 +159,11 @@ function applyHidden(box, tab) {
 export async function render(root, { slug, tab, query }) {
   const sc = sectorBySlug(slug) || SECTORS[0];
   if (sc.comingSoon) return renderComingSoon(root, sc);
-  if (!TABS.some((t) => t[0] === tab)) tab = 'tong-quan';
+  tabs = sc.tabs || TABS;
+  if (!tabs.some((t) => t[0] === tab)) tab = tabs[0][0];
   root.innerHTML = TEMPLATE;
   SC = sc; D = await loadSector(sc.key);
+  XL = sc.xl ? await loadSector(sc.xl) : null; // biểu đồ dựng theo file Excel
   // thêm mốc thời gian theo phút để thấy ngay thay đổi từ trang quản trị (không bị bộ nhớ đệm giữ bản cũ)
   if (!CFG) CFG = await getJSON(`config/display.json?t=${Math.floor(Date.now() / 60000)}`).catch(() => ({}));
   VIEW = CFG[sc.slug] || {};
@@ -161,15 +175,15 @@ export async function render(root, { slug, tab, query }) {
   st = ST[sc.key];
   if (query.get('ma') && D.entities.some((e) => e.code === query.get('ma'))) st.ent = query.get('ma');
   $('sb-title').textContent = `Số liệu · ${sc.label}`;
-  $('data-tabs').replaceChildren(...TABS.map(([t, label]) => {
+  $('data-tabs').replaceChildren(...tabs.map(([t, label]) => {
     const a = el('a', { class: 'tab', href: link(path(t)), 'aria-selected': String(t === tab) }, label);
     return a;
   }));
-  TABS.forEach(([t]) => $('p-' + t).classList.toggle('hidden', t !== tab));
+  ['tong-quan', 'nganh', 'co-cau', 'chi-tiet', 'so-sanh'].forEach((t) => $('p-' + t).classList.toggle('hidden', t !== tab));
   document.getElementById('foot-note').textContent = `Dữ liệu cập nhật đến ${qLabel(D.asOf)}. ${sc.note}`;
-  document.title = `${sc.label} · ${TABS.find((t) => t[0] === tab)[1]} — TFin`;
+  document.title = `${sc.label} · ${tabs.find((t) => t[0] === tab)[1]} — TFin`;
   dropCharts();
-  ({ 'tong-quan': renderOverview, 'chi-tiet': renderDetail, 'so-sanh': renderCompare })[tab]();
+  ({ 'tong-quan': renderOverview, nganh: renderNganh, 'co-cau': renderCoCau, 'chi-tiet': renderDetail, 'so-sanh': renderCompare })[tab]();
 }
 
 function renderComingSoon(root, sc) {
@@ -182,7 +196,7 @@ function renderComingSoon(root, sc) {
 function renderOverview() {
   $('ov-title').textContent = SC.title;
   $('ov-sub').textContent = `${D.entities.length} ${SC.ent} · dữ liệu ${lastQ()}`;
-  $('rank-legend').innerHTML = legendItem(C.s[0], SC.ent[0].toUpperCase() + SC.ent.slice(1), 'box'); // bỏ TB ngành: dữ liệu không đủ toàn ngành
+  $('rank-legend').innerHTML = legendItem(C.s[0], SC.ent[0].toUpperCase() + SC.ent.slice(1), 'box') + (SC.excelTB ? legendItem(C.ref, SC.refLabel, 'dash') : '');
   const lb = LB();
   $('ov-kpis').classList.toggle('hidden', !SC.ovKpis.length || !show('Tổng quan', 'Ô số liệu'));
   $('card-rank').classList.toggle('hidden', !show('Tổng quan', 'Xếp hạng theo chỉ số'));
@@ -243,7 +257,7 @@ function renderRank() {
     type: 'bar', data: { labels: rows.map((r) => r.code), datasets: [{ ...barDs(short(n), rows.map((r) => r.v), C.s[0]), maxBarThickness: 18 }] },
     options: {
       indexAxis: 'y', layout: { padding: { top: 18 } }, scales: { y: yCat, x: axisOpts(unit) },
-      plugins: { tooltip: { callbacks: { label: (c) => ` ${fmt(c.parsed.x, unit)}   ${short(n)}` } } },
+      plugins: { refLine: { value: SC.excelTB ? tb : null, label: `${SC.refLabel} ${fmt(tb, unit)}` }, tooltip: { callbacks: { label: (c) => ` ${fmt(c.parsed.x, unit)}   ${short(n)}` } } },
       onClick: (_, els) => { if (els.length) openEnt(rows[els[0].index].code); },
     },
   });
@@ -287,6 +301,63 @@ function renderOvTable() {
   $('ov-table').replaceChildren(thead, tb);
 }
 
+/* ================= NGÀNH / CƠ CẤU (dựng theo sheet Excel) ================= */
+const xlShow = (tab, key, group) => {
+  const v = VIEW[tab] || {}, o = group ? ((v['Biểu đồ'] || {})[group] || {}) : v;
+  return o[key] !== false;
+};
+const nm = (n) => (n || '').replace(/ \(%\)/g, '').replace(/\s+/g, ' ').trim();
+
+function renderNganh() {
+  $('ng-title').textContent = `So sánh ${XL.codes.length} ${SC.ent} — ${XL.quarterNganh}`;
+  $('ng-sub').textContent = 'Mỗi biểu đồ xếp từ cao xuống thấp · nét đứt: trung bình ngành (theo file dữ liệu)';
+  const grid = $('ng-charts'); grid.replaceChildren(); dropCharts('ng-');
+  XL.nganh.filter((c) => xlShow('Ngành', c.key)).forEach((c, i) => {
+    const parts = [{ kind: 'bar', grouping: 'clustered', series: [{ name: nm(c.sub), data: c.v, unit: c.unit }] }];
+    if (c.tb != null) parts.push({ kind: 'line', series: [{ name: 'TB ngành', data: c.cats.map(() => c.tb), unit: c.unit, tb: true }] });
+    xlDraw(grid, 'ng-' + i, { title: nm(c.title), labels: c.cats, parts, allLabels: true });
+  });
+}
+
+function renderCoCau() {
+  $('cc-title').textContent = `Cơ cấu theo ${SC.ent} — ${XL.quarterNganh}`;
+  $('cc-sub').textContent = 'Biểu đồ chồng theo từng ' + SC.ent + '; biểu đồ tỷ trọng quy về 100%';
+  const grid = $('cc-charts'); grid.replaceChildren(); dropCharts('cc-');
+  XL.cocau.filter((c) => xlShow('Cơ cấu', c.key)).forEach((c, i) => {
+    xlDraw(grid, 'cc-' + i, { title: c.title, labels: c.cats, tall: true, allLabels: true,
+      parts: [{ kind: 'bar', grouping: c.grouping, series: c.series.map((x) => ({ name: x.name, data: x.v, unit: c.unit })) }] });
+  });
+}
+
+// Chi tiết theo Excel: đủ các biểu đồ của sheet "Chi tiết" cho từng mã
+function renderDetailXL(code) {
+  const order = D.categories.map((c) => c.name);
+  const groups = [...new Set(XL.detail.map((c) => c.group))].sort((a, b) => order.indexOf(a) - order.indexOf(b))
+    .filter((g) => XL.detail.some((c) => c.group === g && xlShow('Chi tiết', c.key, g)));
+  if (!groups.includes(st.cat)) st.cat = groups[0];
+  $('cat-chips').replaceChildren(...groups.map((g) => {
+    const x = el('button', { class: 'chip', 'aria-pressed': String(g === st.cat) }, g);
+    x.onclick = () => { st.cat = g; renderDetail(); }; return x;
+  }));
+  dropCharts('bc-');
+  const grid = $('ent-charts'); grid.replaceChildren();
+  const Q = XL.quarters.map((q) => q.replace('/', ' ')), k = Math.min(Q.length, st.range * 4);
+  // biểu đồ kết hợp đã có (vd. dư nợ margin & tỷ lệ margin) giữ ở đầu nhóm của chỉ số cột
+  (SC.combos || []).forEach((cb, j) => {
+    if (D.series[cb.bar] && (D.categories.find((c) => c.items.includes(cb.bar)) || {}).name === st.cat) drawCombo(grid, 'bc-cb' + j, code, cb);
+  });
+  const val = (row) => { const r = XL.rows[row]; return ((r.v[code] || r.v['*'] || [])).slice(-k); };
+  XL.detail.filter((c) => c.group === st.cat && xlShow('Chi tiết', c.key, c.group)).forEach((c, i) => {
+    const parts = c.parts.map((p) => ({ kind: p.kind, grouping: p.grouping,
+      series: p.series.map((x) => ({ name: x.tb ? 'TB ngành' : nm(x.name), data: val(x.row), unit: XL.rows[x.row].unit, tb: x.tb })) }));
+    const s0 = trimLabels(Q.slice(-k), parts.flatMap((p) => p.series.filter((x) => !x.tb).map((x) => x.data)));
+    parts.forEach((p) => p.series.forEach((x) => { x.data = x.data.slice(s0); }));
+    xlDraw(grid, 'bc-' + i, { title: c.title, labels: Q.slice(-k).slice(s0), parts });
+  });
+  const gx = $('grp-extras'); gx.replaceChildren();
+  if (SC.groupExtras) { SC.groupExtras(gx, code, st.cat, XL); applyHidden(gx, 'Chi tiết'); }
+}
+
 /* ================= CHI TIẾT ================= */
 function openEnt(code) { st.ent = code; navigate(path('chi-tiet', `?ma=${code}`)); }
 
@@ -297,6 +368,9 @@ function renderDetail() {
     c.onclick = () => { st.ent = x.code; setUrl(path('chi-tiet', `?ma=${x.code}`)); renderDetail(); };
     return c;
   }));
+  if (XL) st.freq = 'Q'; // biểu đồ Excel theo quý
+  $('range-seg').querySelector('[data-v="5"]').classList.toggle('hidden', !!XL); if (XL && st.range === 5) st.range = 99;
+  $('freq-seg').classList.toggle('hidden', !!XL); $('freq-seg').previousElementSibling.classList.toggle('hidden', !!XL);
   segControl($('freq-seg'), st.freq, (v) => { st.freq = v; renderDetail(); });
   segControl($('range-seg'), st.range, (v) => { st.range = +v; renderDetail(); });
   $('ent-name').textContent = `${b.code} · ${b.name}`;
@@ -306,8 +380,10 @@ function renderDetail() {
     const u = unitOf(n), v = last(n, code), v4 = last(n, code, 4), tb = last(n, 'TB');
     const chg = u === '%' ? chgHtml(v4 == null || v == null ? null : v - v4, 'pp', lb.has(n)) : chgHtml(pctChg(v, v4), '%', lb.has(n));
     const lbl = (SC.kpiLabels || {})[n] || short(n);
-    return kpiCard(u === 'tỷ' ? `${lbl} ${lastQ()}` : lbl, withUnit(v, u), `YoY ${chg}`);
+    return kpiCard(u === 'tỷ' ? `${lbl} ${lastQ()}` : lbl, withUnit(v, u), `YoY ${chg}` + (SC.excelTB && tb != null ? ` · ${SC.refLabel} ${withUnit(tb, u)}` : ''));
   }));
+
+  if (XL) { renderDetailXL(code); dropCharts('dx-'); const ex0 = $('dt-extras'); ex0.replaceChildren(); if (SC.detailExtras) { SC.detailExtras(ex0, code, D); applyHidden(ex0, 'Chi tiết'); } return; }
 
   const cats = visibleCats();
   if (!cats.some((c) => c.name === st.cat)) st.cat = cats[0]?.name;
@@ -342,18 +418,20 @@ function renderDetail() {
 }
 
 /* ================= SO SÁNH ================= */
+// màu cố định theo mã (khi cho chọn không giới hạn) hoặc theo thứ tự chọn (tối đa 3)
+const colOf = (code) => (SC.cmpAll ? PAL[D.entities.findIndex((e) => e.code === code) % PAL.length] : C.s[st.cmpColor[code]]);
 function renderCompare() {
   $('cmp-h').textContent = `So sánh ${SC.ent}`;
   $('cmp-chips').replaceChildren(...D.entities.map((x) => {
     const on = st.cmp.includes(x.code);
     const c = el('button', { class: 'chip', 'aria-pressed': String(on) });
-    if (on) { const d = el('span', { class: 'dot' }); d.style.background = C.s[st.cmpColor[x.code]]; c.appendChild(d); }
+    if (on) { const d = el('span', { class: 'dot' }); d.style.background = colOf(x.code); c.appendChild(d); }
     c.appendChild(document.createTextNode(x.code));
     c.onclick = () => {
       const i = st.cmp.indexOf(x.code);
       if (i >= 0) { st.cmp.splice(i, 1); delete st.cmpColor[x.code]; }
       else {
-        if (st.cmp.length >= 3) { const out = st.cmp.shift(); delete st.cmpColor[out]; }
+        if (!SC.cmpAll && st.cmp.length >= 3) { const out = st.cmp.shift(); delete st.cmpColor[out]; }
         const used = new Set(Object.values(st.cmpColor));
         st.cmpColor[x.code] = [0, 1, 2].find((k) => !used.has(k)); st.cmp.push(x.code);
       }
@@ -361,6 +439,13 @@ function renderCompare() {
     };
     return c;
   }));
+  $('cmp-hint').textContent = SC.cmpAll ? 'Chọn một hoặc nhiều mã và một chỉ số.' : 'Chọn tối đa 3 mã và một chỉ số.';
+  if (SC.cmpAll) {
+    const allOn = st.cmp.length === D.entities.length;
+    const b = el('button', { class: 'chip chip-all', type: 'button', 'aria-pressed': String(allOn) }, allOn ? 'Bỏ chọn tất cả' : 'Chọn tất cả');
+    b.onclick = () => { st.cmp = allOn ? [st.cmp[0] || D.entities[0].code] : D.entities.map((e) => e.code); renderCompare(); };
+    $('cmp-chips').prepend(b);
+  }
   $('card-cmp').classList.toggle('hidden', !show('So sánh', 'Biểu đồ so sánh'));
   $('cmp-table-block').classList.toggle('hidden', !show('So sánh', 'Bảng chỉ số kỳ gần nhất'));
   const cats = visibleCats();
@@ -379,14 +464,15 @@ function renderCompare() {
   $('cmp-sub').textContent = (unit === '%' ? 'Tỷ lệ theo quý' : unit === 'x' ? 'Số lần, theo quý' : 'Tỷ đồng theo quý') + (LB().has(n) ? ' · thấp hơn là tốt hơn' : '');
   const t = view(n, 'TB', 'Q', st.cmpRange);
   const tr = trim(t.labels, [...st.cmp.map((code) => view(n, code, 'Q', st.cmpRange).values), t.values]);
-  const sets = st.cmp.map((code, i) => lineDs(code, tr.sets[i], C.s[st.cmpColor[code]]));
-  $('cmp-legend').innerHTML = st.cmp.map((c) => legendItem(C.s[st.cmpColor[c]], c)).join('');
+  const sets = st.cmp.map((code, i) => lineDs(code, tr.sets[i], colOf(code)));
+  if (SC.excelTB) sets.push(lineDs(SC.refLabel, tr.sets[st.cmp.length], C.ref, true));
+  $('cmp-legend').innerHTML = st.cmp.map((c) => legendItem(colOf(c), c)).join('') + (SC.excelTB ? legendItem(C.ref, SC.refLabel, 'dash') : '');
   draw('cmp-chart', {
     type: 'line', data: { labels: tr.labels, datasets: sets },
     options: { interaction: { mode: 'index', intersect: false }, scales: { x: xCat, y: axisOpts(unit) }, plugins: { tooltip: { callbacks: { label: tipLabel(unit) } } } },
   }, seriesTable(tr.labels, sets, unit));
 
-  const cols = [...st.cmp], thead = el('thead'), trh = el('tr');
+  const cols = [...st.cmp, ...(SC.excelTB ? ['TB'] : [])], thead = el('thead'), trh = el('tr');
   trh.appendChild(el('th', { class: 'l' }, `Chỉ số (${lastQ()})`));
   cols.forEach((c) => trh.appendChild(el('th', {}, c === 'TB' ? SC.refLabel : c)));
   thead.appendChild(trh);

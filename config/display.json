@@ -1,15 +1,127 @@
 {
   "_huong_dan": "true = hiện, false = ẩn. Chỉ số ẩn ở \"Chi tiết\" cũng tự ẩn ở \"So sánh\". Sửa xong lưu file rồi tải lại trang.",
   "ngan-hang": {
-    "Tổng quan": {
-      "Ô số liệu": true,
-      "Xếp hạng theo chỉ số": true,
-      "Biểu đồ tổng theo quý": true,
-      "Bảng chỉ số": true
+    "Ngành": {
+      "NIM (%)": true,
+      "Tỷ suất sinh lời trên tài sản": true,
+      "Tỷ suất sinh lời trên VCSH": true,
+      "Tỷ lệ chi phí trên doanh thu": true,
+      "Thu nhập ngoài lãi (NonII)": true,
+      "Tỷ suất sinh lời trên các tài sản có sinh lãi": true,
+      "Vốn ngắn hạn cho vay trung và dài hạn": true,
+      "Chi phí vốn huy động": true,
+      "Tăng trưởng Doanh thu hoạt động": true,
+      "Tăng trưởng thu nhập lãi thuần": true,
+      "Cho vay Ngắn hạn": true,
+      "Cho vay Trung hạn": true,
+      "Cho vay Dài hạn": true,
+      "Tăng trưởng tín dụng": true,
+      "Cho vay Trung và Dài hạn": true,
+      "Tiền gửi không kỳ hạn": true,
+      "Tỷ lệ nợ xấu": true,
+      "Nợ nhóm 2": true,
+      "Tăng trưởng tiền gửi": true,
+      "Dư nợ cho vay / Tổng tiền gửi": true,
+      "Dự phòng / Cho vay": true,
+      "Trích lập/Cho vay": true,
+      "Chi phí dự phòng / Thu nhập hoạt động": true,
+      "Dự phòng rủi ro": true,
+      "Vay các TCTD khác": true,
+      "Dư nợ đầu tư Trái phiếu": true,
+      "Tiền gửi của TCTD khác / Nợ phải trả": true
+    },
+    "Cơ cấu": {
+      "Cơ cấu thu nhập": true,
+      "Tỷ trọng thu nhập": true,
+      "Cơ cấu cho vay theo thời hạn": true,
+      "Tỷ trọng cho vay theo thời hạn": true,
+      "Cơ cấu tài sản có lãi": true,
+      "Tỷ trọng tài sản có lãi": true,
+      "Cơ cấu tiền gửi": true,
+      "Tỷ trọng tiền gửi": true,
+      "Cơ cấu tiền gửi (2)": true,
+      "Tỷ trọng tiền gửi (2)": true,
+      "Cơ cấu danh mục đầu tư": true,
+      "Tỷ trọng danh mục đầu tư": true,
+      "Cơ cấu thu nhập ngoài lãi": true,
+      "Tỷ trọng thu nhập ngoài lãi": true,
+      "Cơ cấu các khoảng dự phòng": true,
+      "Tỷ trọng các khoảng dự phòng": true,
+      "Cơ cấu tài sản theo ngân hàng": true,
+      "Tỷ trọng tài sản theo ngân hàng": true,
+      "Cơ cấu nguồn vốn theo ngân hàng": true,
+      "Tỷ trọng nguồn vốn theo ngân hàng": true,
+      "Cơ cấu nợ": true
     },
     "Chi tiết": {
       "Ô số liệu": true,
-      "Biểu đồ chỉ số": {
+      "Biểu đồ": {
+        "Tăng trưởng": {
+          "Tăng trưởng huy động": true,
+          "Tăng trưởng huy động từng mảng": true,
+          "Tăng trưởng Huy động & Tín dụng": true,
+          "Tăng trưởng thu nhập ngoài lãi": true,
+          "Tăng trưởng tín dụng": true,
+          "Tăng trưởng tiền gửi": true,
+          "Tăng trưởng tín dụng (2)": true,
+          "Tăng trưởng thu nhập lãi thuần": true,
+          "Tăng trưởng cho vay theo thời hạn YoY": true,
+          "Tăng trưởng cho vay theo thời hạn YTD": true
+        },
+        "Cơ cấu cho vay": {
+          "Chênh lệch Cho vay và Tiền gửi của khách hàng": true,
+          "Tỷ trọng cho vay theo nhóm khách hàng": true,
+          "Tỷ trọng cho vay theo thời gian": true,
+          "Cơ cấu cho vay theo thời hạn": true
+        },
+        "Thu nhập & lợi nhuận": {
+          "Thu nhập hoạt động": true,
+          "Cơ cấu thu nhập hoạt động": true,
+          "Thu nhập ngoài lãi": true,
+          "Lợi nhuận trước thuế": true
+        },
+        "Chất lượng tài sản": {
+          "Nợ xấu - NPL": true,
+          "Tỷ lệ nợ xấu hình thành mới": true,
+          "Cơ cấu nợ": true,
+          "Tỷ trọng nợ": true,
+          "LLR": true,
+          "NPL": true,
+          "Các khoản dự phòng": true
+        },
+        "An toàn vốn": {
+          "LDR": true,
+          "Tỷ lệ thanh khoản LDR": true,
+          "Cơ cấu tiền gửi": true,
+          "Cơ cấu nợ phải trả có lãi": true,
+          "Cơ cấu tài sản có lãi": true,
+          "Cơ cấu danh mục đầu tư": true,
+          "Cơ cấu nợ phải trả có lãi (2)": true,
+          "Cơ cấu tài sản có lãi (2)": true,
+          "Cơ cấu danh mục đầu tư (2)": true,
+          "Vốn chủ và Nợ phải trả": true,
+          "Cơ cấu vốn chủ và Nợ phải trả": true,
+          "Dư nợ đầu tư Trái phiếu": true,
+          "Cấu phần vốn cấp 1": true,
+          "Tiền gửi của TCTD khác / Nợ phải trả": true
+        },
+        "Sinh lời": {
+          "NIM": true,
+          "CASA": true,
+          "COF": true,
+          "CIR": true,
+          "ROA": true,
+          "ROE": true,
+          "Biên lãi ròng": true
+        }
+      },
+      "Cổ tức tiền mặt": true,
+      "LNTT: kế hoạch và thực hiện": false
+    },
+    "So sánh": {
+      "Biểu đồ so sánh": true,
+      "Bảng chỉ số kỳ gần nhất": true,
+      "Chỉ số": {
         "Sinh lời": {
           "NIM (%)": true,
           "YOEA (%)": false,
@@ -63,13 +175,7 @@
           "CAR (%)": true,
           "SMLR (%)": true
         }
-      },
-      "Cổ tức tiền mặt": true,
-      "LNTT: kế hoạch và thực hiện": false
-    },
-    "So sánh": {
-      "Biểu đồ so sánh": true,
-      "Bảng chỉ số kỳ gần nhất": true
+      }
     }
   },
   "chung-khoan": {
@@ -82,7 +188,68 @@
     },
     "Chi tiết": {
       "Ô số liệu": true,
-      "Biểu đồ chỉ số": {
+      "Lợi nhuận theo mảng": true,
+      "Quy mô quý gần nhất": true,
+      "Biểu đồ": {
+        "Sinh lời": {
+          "Doanh thu từng mảng": true,
+          "Tỷ trọng doanh thu từng mảng": true,
+          "Lợi nhuận từng mảng": true,
+          "Tỷ trọng Lợi nhuận từng mảng": true,
+          "Lợi nhuận trước thuế": true,
+          "Biên lợi nhuận gộp": true,
+          "Biên LNTT": true,
+          "Biên LNST": true,
+          "Biên lợi nhuận từng mảng": true,
+          "ROA": true,
+          "ROE": true,
+          "Doanh thu": true
+        },
+        "Cho vay margin": {
+          "Tỷ lệ Margin": true,
+          "Tăng trưởng số tiền Margin cho vay": true,
+          "Lợi suất cho vay Margin": true,
+          "Chi phí lãi vay": true,
+          "Cho vay ký quỹ": true,
+          "Mảng cho vay": true
+        },
+        "Tự doanh": {
+          "Hiệu suất đầu tư mảng tự doanh": true,
+          "Tài sản tự doanh": true,
+          "Cơ cấu tài sản tự doanh": true,
+          "Cơ cấu lãi từ FVTPL": true,
+          "Tỷ trọng lãi FVTPL": true,
+          "Mảng Tự doanh": true,
+          "Cơ cấu tự doanh": true,
+          "Cơ cấu FVTPL": true,
+          "Cơ cấu AFS": true,
+          "Cơ cấu HTM": true,
+          "Đánh giá lại tài sản": true,
+          "Giá gốc FVTPL": true,
+          "Giá gốc AFS": true,
+          "Giá gốc HTM": true,
+          "BLN Tự doanh": true,
+          "Giá gốc đầu tư tài chính": true
+        },
+        "Tăng trưởng": {
+          "Tăng trưởng từng mảng": true
+        },
+        "Môi giới": {
+          "Mảng Môi giới": true,
+          "Mảng IB": true,
+          "BLN Môi giới": true
+        },
+        "Cơ cấu vốn": {
+          "BVPS": true,
+          "Cấu trúc phân bổ tài sản": true
+        }
+      },
+      "Danh mục tự doanh": true
+    },
+    "So sánh": {
+      "Biểu đồ so sánh": true,
+      "Bảng chỉ số kỳ gần nhất": true,
+      "Chỉ số": {
         "Sinh lời": {
           "ROE (%)": true,
           "ROA (%)": true,
@@ -133,13 +300,7 @@
           "BVPS": true,
           "EPS cơ bản": true
         }
-      },
-      "Lợi nhuận theo mảng": true,
-      "Quy mô quý gần nhất": true
-    },
-    "So sánh": {
-      "Biểu đồ so sánh": true,
-      "Bảng chỉ số kỳ gần nhất": true
+      }
     }
   },
   "bat-dong-san": {

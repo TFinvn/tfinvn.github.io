@@ -1,9 +1,9 @@
 // TRANG CHỦ: tổng hợp nhanh các ngành + lối vào Bài viết, Đầu tư
-import { el } from '../lib/dom.js?v=202611302206';
-import { fmt, withUnit, qLabel, pctChg, chgHtml, fmtDate } from '../lib/format.js?v=202611302206';
-import { SECTORS } from '../sectors/index.js?v=202611302206';
-import { loadSector, sumEnt } from './data.js?v=202611302206';
-import { loadIndex, SECTIONS } from './content.js?v=202611302206';
+import { el } from '../lib/dom.js?v=202612012059';
+import { fmt, withUnit, qLabel, pctChg, chgHtml, fmtDate } from '../lib/format.js?v=202612012059';
+import { SECTORS } from '../sectors/index.js?v=202612012059';
+import { loadSector, sumEnt } from './data.js?v=202612012059';
+import { loadIndex, SECTIONS } from './content.js?v=202612012059';
 
 // Mỗi ngành một "biến số sống còn" — chỉnh nội dung tại đây
 const FOCUS = [

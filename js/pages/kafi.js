@@ -1,5 +1,5 @@
 // KAFI: bảng so sánh các gói ở trên, bấm vào từng gói để xem chi tiết — nội dung ở content/kafi.json
-import { el, getJSON } from '../lib/dom.js?v=202612022044';
+import { el, getJSON } from '../lib/dom.js?v=202612022045';
 
 // tạo phần tử có con (chuỗi hoặc phần tử)
 const h = (tag, attrs, ...kids) => { const e = el(tag, attrs); kids.forEach((k) => e.append(k)); return e; };
@@ -24,6 +24,8 @@ export async function render(root) {
   root.querySelector('h1').textContent = K.title;
   root.querySelector('.page-h p').textContent = K.intro;
   root.querySelector('.kafi-src').textContent = K.source;
+  // nút mở tài khoản (góc phải tiêu đề)
+  if (K.signup) root.querySelector('.page-h').append(h('a', { class: 'kc-btn kafi-signup', href: K.signup.url, target: '_blank', rel: 'noopener' }, K.signup.text + ' →'));
 
   const t = root.querySelector('#kafi-cmp');
   const body = h('tbody', {});

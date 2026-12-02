@@ -123,5 +123,9 @@
     "title": "Giám đốc Tư vấn Đầu tư",
     "zalo": "https://zalo.me/0902974290",
     "button": "Tư vấn qua Zalo →"
+  },
+  "signup": {
+    "text": "Mở tài khoản chứng khoán KAFI",
+    "url": "https://open.kafi.vn/x/sign-up?refCode=KHUYEN005"
   }
 }

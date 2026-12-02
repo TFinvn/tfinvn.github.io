@@ -301,3 +301,5 @@ a.focus-card:hover { border-color: var(--navy-300); transform: translateY(-1px);
 
 .kafi-rc .kafi-lbl { margin-top: 0; }
 @media (max-width: 900px) { .kafi-rc { grid-template-columns: 1fr; } }
+#kafi-recruit .section-t { font-size: 22px; margin-top: 28px; }
+.kafi-rc .kafi-lbl { color: var(--navy-700); font-size: 13px; }

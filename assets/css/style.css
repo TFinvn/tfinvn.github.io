@@ -314,3 +314,4 @@ a.focus-card:hover { border-color: var(--navy-300); transform: translateY(-1px);
 @media (max-width: 700px) { .kc-sep { display: none; } .kafi-contact { gap: 6px 12px; } .kc-btn { margin-left: 0; width: 100%; text-align: center; } }
 .kafi-signup { margin-left: 0; }
 @media (max-width: 700px) { .kafi-signup { width: 100%; text-align: center; } }
+.nav-link { font-weight: 700; color: var(--navy-800); }

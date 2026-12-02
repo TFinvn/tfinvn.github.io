@@ -1,10 +1,10 @@
 // Mục SỐ LIỆU: /so-lieu/<ngành>/<tong-quan|chi-tiet|so-sanh>
-import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612012059';
-import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612012059';
-import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612012059';
-import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612012059';
-import { navigate, setUrl, link } from '../router.js?v=202612012059';
-import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612012059';
+import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612021050';
+import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612021050';
+import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612021050';
+import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612021050';
+import { navigate, setUrl, link } from '../router.js?v=202612021050';
+import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612021050';
 
 export const TABS = [['tong-quan', 'Tổng quan'], ['chi-tiet', 'Chi tiết'], ['so-sanh', 'So sánh']];
 const cache = {}, ST = {};
@@ -348,7 +348,7 @@ function renderDetailXL(code) {
   });
   const val = (row) => { const r = XL.rows[row]; return ((r.v[code] || r.v['*'] || [])).slice(-k); };
   XL.detail.filter((c) => c.group === st.cat && xlShow('Chi tiết', c.key, c.group)).forEach((c, i) => {
-    const parts = c.parts.map((p) => ({ kind: p.kind, grouping: p.grouping,
+    const parts = c.parts.map((p) => ({ kind: p.kind, grouping: p.grouping, sec: p.sec,
       series: p.series.map((x) => ({ name: x.tb ? 'TB ngành' : nm(x.name), data: val(x.row), unit: XL.rows[x.row].unit, tb: x.tb })) }));
     const s0 = trimLabels(Q.slice(-k), parts.flatMap((p) => p.series.filter((x) => !x.tb).map((x) => x.data)));
     parts.forEach((p) => p.series.forEach((x) => { x.data = x.data.slice(s0); }));

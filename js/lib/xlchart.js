@@ -1,6 +1,6 @@
 // Vẽ biểu đồ theo định nghĩa lấy từ file Excel: cột / đường / vùng; cụm, chồng, chồng 100%; 2 trục khi khác đơn vị.
-import { fmt } from './format.js?v=202612012059';
-import { C, draw, chartCard, axisOpts, xCat, legendItem } from './charts.js?v=202612012059';
+import { fmt } from './format.js?v=202612021050';
+import { C, draw, chartCard, axisOpts, xCat, legendItem } from './charts.js?v=202612021050';
 
 // Bảng màu cố định (đủ cho 16 mã) — mã nào cũng giữ một màu
 export const PAL = [...C.s, '#5B6B82', '#D4A017', '#2E7D5B', '#B03A6F', '#6C8EBF', '#8C6D46', '#3B3F8F', '#7FA36B', '#C0504D', '#4BACC6'];
@@ -18,15 +18,20 @@ export function xlDraw(grid, id, spec) {
   const all = parts.flatMap((p) => p.series);
   if (!all.length || all.every((s) => s.data.every((v) => v == null || v === 0))) return null; // không có số liệu -> không vẽ
   // trục trái = đơn vị của phần cột/vùng đầu tiên; đơn vị khác sang trục phải
-  const u1 = (parts.find((p) => p.kind !== 'line') || parts[0]).series[0].unit;
-  const u2 = all.map((s) => s.unit).find((u) => u !== u1);
+  // Excel đặt 2 trục (sec) -> giữ 2 trục kể cả khi cùng đơn vị (vd. NPL ~2% và LLR ~100%)
+  const p1 = parts.find((p) => p.kind !== 'line') || parts[0];
+  const bySec = parts.some((p) => p.sec !== undefined && p.sec !== p1.sec);
+  const onLeft = (p, s) => (bySec ? p.sec === p1.sec : s.unit === p1.series[0].unit);
+  const u1 = p1.series[0].unit;
+  const right = parts.flatMap((p) => p.series.filter((s) => !onLeft(p, s)));
+  const u2 = right.length ? right[0].unit : undefined;
   let ci = 0;
   const sets = [];
   parts.forEach((p, pi) => {
     const stacked = p.grouping === 'stacked' || p.grouping === 'percentStacked';
     p.series.forEach((s, si) => {
       const color = s.tb ? C.ref : PAL[ci++ % PAL.length];
-      const yAxisID = s.unit === u1 ? 'y' : 'y1';
+      const yAxisID = onLeft(p, s) ? 'y' : 'y1';
       const base = { label: s.name, data: s.data, unit: s.unit, raw: s.raw, rawUnit: s.rawUnit, yAxisID };
       if (p.kind === 'bar') {
         sets.push({ ...base, type: 'bar', backgroundColor: color, hoverBackgroundColor: alpha(color, 0.8), borderRadius: stacked ? 0 : 3,
@@ -46,7 +51,7 @@ export function xlDraw(grid, id, spec) {
   const anyStack = parts.some((p) => p.kind !== 'line' && (p.grouping === 'stacked' || p.grouping === 'percentStacked'));
   const pct100 = parts.some((p) => p.grouping === 'percentStacked');
   const unitTxt = (u) => UNIT_TXT[u] || u;
-  const sub = spec.sub ?? (u2 ? `${unitTxt(u1)} (trục trái) · ${unitTxt(u2)} (trục phải)` : (pct100 ? 'tỷ trọng %' : unitTxt(u1)));
+  const sub = spec.sub ?? (u2 ? (u1 === u2 ? `${unitTxt(u1)} · cột: trục trái, đường: trục phải` : `${unitTxt(u1)} (trục trái) · ${unitTxt(u2)} (trục phải)`) : (pct100 ? 'tỷ trọng %' : unitTxt(u1)));
   const legend = sets.map((d) => legendItem(d.type === 'bar' || d.fill ? d.backgroundColor.slice(0, 7) : d.borderColor,
     d.label, d.type === 'bar' || d.fill ? 'box' : d.borderDash.length ? 'dash' : 'line')).join('');
   chartCard(grid, id, spec.title, sub, legend, spec.tall);

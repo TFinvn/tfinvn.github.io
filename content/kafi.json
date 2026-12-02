@@ -5,7 +5,6 @@
   "products": [
     {
       "name": "Margin Welcome",
-      "tagline": "Ưu đãi lãi suất cho 3 tháng đầu",
       "rate": "8,5%/năm",
       "fit": [
         "Nhà đầu tư mới bắt đầu sử dụng margin tại KAFI"
@@ -17,7 +16,6 @@
     },
     {
       "name": "Margin VIP",
-      "tagline": "Lãi suất riêng theo quy mô tài khoản",
       "rate": "Liên hệ",
       "fit": [
         "Nhà đầu tư có tài khoản quy mô lớn"
@@ -29,7 +27,6 @@
     },
     {
       "name": "Margin T+",
-      "tagline": "Vay ngắn ngày cho lướt sóng",
       "rate": "0% – 5%/năm",
       "fit": [
         "Nhà đầu tư lướt sóng, nắm giữ cổ phiếu vài ngày",
@@ -39,14 +36,12 @@
         "Gói T5: 0% lãi 5 ngày đầu, từ ngày thứ 6 tính 14%/năm",
         "Gói T10: 5%/năm 10 ngày đầu, từ ngày thứ 11 tính 14%/năm",
         "Hạn mức vay tối đa 10 tỷ đồng/khách hàng",
-        "Dùng cùng lúc T5, T10 và thêm một gói margin khác (mỗi gói quản lý riêng)",
-        "Phí giao dịch không thấp hơn 0,1%"
+        "Dùng cùng lúc T5, T10 và thêm một gói margin khác (mỗi gói quản lý riêng)"
       ],
       "link": "https://kafi.vn/margin-t"
     },
     {
       "name": "Margin Cashback",
-      "tagline": "Giao dịch càng nhiều, lãi suất càng thấp",
       "rate": "8% – 10,5%/năm",
       "fit": [
         "Nhà đầu tư giao dịch tần suất cao, quay vòng vốn nhiều",
@@ -55,14 +50,12 @@
       "details": [
         "Tạm thu lãi 10%/năm; định kỳ tính lại theo vòng quay và hoàn phần chênh lệch vào tài khoản (ngày 15 hằng tháng)",
         "Vòng quay = tổng giá trị mua + bán ÷ dư nợ bình quân, đánh giá theo chu kỳ 90 ngày, tự gia hạn",
-        "Vòng quay dưới 4: 10% · 4–6: 9,5% · 6–8: 9% · 8–10: 8,5% · từ 10: 8%/năm",
-        "Không dùng chung với gói margin khác, trừ Margin T"
+        "Vòng quay dưới 4: 10% · 4–6: 9,5% · 6–8: 9% · 8–10: 8,5% · từ 10: 8%/năm"
       ],
       "link": "https://kafi.vn/margin-cashback"
     },
     {
       "name": "Margin Plus",
-      "tagline": "Lãi thấp cho dư nợ lớn, danh mục cổ phiếu đầu ngành",
       "rate": "10% – 10,5%/năm",
       "fit": [
         "Nhà đầu tư dư nợ lớn, từ 2 đến 20 tỷ đồng",
@@ -71,8 +64,7 @@
       "details": [
         "Danh mục Plus 1 chiếm từ 70% trở lên: 10%/năm",
         "Plus 1 + Plus 2 chiếm từ 70% trở lên: 10,5%/năm",
-        "Xét tỷ trọng cuối mỗi ngày, đạt nhiều mức thì áp dụng mức thấp nhất",
-        "Không dùng chung với gói margin khác"
+        "Xét tỷ trọng cuối mỗi ngày, đạt nhiều mức thì áp dụng mức thấp nhất"
       ],
       "lists": [
         {

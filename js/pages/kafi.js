@@ -1,12 +1,11 @@
 // KAFI: bảng so sánh các gói ở trên, bấm vào từng gói để xem chi tiết — nội dung ở content/kafi.json
-import { el, getJSON } from '../lib/dom.js?v=202612022030';
+import { el, getJSON } from '../lib/dom.js?v=202612022036';
 
 // tạo phần tử có con (chuỗi hoặc phần tử)
 const h = (tag, attrs, ...kids) => { const e = el(tag, attrs); kids.forEach((k) => e.append(k)); return e; };
 
 function detail(p) {
   const box = h('div', { class: 'kafi-detail' },
-    h('p', { class: 'kafi-tag' }, p.tagline),
     h('div', { class: 'kafi-cols' },
       h('div', {}, h('div', { class: 'kafi-lbl' }, 'Phù hợp với'), h('ul', { class: 'kafi-ul' }, ...p.fit.map((x) => h('li', {}, x)))),
       h('div', {}, h('div', { class: 'kafi-lbl' }, 'Chi tiết sản phẩm'), h('ul', { class: 'kafi-ul' }, ...p.details.map((x) => h('li', {}, x))))));

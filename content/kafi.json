@@ -1,0 +1,61 @@
+{
+  "title": "Sản phẩm KAFI",
+  "intro": "Các gói vay ký quỹ (margin) của Chứng khoán KAFI — chọn gói theo cách anh chị giao dịch.",
+  "source": "Tóm tắt từ quy định gói sản phẩm trên kafi.vn, cập nhật 02/12/2026. Lãi suất và điều kiện có thể thay đổi theo chính sách KAFI từng thời kỳ.",
+  "products": [
+    {
+      "name": "Margin T",
+      "tagline": "Vay ngắn ngày cho lướt sóng",
+      "rate": "0% – 14%/năm",
+      "fit": [
+        "Nhà đầu tư lướt sóng, nắm giữ cổ phiếu vài ngày",
+        "Cần vốn vay nhanh, trả sớm"
+      ],
+      "details": [
+        "Gói T5: 0% lãi 5 ngày đầu, từ ngày thứ 6 tính 14%/năm",
+        "Gói T10: 5%/năm 10 ngày đầu, từ ngày thứ 11 tính 14%/năm",
+        "Hạn mức vay tối đa 10 tỷ đồng/khách hàng",
+        "Dùng cùng lúc T5, T10 và thêm một gói margin khác (mỗi gói quản lý riêng)",
+        "Phí giao dịch không thấp hơn 0,1%"
+      ],
+      "link": "https://kafi.vn/margin-t"
+    },
+    {
+      "name": "Margin Cashback",
+      "tagline": "Giao dịch càng nhiều, lãi suất càng thấp",
+      "rate": "8% – 10%/năm",
+      "fit": [
+        "Nhà đầu tư giao dịch tần suất cao, quay vòng vốn nhiều",
+        "Dư nợ margin từ 100 triệu đồng"
+      ],
+      "details": [
+        "Tạm thu lãi 10%/năm; định kỳ tính lại theo vòng quay và hoàn phần chênh lệch vào tài khoản (ngày 15 hằng tháng)",
+        "Vòng quay = tổng giá trị mua + bán ÷ dư nợ bình quân, đánh giá theo chu kỳ 90 ngày, tự gia hạn",
+        "Vòng quay dưới 4: 10% · 4–6: 9,5% · 6–8: 9% · 8–10: 8,5% · từ 10: 8%/năm",
+        "Không dùng chung với gói margin khác, trừ Margin T"
+      ],
+      "link": "https://kafi.vn/margin-cashback"
+    },
+    {
+      "name": "Margin Plus",
+      "tagline": "Lãi thấp cho dư nợ lớn, danh mục cổ phiếu đầu ngành",
+      "rate": "10% – 12%/năm",
+      "fit": [
+        "Nhà đầu tư dư nợ lớn, từ 2 đến 20 tỷ đồng",
+        "Danh mục tập trung cổ phiếu vốn hoá lớn, thanh khoản tốt"
+      ],
+      "details": [
+        "Danh mục Plus 1 chiếm từ 70% trở lên: 10%/năm",
+        "Plus 1 + Plus 2 chiếm từ 70% trở lên: 10,5%/năm",
+        "Danh mục khác: 12%/năm",
+        "Xét tỷ trọng cuối mỗi ngày, đạt nhiều mức thì áp dụng mức thấp nhất",
+        "Không dùng chung với gói margin khác"
+      ],
+      "lists": [
+        { "name": "Plus 1", "codes": "BID, CTG, DPM, FPT, GAS, GVR, HCM, HPG, MBB, MWG, PLX, POW, PVS, SHB, SSI, TCB, VCB, VCI, VIB, VNM" },
+        { "name": "Plus 2", "codes": "ACB, BCM, BFC, BSR, BVH, CTD, CTR, DBC, DCM, DGW, EIB, FRT, GEX, GMD, HAH, HDB, HDG, HSG, IDC, KDH, MBS, MSB, MSN, NKG, NLG, PNJ, PVD, PVT, REE, SAB, SHS, STB, TCX, TPB, VGC, VHC, VND, VPB, VSC, VTP" }
+      ],
+      "link": "https://kafi.vn/margin-plus"
+    }
+  ]
+}

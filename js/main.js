@@ -1,11 +1,12 @@
 // Điểm khởi động: khai báo các trang và dựng menu chính
-import { $, el } from './lib/dom.js?v=202612021826';
-import { route, fallback, afterChange, resolve, navigate } from './router.js?v=202612021826';
-import { SECTORS, sectorBySlug } from './sectors/index.js?v=202612021826';
-import * as home from './pages/home.js?v=202612021826';
-import * as data from './pages/data.js?v=202612021826';
-import * as content from './pages/content.js?v=202612021826';
-import { dropCharts } from './lib/charts.js?v=202612021826';
+import { $, el } from './lib/dom.js?v=202612021905';
+import { route, fallback, afterChange, resolve, navigate } from './router.js?v=202612021905';
+import { SECTORS, sectorBySlug } from './sectors/index.js?v=202612021905';
+import * as home from './pages/home.js?v=202612021905';
+import * as data from './pages/data.js?v=202612021905';
+import * as content from './pages/content.js?v=202612021905';
+import * as kafi from './pages/kafi.js?v=202612021905';
+import { dropCharts } from './lib/charts.js?v=202612021905';
 
 const view = $('view');
 const page = (fn) => (p) => { dropCharts(); return fn(p); }; // dọn biểu đồ trang cũ trước khi vẽ trang mới
@@ -18,6 +19,7 @@ route('/bai-viet', page((p) => content.renderList(view, 'bai-viet', p)));
 route('/bai-viet/:slug', page((p) => content.renderItem(view, 'bai-viet', p)));
 route('/dau-tu', page((p) => content.renderList(view, 'dau-tu', p)));
 route('/dau-tu/:slug', page((p) => content.renderItem(view, 'dau-tu', p)));
+route('/kafi', page(() => kafi.render(view)));
 fallback(() => { view.innerHTML = '<main><div class="card empty"><h2>Không tìm thấy trang</h2><a class="btn" href="#/">Về trang chủ</a></div></main>'; });
 
 /* ---------- Menu chính ---------- */
@@ -26,6 +28,7 @@ const NAV = [
   { menu: 'data', match: (p) => p.startsWith('/so-lieu') },
   { href: '#/bai-viet', label: 'Bài viết', match: (p) => p.startsWith('/bai-viet') },
   { href: '#/dau-tu', label: 'Đầu tư', match: (p) => p.startsWith('/dau-tu') },
+  { href: '#/kafi', label: 'KAFI', match: (p) => p.startsWith('/kafi') },
 ];
 
 function buildNav() {

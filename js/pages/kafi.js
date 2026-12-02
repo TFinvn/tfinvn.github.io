@@ -1,5 +1,5 @@
 // KAFI: bảng so sánh các gói ở trên, bấm vào từng gói để xem chi tiết — nội dung ở content/kafi.json
-import { el, getJSON } from '../lib/dom.js?v=202612022029';
+import { el, getJSON } from '../lib/dom.js?v=202612022030';
 
 // tạo phần tử có con (chuỗi hoặc phần tử)
 const h = (tag, attrs, ...kids) => { const e = el(tag, attrs); kids.forEach((k) => e.append(k)); return e; };
@@ -46,7 +46,7 @@ export async function render(root) {
   if (K.recruit) {
     const r = root.querySelector('#kafi-recruit');
     r.append(h('div', { class: 'section-t' }, K.recruit.title),
-      h('div', { class: 'grid g3 kafi-rc' }, ...K.recruit.blocks.map((b) => h('div', { class: 'card' },
+      h('div', { class: 'grid g2 kafi-rc' }, ...K.recruit.blocks.map((b) => h('div', { class: 'card' },
         h('div', { class: 'kafi-lbl' }, b.name), h('ul', { class: 'kafi-ul' }, ...b.items.map((x) => h('li', {}, x)))))));
   }
   t.append(h('thead', {}, h('tr', {}, h('th', {}, 'Gói'), h('th', { class: 'l' }, 'Lãi suất'), h('th', { class: 'l' }, 'Phù hợp với'), h('th', {}, ''))), body);

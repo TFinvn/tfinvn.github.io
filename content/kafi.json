@@ -93,16 +93,25 @@
       {
         "name": "Vị trí tuyển dụng",
         "items": [
-          "Chuyên viên, Trưởng phòng Tư vấn đầu tư chứng khoán"
+          "Chuyên viên, Trưởng phòng Tư vấn đầu tư chứng khoán",
+          "Cộng tác viên chứng khoán"
         ]
       },
       {
-        "name": "Quyền lợi",
+        "name": "Quyền lợi — Chuyên viên, Trưởng phòng",
         "items": [
           "Lương chuyên viên 6 – 9 – 12 triệu + hoa hồng 60 – 80% phí giao dịch + hoa hồng 0,4%/năm tài sản quản lý (AUM)",
           "Được cấp laptop làm việc",
           "Được đóng đầy đủ BHXH, BHYT",
           "Được tham gia các lớp đào tạo kỹ năng để trở thành môi giới chuyên nghiệp"
+        ]
+      },
+      {
+        "name": "Quyền lợi — Cộng tác viên",
+        "items": [
+          "Hoa hồng 60% phí net",
+          "Có app riêng để theo dõi danh mục, thông tin khách hàng",
+          "Có đội ngũ hỗ trợ các vấn đề liên quan tới hồ sơ tại KAFI"
         ]
       },
       {

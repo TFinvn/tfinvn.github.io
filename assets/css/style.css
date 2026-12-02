@@ -303,3 +303,12 @@ a.focus-card:hover { border-color: var(--navy-300); transform: translateY(-1px);
 @media (max-width: 900px) { .kafi-rc { grid-template-columns: 1fr; } }
 #kafi-recruit .section-t { font-size: 22px; margin-top: 28px; }
 .kafi-rc .kafi-lbl { color: var(--navy-700); font-size: 13px; }
+
+.kafi-contact { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 24px; padding: 14px 18px; background: #eef8f1; border: 1px solid #cfe9d8; border-radius: var(--radius); font-size: 15px; }
+.kc-name { color: var(--navy-700); }
+.kc-phone { color: #1f9d55; font-weight: 700; text-decoration: none; }
+.kc-sep { width: 1px; height: 18px; background: #cfd8e3; }
+.kc-title { font-weight: 600; color: var(--navy-700); }
+.kc-btn { margin-left: auto; background: #1f9d55; color: #fff; font-weight: 700; padding: 9px 18px; border-radius: 10px; text-decoration: none; white-space: nowrap; }
+.kc-btn:hover { background: #188546; }
+@media (max-width: 700px) { .kc-sep { display: none; } .kafi-contact { gap: 6px 12px; } .kc-btn { margin-left: 0; width: 100%; text-align: center; } }

@@ -115,5 +115,13 @@
         ]
       }
     ]
+  },
+  "contact": {
+    "name": "Trần Phong Thủy",
+    "phone": "0902974290",
+    "phoneText": "0902 974 290",
+    "title": "Giám đốc Tư vấn Đầu tư",
+    "zalo": "https://zalo.me/0902974290",
+    "button": "Tư vấn qua Zalo →"
   }
 }

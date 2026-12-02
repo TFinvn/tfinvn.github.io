@@ -1,5 +1,5 @@
 // KAFI: bảng so sánh các gói ở trên, bấm vào từng gói để xem chi tiết — nội dung ở content/kafi.json
-import { el, getJSON } from '../lib/dom.js?v=202612022039';
+import { el, getJSON } from '../lib/dom.js?v=202612022044';
 
 // tạo phần tử có con (chuỗi hoặc phần tử)
 const h = (tag, attrs, ...kids) => { const e = el(tag, attrs); kids.forEach((k) => e.append(k)); return e; };
@@ -20,7 +20,7 @@ export async function render(root) {
   const K = await getJSON(`content/kafi.json?t=${Math.floor(Date.now() / 60000)}`);
   root.innerHTML = '<main><div class="page-h"><div><h1></h1><p></p></div></div>'
     + '<div class="card kafi-box"><div class="tbl-wrap"><table class="tbl kafi-tbl" id="kafi-cmp"></table></div></div>'
-    + '<p class="note kafi-src"></p><div id="kafi-recruit"></div></main>';
+    + '<p class="note kafi-src"></p><div id="kafi-recruit"></div><div id="kafi-contact"></div></main>';
   root.querySelector('h1').textContent = K.title;
   root.querySelector('.page-h p').textContent = K.intro;
   root.querySelector('.kafi-src').textContent = K.source;
@@ -47,6 +47,15 @@ export async function render(root) {
     r.append(h('div', { class: 'section-t' }, K.recruit.title),
       h('div', { class: 'grid g2 kafi-rc' }, ...K.recruit.blocks.map((b) => h('div', { class: 'card' },
         h('div', { class: 'kafi-lbl' }, b.name), h('ul', { class: 'kafi-ul' }, ...b.items.map((x) => h('li', {}, x)))))));
+  }
+  // Dòng liên hệ (cuối trang)
+  if (K.contact) {
+    const c = K.contact;
+    root.querySelector('#kafi-contact').append(h('div', { class: 'kafi-contact' },
+      h('b', { class: 'kc-name' }, c.name), h('span', { class: 'kc-sep' }),
+      h('a', { class: 'kc-phone', href: `tel:${c.phone}` }, c.phoneText || c.phone), h('span', { class: 'kc-sep' }),
+      h('span', { class: 'kc-title' }, c.title),
+      c.zalo ? h('a', { class: 'kc-btn', href: c.zalo, target: '_blank', rel: 'noopener' }, c.button || 'Tư vấn qua Zalo →') : ''));
   }
   t.append(h('thead', {}, h('tr', {}, h('th', {}, 'Gói'), h('th', { class: 'l' }, 'Lãi suất'), h('th', { class: 'l' }, 'Phù hợp với'), h('th', {}, ''))), body);
 }

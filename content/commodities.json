@@ -1,0 +1,33 @@
+{
+  "title": "Giá hàng hóa",
+  "intro": "Giá cập nhật mỗi khi mở trang. Bấm vào từng ô để xem biểu đồ lịch sử.",
+  "source": "Nguồn dữ liệu: WiChart. Giá cập nhật theo ngày, ngày cập nhật ghi trên từng ô.",
+  "groups": [
+    { "name": "Vàng & năng lượng", "items": [
+      { "code": "vang", "name": "Vàng SJC", "main": 1, "unit": "nghìn đồng/lượng" },
+      { "code": "xang_dau", "name": "Xăng dầu", "main": 0 },
+      { "code": "dau_wti", "name": "Dầu WTI" },
+      { "code": "than_newcastle", "name": "Than đá Newcastle" }
+    ]},
+    { "name": "Thép & kim loại", "items": [
+      { "code": "thep", "name": "Thép trong nước", "unit": "đồng/kg" },
+      { "code": "hrc_trung_quoc", "name": "HRC Trung Quốc" },
+      { "code": "quang_sat", "name": "Quặng sắt Trung Quốc", "series": ["Giá quặng sắt"] },
+      { "code": "niken", "name": "Niken Trung Quốc" },
+      { "code": "dong", "name": "Đồng thế giới" }
+    ]},
+    { "name": "Phân bón & hóa chất", "items": [
+      { "code": "phan_ure", "name": "Phân Ure trong nước" },
+      { "code": "ure_trung_dong", "name": "Ure Trung Đông" },
+      { "code": "phan_urea_trung_quoc", "name": "Ure Trung Quốc" },
+      { "code": "phot_pho", "name": "Phốt pho vàng Trung Quốc" },
+      { "code": "nhua_pvc_trung_quoc", "name": "Hạt nhựa PVC Trung Quốc" },
+      { "code": "cao_su_nhat_ban", "name": "Cao su thế giới (Nhật Bản)" }
+    ]},
+    { "name": "Thực phẩm", "items": [
+      { "code": "heo_hoi", "name": "Heo hơi trong nước" },
+      { "code": "lon_hoi_trung_quoc", "name": "Lợn hơi Trung Quốc" },
+      { "code": "ca_tra", "name": "Cá tra" }
+    ]}
+  ]
+}

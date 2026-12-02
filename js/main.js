@@ -1,12 +1,13 @@
 // Điểm khởi động: khai báo các trang và dựng menu chính
-import { $, el } from './lib/dom.js?v=202612022055';
-import { route, fallback, afterChange, resolve, navigate } from './router.js?v=202612022055';
-import { SECTORS, sectorBySlug } from './sectors/index.js?v=202612022055';
-import * as home from './pages/home.js?v=202612022055';
-import * as data from './pages/data.js?v=202612022055';
-import * as content from './pages/content.js?v=202612022055';
-import * as kafi from './pages/kafi.js?v=202612022055';
-import { dropCharts } from './lib/charts.js?v=202612022055';
+import { $, el } from './lib/dom.js?v=202612022112';
+import { route, fallback, afterChange, resolve, navigate } from './router.js?v=202612022112';
+import { SECTORS, sectorBySlug } from './sectors/index.js?v=202612022112';
+import * as home from './pages/home.js?v=202612022112';
+import * as data from './pages/data.js?v=202612022112';
+import * as content from './pages/content.js?v=202612022112';
+import * as kafi from './pages/kafi.js?v=202612022112';
+import * as commodities from './pages/commodities.js?v=202612022112';
+import { dropCharts } from './lib/charts.js?v=202612022112';
 
 const view = $('view');
 const page = (fn) => (p) => { dropCharts(); return fn(p); }; // dọn biểu đồ trang cũ trước khi vẽ trang mới
@@ -20,12 +21,14 @@ route('/bai-viet/:slug', page((p) => content.renderItem(view, 'bai-viet', p)));
 route('/dau-tu', page((p) => content.renderList(view, 'dau-tu', p)));
 route('/dau-tu/:slug', page((p) => content.renderItem(view, 'dau-tu', p)));
 route('/kafi', page(() => kafi.render(view)));
+route('/hang-hoa', page((p) => commodities.render(view, p)));
 fallback(() => { view.innerHTML = '<main><div class="card empty"><h2>Không tìm thấy trang</h2><a class="btn" href="#/">Về trang chủ</a></div></main>'; });
 
 /* ---------- Menu chính ---------- */
 const NAV = [
   { href: '#/', label: 'Trang chủ', match: (p) => p === '/' },
   { menu: 'data', match: (p) => p.startsWith('/so-lieu') },
+  { href: '#/hang-hoa', label: 'Hàng hóa', match: (p) => p.startsWith('/hang-hoa') },
   { href: '#/bai-viet', label: 'Bài viết', match: (p) => p.startsWith('/bai-viet') },
   { href: '#/dau-tu', label: 'Đầu tư', match: (p) => p.startsWith('/dau-tu') },
   { href: '#/kafi', label: 'KAFI', match: (p) => p.startsWith('/kafi') },

@@ -1,7 +1,6 @@
 // Cấu hình ngành Ngân hàng
-import { el } from '../lib/dom.js?v=202612021050';
-import { nf0 } from '../lib/format.js?v=202612021050';
-import { C, draw, chartCard, barDs, axisOpts, xCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612021050';
+import { el } from '../lib/dom.js?v=202612021826';
+import { C, draw, chartCard, barDs, axisOpts, xCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612021826';
 
 export default {
   slug: 'ngan-hang', key: 'bank', label: 'Ngân hàng', title: 'Toàn cảnh ngành Ngân hàng', ent: 'ngân hàng',
@@ -27,18 +26,9 @@ export default {
 };
 
 function detailExtras(box, code, D) {
-  box.appendChild(el('div', { class: 'section-t' }, 'Cổ tức & kế hoạch'));
+  box.appendChild(el('div', { class: 'section-t' }, 'Kế hoạch'));
   const g = el('div', { class: 'grid g2' }); box.appendChild(g);
-  chartCard(g, 'dx-div', 'Cổ tức tiền mặt', 'đồng / cổ phiếu, theo năm');
   const planCard = chartCard(g, 'dx-plan', 'LNTT: kế hoạch và thực hiện', 'tỷ đồng, theo năm', ' ');
-
-  const dv = (D.dividends || {})[code] || {};
-  const ys = Object.keys(dv).map(Number).filter((y) => y >= 2015);
-  const yrs = ys.length ? Array.from({ length: Math.max(...ys) - Math.min(...ys) + 1 }, (_, i) => String(Math.min(...ys) + i)) : [];
-  draw('dx-div', {
-    type: 'bar', data: { labels: yrs, datasets: [barDs('Cổ tức tiền mặt', yrs.map((y) => dv[y] ?? null), C.s[0])] },
-    options: { scales: { x: xCat, y: axisOpts('đ', { beginAtZero: true }) }, plugins: { tooltip: { callbacks: { label: (c) => ` ${nf0.format(c.parsed.y)} đ/cp` } } } },
-  }, { head: ['Năm', 'Cổ tức (đ/cp)'], rows: yrs.map((y) => [y, dv[y] ? nf0.format(dv[y]) : 'Không chia tiền mặt']) });
 
   const pl = (D.plan || {})[code] || {}, py = Object.keys(pl).sort();
   const labels = [...py], act = py.map((y) => pl[y].actual), plan = py.map((y) => pl[y].plan);

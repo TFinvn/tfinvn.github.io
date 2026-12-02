@@ -1,13 +1,13 @@
 // Điểm khởi động: khai báo các trang và dựng menu chính
-import { $, el } from './lib/dom.js?v=202612022112';
-import { route, fallback, afterChange, resolve, navigate } from './router.js?v=202612022112';
-import { SECTORS, sectorBySlug } from './sectors/index.js?v=202612022112';
-import * as home from './pages/home.js?v=202612022112';
-import * as data from './pages/data.js?v=202612022112';
-import * as content from './pages/content.js?v=202612022112';
-import * as kafi from './pages/kafi.js?v=202612022112';
-import * as commodities from './pages/commodities.js?v=202612022112';
-import { dropCharts } from './lib/charts.js?v=202612022112';
+import { $, el } from './lib/dom.js?v=202612022238';
+import { route, fallback, afterChange, resolve, navigate } from './router.js?v=202612022238';
+import { SECTORS, sectorBySlug } from './sectors/index.js?v=202612022238';
+import * as home from './pages/home.js?v=202612022238';
+import * as data from './pages/data.js?v=202612022238';
+import * as content from './pages/content.js?v=202612022238';
+import * as kafi from './pages/kafi.js?v=202612022238';
+import * as commodities from './pages/commodities.js?v=202612022238';
+import { dropCharts } from './lib/charts.js?v=202612022238';
 
 const view = $('view');
 const page = (fn) => (p) => { dropCharts(); return fn(p); }; // dọn biểu đồ trang cũ trước khi vẽ trang mới
@@ -40,7 +40,7 @@ function buildNav() {
     if (n.menu !== 'data') return el('a', { class: 'nav-link', href: n.href }, n.label);
     const wrap = el('div', { class: 'dropdown', id: 'dd-data' });
     const btn = el('button', { class: 'nav-link dd-btn', 'aria-haspopup': 'true', 'aria-expanded': 'false' });
-    btn.innerHTML = '<span class="dd-label">Số liệu</span><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    btn.innerHTML = '<span class="dd-label">Dữ liệu DN</span><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     const menu = el('div', { class: 'dd-menu', role: 'menu' });
     SECTORS.forEach((s) => {
       const a = el('a', { class: 'dd-item', href: `#/so-lieu/${s.slug}`, role: 'menuitem', 'data-slug': s.slug }, s.label);
@@ -67,7 +67,7 @@ afterChange((path) => {
   NAV.forEach((n, i) => links[i].classList.toggle('active', n.match(path)));
   const slug = path.startsWith('/so-lieu/') ? path.split('/')[2] : null;
   const sc = slug && sectorBySlug(slug);
-  $('dd-data').querySelector('.dd-label').textContent = sc ? sc.label : 'Số liệu';
+  $('dd-data').querySelector('.dd-label').textContent = 'Dữ liệu DN'; // giữ tên cố định, không đổi theo ngành đang xem
   $('dd-data').querySelectorAll('.dd-item[data-slug]').forEach((a) => a.classList.toggle('current', a.dataset.slug === slug));
   toggle($('dd-data'), false);
 });

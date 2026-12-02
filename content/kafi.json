@@ -4,6 +4,30 @@
   "source": "Tóm tắt từ quy định gói sản phẩm trên kafi.vn, cập nhật 02/12/2026. Lãi suất và điều kiện có thể thay đổi theo chính sách KAFI từng thời kỳ.",
   "products": [
     {
+      "name": "Margin Welcome",
+      "tagline": "Ưu đãi lãi suất cho 3 tháng đầu",
+      "rate": "8,5%/năm",
+      "fit": [
+        "Nhà đầu tư mới bắt đầu sử dụng margin tại KAFI"
+      ],
+      "details": [
+        "Lãi suất 8,5%/năm",
+        "Áp dụng trong 3 tháng đầu"
+      ]
+    },
+    {
+      "name": "Margin VIP",
+      "tagline": "Lãi suất riêng theo quy mô tài khoản",
+      "rate": "Liên hệ",
+      "fit": [
+        "Nhà đầu tư có tài khoản quy mô lớn"
+      ],
+      "details": [
+        "Liên hệ để trao đổi cụ thể",
+        "Mức lãi suất tốt nhất, phù hợp với từng size tài khoản"
+      ]
+    },
+    {
       "name": "Margin T",
       "tagline": "Vay ngắn ngày cho lướt sóng",
       "rate": "0% – 14%/năm",
@@ -62,30 +86,6 @@
         }
       ],
       "link": "https://kafi.vn/margin-plus"
-    },
-    {
-      "name": "Margin Welcome",
-      "tagline": "Ưu đãi lãi suất cho 3 tháng đầu",
-      "rate": "8,5%/năm",
-      "fit": [
-        "Nhà đầu tư mới bắt đầu sử dụng margin tại KAFI"
-      ],
-      "details": [
-        "Lãi suất 8,5%/năm",
-        "Áp dụng trong 3 tháng đầu"
-      ]
-    },
-    {
-      "name": "Margin VIP",
-      "tagline": "Lãi suất riêng theo quy mô tài khoản",
-      "rate": "Liên hệ",
-      "fit": [
-        "Nhà đầu tư có tài khoản quy mô lớn"
-      ],
-      "details": [
-        "Liên hệ để trao đổi cụ thể",
-        "Mức lãi suất tốt nhất, phù hợp với từng size tài khoản"
-      ]
     }
   ]
 }

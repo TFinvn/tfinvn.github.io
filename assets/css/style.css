@@ -316,3 +316,8 @@ a.focus-card:hover { border-color: var(--navy-300); transform: translateY(-1px);
 .kafi-signup { margin-left: 0; }
 @media (max-width: 700px) { .kafi-signup { width: 100%; text-align: center; } }
 .nav-link { font-weight: 700; color: var(--navy-800); }
+.kafi-tbl thead th { font-size: 15px; font-weight: 700; color: var(--navy-800); padding-top: 4px; padding-bottom: 10px; }
+.kafi-tbl tbody td { font-size: 15px; }
+.kc-info { flex: 1; display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap; }
+.kafi-contact .kc-btn { margin-left: 0; }
+@media (max-width: 700px) { .kc-info { justify-content: flex-start; gap: 6px 12px; } }

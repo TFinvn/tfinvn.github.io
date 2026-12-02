@@ -1,5 +1,5 @@
 // KAFI: bảng so sánh các gói ở trên, bấm vào từng gói để xem chi tiết — nội dung ở content/kafi.json
-import { el, getJSON } from '../lib/dom.js?v=202612022051';
+import { el, getJSON } from '../lib/dom.js?v=202612022055';
 
 // tạo phần tử có con (chuỗi hoặc phần tử)
 const h = (tag, attrs, ...kids) => { const e = el(tag, attrs); kids.forEach((k) => e.append(k)); return e; };
@@ -54,9 +54,10 @@ export async function render(root) {
   if (K.contact) {
     const c = K.contact;
     root.querySelector('#kafi-contact').append(h('div', { class: 'kafi-contact' },
-      h('b', { class: 'kc-name' }, c.name), h('span', { class: 'kc-sep' }),
-      h('a', { class: 'kc-phone', href: `tel:${c.phone}` }, c.phoneText || c.phone), h('span', { class: 'kc-sep' }),
-      h('span', { class: 'kc-title' }, c.title),
+      h('div', { class: 'kc-info' },
+        h('b', { class: 'kc-name' }, c.name), h('span', { class: 'kc-sep' }),
+        h('a', { class: 'kc-phone', href: `tel:${c.phone}` }, c.phoneText || c.phone), h('span', { class: 'kc-sep' }),
+        h('span', { class: 'kc-title' }, c.title)),
       c.zalo ? h('a', { class: 'kc-btn', href: c.zalo, target: '_blank', rel: 'noopener' }, c.button || 'Tư vấn qua Zalo →') : ''));
   }
   t.append(h('thead', {}, h('tr', {}, h('th', {}, 'Gói'), h('th', { class: 'l' }, 'Lãi suất'), h('th', { class: 'l' }, 'Phù hợp với'), h('th', {}, ''))), body);

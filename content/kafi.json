@@ -52,10 +52,40 @@
         "Không dùng chung với gói margin khác"
       ],
       "lists": [
-        { "name": "Plus 1", "codes": "BID, CTG, DPM, FPT, GAS, GVR, HCM, HPG, MBB, MWG, PLX, POW, PVS, SHB, SSI, TCB, VCB, VCI, VIB, VNM" },
-        { "name": "Plus 2", "codes": "ACB, BCM, BFC, BSR, BVH, CTD, CTR, DBC, DCM, DGW, EIB, FRT, GEX, GMD, HAH, HDB, HDG, HSG, IDC, KDH, MBS, MSB, MSN, NKG, NLG, PNJ, PVD, PVT, REE, SAB, SHS, STB, TCX, TPB, VGC, VHC, VND, VPB, VSC, VTP" }
+        {
+          "name": "Plus 1",
+          "codes": "BID, CTG, DPM, FPT, GAS, GVR, HCM, HPG, MBB, MWG, PLX, POW, PVS, SHB, SSI, TCB, VCB, VCI, VIB, VNM"
+        },
+        {
+          "name": "Plus 2",
+          "codes": "ACB, BCM, BFC, BSR, BVH, CTD, CTR, DBC, DCM, DGW, EIB, FRT, GEX, GMD, HAH, HDB, HDG, HSG, IDC, KDH, MBS, MSB, MSN, NKG, NLG, PNJ, PVD, PVT, REE, SAB, SHS, STB, TCX, TPB, VGC, VHC, VND, VPB, VSC, VTP"
+        }
       ],
       "link": "https://kafi.vn/margin-plus"
+    },
+    {
+      "name": "Margin Welcome",
+      "tagline": "Ưu đãi lãi suất cho 3 tháng đầu",
+      "rate": "8,5%/năm",
+      "fit": [
+        "Nhà đầu tư mới bắt đầu sử dụng margin tại KAFI"
+      ],
+      "details": [
+        "Lãi suất 8,5%/năm",
+        "Áp dụng trong 3 tháng đầu"
+      ]
+    },
+    {
+      "name": "Margin VIP",
+      "tagline": "Lãi suất riêng theo quy mô tài khoản",
+      "rate": "Liên hệ",
+      "fit": [
+        "Nhà đầu tư có tài khoản quy mô lớn"
+      ],
+      "details": [
+        "Liên hệ để trao đổi cụ thể",
+        "Mức lãi suất tốt nhất, phù hợp với từng size tài khoản"
+      ]
     }
   ]
 }

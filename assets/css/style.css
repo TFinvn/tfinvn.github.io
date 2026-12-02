@@ -298,3 +298,6 @@ a.focus-card:hover { border-color: var(--navy-300); transform: translateY(-1px);
   .kafi-box .tbl-wrap { overflow: visible; } .kafi-tbl td, .kafi-tbl th { white-space: normal; }
   .kafi-exp > td { padding: 4px 10px 14px; }
 }
+
+.kafi-rc .kafi-lbl { margin-top: 0; }
+@media (max-width: 900px) { .kafi-rc { grid-template-columns: 1fr; } }

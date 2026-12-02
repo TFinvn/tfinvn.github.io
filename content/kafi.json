@@ -86,5 +86,34 @@
       ],
       "link": "https://kafi.vn/margin-plus"
     }
-  ]
+  ],
+  "recruit": {
+    "title": "Tuyển dụng",
+    "blocks": [
+      {
+        "name": "Vị trí tuyển dụng",
+        "items": [
+          "Chuyên viên, Trưởng phòng Tư vấn đầu tư chứng khoán"
+        ]
+      },
+      {
+        "name": "Quyền lợi",
+        "items": [
+          "Lương chuyên viên 6 – 9 – 12 triệu + hoa hồng 60 – 80% phí giao dịch + hoa hồng 0,4%/năm tài sản quản lý (AUM)",
+          "Được cấp laptop làm việc",
+          "Được đóng đầy đủ BHXH, BHYT",
+          "Được tham gia các lớp đào tạo kỹ năng để trở thành môi giới chuyên nghiệp"
+        ]
+      },
+      {
+        "name": "Chương trình đào tạo",
+        "items": [
+          "Đào tạo chi tiết nghiệp vụ, sản phẩm của công ty",
+          "Kỹ năng chốt sales, làm việc nhóm",
+          "Phân tích kỹ thuật",
+          "Phân tích cơ bản"
+        ]
+      }
+    ]
+  }
 }

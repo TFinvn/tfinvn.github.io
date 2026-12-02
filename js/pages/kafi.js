@@ -1,5 +1,5 @@
 // KAFI: bảng so sánh các gói ở trên, bấm vào từng gói để xem chi tiết — nội dung ở content/kafi.json
-import { el, getJSON } from '../lib/dom.js?v=202612022004';
+import { el, getJSON } from '../lib/dom.js?v=202612022029';
 
 // tạo phần tử có con (chuỗi hoặc phần tử)
 const h = (tag, attrs, ...kids) => { const e = el(tag, attrs); kids.forEach((k) => e.append(k)); return e; };
@@ -21,7 +21,7 @@ export async function render(root) {
   const K = await getJSON(`content/kafi.json?t=${Math.floor(Date.now() / 60000)}`);
   root.innerHTML = '<main><div class="page-h"><div><h1></h1><p></p></div></div>'
     + '<div class="card kafi-box"><div class="tbl-wrap"><table class="tbl kafi-tbl" id="kafi-cmp"></table></div></div>'
-    + '<p class="note kafi-src"></p></main>';
+    + '<p class="note kafi-src"></p><div id="kafi-recruit"></div></main>';
   root.querySelector('h1').textContent = K.title;
   root.querySelector('.page-h p').textContent = K.intro;
   root.querySelector('.kafi-src').textContent = K.source;
@@ -42,5 +42,12 @@ export async function render(root) {
     row.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } };
     body.append(row, more);
   });
+  // Tuyển dụng (dưới bảng sản phẩm)
+  if (K.recruit) {
+    const r = root.querySelector('#kafi-recruit');
+    r.append(h('div', { class: 'section-t' }, K.recruit.title),
+      h('div', { class: 'grid g3 kafi-rc' }, ...K.recruit.blocks.map((b) => h('div', { class: 'card' },
+        h('div', { class: 'kafi-lbl' }, b.name), h('ul', { class: 'kafi-ul' }, ...b.items.map((x) => h('li', {}, x)))))));
+  }
   t.append(h('thead', {}, h('tr', {}, h('th', {}, 'Gói'), h('th', { class: 'l' }, 'Lãi suất'), h('th', { class: 'l' }, 'Phù hợp với'), h('th', {}, ''))), body);
 }

@@ -1,13 +1,13 @@
 // Điểm khởi động: khai báo các trang và dựng menu chính
-import { $, el } from './lib/dom.js?v=202612031450';
-import { route, fallback, afterChange, resolve, navigate } from './router.js?v=202612031450';
-import { SECTORS, sectorBySlug } from './sectors/index.js?v=202612031450';
-import * as home from './pages/home.js?v=202612031450';
-import * as data from './pages/data.js?v=202612031450';
-import * as content from './pages/content.js?v=202612031450';
-import * as kafi from './pages/kafi.js?v=202612031450';
-import * as commodities from './pages/commodities.js?v=202612031450';
-import { dropCharts } from './lib/charts.js?v=202612031450';
+import { $, el } from './lib/dom.js?v=202612031455';
+import { route, fallback, afterChange, resolve, navigate } from './router.js?v=202612031455';
+import { SECTORS, sectorBySlug } from './sectors/index.js?v=202612031455';
+import * as home from './pages/home.js?v=202612031455';
+import * as data from './pages/data.js?v=202612031455';
+import * as content from './pages/content.js?v=202612031455';
+import * as kafi from './pages/kafi.js?v=202612031455';
+import * as commodities from './pages/commodities.js?v=202612031455';
+import { dropCharts } from './lib/charts.js?v=202612031455';
 
 const view = $('view');
 const page = (fn) => (p) => { dropCharts(); return fn(p); }; // dọn biểu đồ trang cũ trước khi vẽ trang mới

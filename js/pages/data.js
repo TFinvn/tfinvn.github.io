@@ -1,10 +1,10 @@
 // Mục SỐ LIỆU: /so-lieu/<ngành>/<tong-quan|chi-tiet|so-sanh>
-import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612031450';
-import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612031450';
-import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612031450';
-import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612031450';
-import { navigate, setUrl, link } from '../router.js?v=202612031450';
-import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612031450';
+import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612031455';
+import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612031455';
+import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612031455';
+import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612031455';
+import { navigate, setUrl, link } from '../router.js?v=202612031455';
+import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612031455';
 
 export const TABS = [['tong-quan', 'Tổng quan'], ['chi-tiet', 'Chi tiết'], ['so-sanh', 'So sánh']];
 const cache = {}, ST = {};
@@ -50,8 +50,8 @@ const TEMPLATE = `
     <div class="grid g2" id="cc-charts"></div>
   </section>
   <section id="p-chi-tiet" class="hidden">
-    <div class="filters"><span class="flabel">Mã</span><div class="chips" id="ent-chips"></div></div>
     <div class="filters">
+      <span class="flabel">Mã</span><div id="ent-chips"></div>
       <span class="flabel">Kỳ</span>
       <div class="seg" id="freq-seg" data-k="freq"><button data-v="Q">Theo quý</button><button data-v="Y">Theo năm</button></div>
       <span class="flabel">Khoảng</span>
@@ -65,8 +65,7 @@ const TEMPLATE = `
     <div id="dt-extras"></div>
   </section>
   <section id="p-bctc" class="hidden">
-    <div class="filters"><span class="flabel">Mã</span><div class="chips" id="bc2-chips"></div></div>
-    <div class="filters"><span class="flabel">Khoảng</span><div class="seg" id="bc2-range"><button data-v="3">3 năm</button><button data-v="99">Tất cả</button></div></div>
+    <div class="filters"><span class="flabel">Mã</span><div id="bc2-chips"></div><span class="flabel">Khoảng</span><div class="seg" id="bc2-range"><button data-v="3">3 năm</button><button data-v="99">Tất cả</button></div></div>
     <div class="page-h"><div><h2 id="bc2-name"></h2><p>Biểu đồ dựng theo File Sản xuất · số liệu theo quý, tỷ đồng</p></div></div>
     <div class="filters"><span class="flabel">Nhóm chỉ số</span><div class="chips" id="bc2-cats"></div></div>
     <div class="grid g3" id="bc2-charts"></div>
@@ -373,10 +372,7 @@ async function renderBCTC() {
   if (!codes.includes(st.bc2)) st.bc2 = codes.includes(st.ent) ? st.ent : codes[0];
   if (!st.bc2Range) st.bc2Range = 3;
   const code = st.bc2;
-  $('bc2-chips').replaceChildren(...codes.map((c) => {
-    const b = el('button', { class: 'chip', 'aria-pressed': String(c === code) }, c);
-    b.onclick = () => { st.bc2 = c; renderBCTC(); }; return b;
-  }));
+  codeSearch($('bc2-chips'), codes, code, (c) => { st.bc2 = c; renderBCTC(); });
   segControl($('bc2-range'), st.bc2Range, (v) => { st.bc2Range = +v; renderBCTC(); });
   const nm = (D.entities.find((e) => e.code === code) || {}).name || X.names?.[code] || '';
   $('bc2-name').textContent = nm ? `${code} · ${nm}` : code;
@@ -401,9 +397,8 @@ async function renderBCTC() {
 /* ================= CHI TIẾT ================= */
 function openEnt(code) { st.ent = code; navigate(path('chi-tiet', `?ma=${code}`)); }
 
-// Nhiều mã: ô nhập mã (không phân biệt hoa/thường) thay cho dãy nút chọn
-function entSearch(code) {
-  const box = $('ent-chips');
+// Ô nhập mã (không phân biệt hoa/thường) thay cho dãy nút chọn
+function codeSearch(box, codes, code, pick) {
   let inp = box.querySelector('input');
   if (!inp) {
     const msg = el('span', { class: 'code-msg' });
@@ -411,25 +406,20 @@ function entSearch(code) {
     const go = (final) => {
       const v = inp.value.trim().toUpperCase(); msg.textContent = '';
       if (!v) return;
-      const x = D.entities.find((e) => e.code === v);
-      if (x) { if (x.code !== st.ent) { st.ent = x.code; setUrl(path('chi-tiet', `?ma=${x.code}`)); renderDetail(); } }
+      if (box._codes.includes(v)) { if (v !== box._code) box._pick(v); }
       else if (final || v.length >= 3) msg.textContent = `Chưa có dữ liệu mã ${v}`;
     };
     inp.oninput = () => go(false);
     inp.onkeydown = (e) => { if (e.key === 'Enter') go(true); };
     const wrap = el('div', { class: 'code-search' }); wrap.append(inp, msg); box.replaceChildren(wrap);
   }
+  box._codes = codes; box._code = code; box._pick = pick;
   if (document.activeElement !== inp) inp.value = code;
 }
 
 function renderDetail() {
   const b = ent(st.ent), code = b.code, lb = LB();
-  if (D.entities.length > 30) entSearch(code);
-  else $('ent-chips').replaceChildren(...D.entities.map((x) => {
-    const c = el('button', { class: 'chip', 'aria-pressed': String(x.code === code) }, x.code);
-    c.onclick = () => { st.ent = x.code; setUrl(path('chi-tiet', `?ma=${x.code}`)); renderDetail(); };
-    return c;
-  }));
+  codeSearch($('ent-chips'), D.entities.map((x) => x.code), code, (c) => { st.ent = c; setUrl(path('chi-tiet', `?ma=${c}`)); renderDetail(); });
   if (XL) st.freq = 'Q'; // biểu đồ Excel theo quý
   $('range-seg').querySelector('[data-v="5"]').classList.toggle('hidden', !!XL); if (XL && st.range === 5) st.range = 99;
   $('freq-seg').classList.toggle('hidden', !!XL); $('freq-seg').previousElementSibling.classList.toggle('hidden', !!XL);

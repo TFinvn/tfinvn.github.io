@@ -1,10 +1,10 @@
 // Mục SỐ LIỆU: /so-lieu/<ngành>/<tong-quan|chi-tiet|so-sanh>
-import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612031339';
-import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612031339';
-import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612031339';
-import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612031339';
-import { navigate, setUrl, link } from '../router.js?v=202612031339';
-import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612031339';
+import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612031436';
+import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612031436';
+import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612031436';
+import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612031436';
+import { navigate, setUrl, link } from '../router.js?v=202612031436';
+import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612031436';
 
 export const TABS = [['tong-quan', 'Tổng quan'], ['chi-tiet', 'Chi tiết'], ['so-sanh', 'So sánh']];
 const cache = {}, ST = {};
@@ -403,6 +403,7 @@ function openEnt(code) { st.ent = code; navigate(path('chi-tiet', `?ma=${code}`)
 
 function renderDetail() {
   const b = ent(st.ent), code = b.code, lb = LB();
+  $('ent-chips').classList.toggle('chips-wrap', D.entities.length > 30);
   $('ent-chips').replaceChildren(...D.entities.map((x) => {
     const c = el('button', { class: 'chip', 'aria-pressed': String(x.code === code) }, x.code);
     c.onclick = () => { st.ent = x.code; setUrl(path('chi-tiet', `?ma=${x.code}`)); renderDetail(); };

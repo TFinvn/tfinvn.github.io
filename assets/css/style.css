@@ -265,7 +265,7 @@ a.focus-card:hover { border-color: var(--navy-300); transform: translateY(-1px);
 .share-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; }
 .share-chips .chip { padding: 4px 10px; font-size: 13px; }
 .chip-all, .share-chips .chip-all { border-style: dashed; }
-#cmp-chips { flex-wrap: wrap; overflow: visible; }
+#cmp-chips, .chips.chips-wrap { flex-wrap: wrap; overflow: visible; }
 .chip .dot { box-shadow: 0 0 0 1.5px #fff; }
 /* KAFI — giới thiệu sản phẩm */
 .kafi-card { display: flex; flex-direction: column; gap: 4px; }

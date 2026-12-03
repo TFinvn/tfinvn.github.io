@@ -4,18 +4,11 @@ import sys, json, re, glob, warnings, pathlib, openpyxl
 warnings.filterwarnings('ignore')
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from xlcharts import read_charts
-TEMPLATE = '/tmp/sx/sx.xlsm'; WORK = '/tmp/sxw'
+import os
+TEMPLATE = os.environ.get('SX_TEMPLATE', '/tmp/tf2/sx.xlsm'); WORK = os.environ.get('SX_WORK', '/tmp/tf2/w')
 OUT = pathlib.Path(__file__).resolve().parent.parent / 'data' / 'sectors'
 RE = 'VHM TCH PDR NVL NTL NLG KDH KBC IDJ IDC HDG HDC DXG DIG CEO'.split()
-NAMES = json.load(open(OUT / 'realestate.json'))['entities']
-NAMES = {e['code']: e['name'] for e in NAMES}
-NAMES.update({
-    'BSR': 'Công ty Cổ phần Lọc hóa dầu Bình Sơn', 'CTD': 'Công ty Cổ phần Xây dựng Coteccons',
-    'DCM': 'Công ty Cổ phần Phân bón Dầu khí Cà Mau', 'DGW': 'Công ty Cổ phần Thế Giới Số', 'FPT': 'Công ty Cổ phần FPT',
-    'HPG': 'Công ty Cổ phần Tập đoàn Hòa Phát', 'MSN': 'Công ty Cổ phần Tập đoàn Masan',
-    'MWG': 'Công ty Cổ phần Đầu tư Thế Giới Di Động', 'POW': 'Tổng Công ty Điện lực Dầu khí Việt Nam - CTCP',
-    'VHC': 'Công ty Cổ phần Vĩnh Hoàn', 'VNM': 'Công ty Cổ phần Sữa Việt Nam',
-    'KBC': 'Tổng Công ty Phát triển Đô thị Kinh Bắc - CTCP', 'IDC': 'Tổng Công ty IDICO - CTCP'})
+NAMES = json.load(open(pathlib.Path(__file__).parent / 'production_names.json'))  # tên đầy đủ lấy từ CafeF
 
 tpl = openpyxl.load_workbook(TEMPLATE)
 ws = tpl['Dữ liệu biểu đồ']

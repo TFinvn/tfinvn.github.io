@@ -333,3 +333,9 @@ a.focus-card:hover { border-color: var(--navy-300); transform: translateY(-1px);
 .cm-err .cm-val { font-size: 13px; color: var(--text-muted); }
 #cm-detail .section-t { margin-top: 28px; }
 .cm-src { margin-top: 12px; }
+
+.code-search { display: flex; align-items: center; gap: 12px; }
+.code-input { width: 240px; padding: 9px 14px; border: 1px solid var(--border); border-radius: 999px; font: inherit; font-size: 15px; font-weight: 600; text-transform: uppercase; color: #0f2747; background: #fff; outline: none; }
+.code-input::placeholder { text-transform: none; font-weight: 400; color: #8a94a6; }
+.code-input:focus { border-color: #0f2747; box-shadow: 0 0 0 3px rgba(15,39,71,.12); }
+.code-msg { font-size: 13px; color: #b42318; }

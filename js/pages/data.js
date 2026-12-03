@@ -1,10 +1,10 @@
 // Mục SỐ LIỆU: /so-lieu/<ngành>/<tong-quan|chi-tiet|so-sanh>
-import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612031436';
-import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612031436';
-import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612031436';
-import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612031436';
-import { navigate, setUrl, link } from '../router.js?v=202612031436';
-import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612031436';
+import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612031450';
+import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612031450';
+import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612031450';
+import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612031450';
+import { navigate, setUrl, link } from '../router.js?v=202612031450';
+import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612031450';
 
 export const TABS = [['tong-quan', 'Tổng quan'], ['chi-tiet', 'Chi tiết'], ['so-sanh', 'So sánh']];
 const cache = {}, ST = {};
@@ -401,10 +401,31 @@ async function renderBCTC() {
 /* ================= CHI TIẾT ================= */
 function openEnt(code) { st.ent = code; navigate(path('chi-tiet', `?ma=${code}`)); }
 
+// Nhiều mã: ô nhập mã (không phân biệt hoa/thường) thay cho dãy nút chọn
+function entSearch(code) {
+  const box = $('ent-chips');
+  let inp = box.querySelector('input');
+  if (!inp) {
+    const msg = el('span', { class: 'code-msg' });
+    inp = el('input', { type: 'text', class: 'code-input', placeholder: 'Nhập mã cổ phiếu, vd: HPG', maxlength: '6', autocomplete: 'off', spellcheck: 'false', 'aria-label': 'Mã cổ phiếu' });
+    const go = (final) => {
+      const v = inp.value.trim().toUpperCase(); msg.textContent = '';
+      if (!v) return;
+      const x = D.entities.find((e) => e.code === v);
+      if (x) { if (x.code !== st.ent) { st.ent = x.code; setUrl(path('chi-tiet', `?ma=${x.code}`)); renderDetail(); } }
+      else if (final || v.length >= 3) msg.textContent = `Chưa có dữ liệu mã ${v}`;
+    };
+    inp.oninput = () => go(false);
+    inp.onkeydown = (e) => { if (e.key === 'Enter') go(true); };
+    const wrap = el('div', { class: 'code-search' }); wrap.append(inp, msg); box.replaceChildren(wrap);
+  }
+  if (document.activeElement !== inp) inp.value = code;
+}
+
 function renderDetail() {
   const b = ent(st.ent), code = b.code, lb = LB();
-  $('ent-chips').classList.toggle('chips-wrap', D.entities.length > 30);
-  $('ent-chips').replaceChildren(...D.entities.map((x) => {
+  if (D.entities.length > 30) entSearch(code);
+  else $('ent-chips').replaceChildren(...D.entities.map((x) => {
     const c = el('button', { class: 'chip', 'aria-pressed': String(x.code === code) }, x.code);
     c.onclick = () => { st.ent = x.code; setUrl(path('chi-tiet', `?ma=${x.code}`)); renderDetail(); };
     return c;

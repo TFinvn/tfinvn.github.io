@@ -1,10 +1,10 @@
 // Mục SỐ LIỆU: /so-lieu/<ngành>/<tong-quan|chi-tiet|so-sanh>
-import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612022238';
-import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612022238';
-import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612022238';
-import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612022238';
-import { navigate, setUrl, link } from '../router.js?v=202612022238';
-import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612022238';
+import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612031339';
+import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612031339';
+import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612031339';
+import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612031339';
+import { navigate, setUrl, link } from '../router.js?v=202612031339';
+import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612031339';
 
 export const TABS = [['tong-quan', 'Tổng quan'], ['chi-tiet', 'Chi tiết'], ['so-sanh', 'So sánh']];
 const cache = {}, ST = {};
@@ -63,6 +63,13 @@ const TEMPLATE = `
     <div class="grid g3" id="ent-charts"></div>
     <div id="grp-extras"></div>
     <div id="dt-extras"></div>
+  </section>
+  <section id="p-bctc" class="hidden">
+    <div class="filters"><span class="flabel">Mã</span><div class="chips" id="bc2-chips"></div></div>
+    <div class="filters"><span class="flabel">Khoảng</span><div class="seg" id="bc2-range"><button data-v="3">3 năm</button><button data-v="99">Tất cả</button></div></div>
+    <div class="page-h"><div><h2 id="bc2-name"></h2><p>Biểu đồ dựng theo File Sản xuất · số liệu theo quý, tỷ đồng</p></div></div>
+    <div class="filters"><span class="flabel">Nhóm chỉ số</span><div class="chips" id="bc2-cats"></div></div>
+    <div class="grid g3" id="bc2-charts"></div>
   </section>
   <section id="p-so-sanh" class="hidden">
     <div class="page-h"><div><h2 id="cmp-h"></h2><p id="cmp-hint">Chọn tối đa 3 mã và một chỉ số.</p></div></div>
@@ -179,11 +186,11 @@ export async function render(root, { slug, tab, query }) {
     const a = el('a', { class: 'tab', href: link(path(t)), 'aria-selected': String(t === tab) }, label);
     return a;
   }));
-  ['tong-quan', 'nganh', 'co-cau', 'chi-tiet', 'so-sanh'].forEach((t) => $('p-' + t).classList.toggle('hidden', t !== tab));
+  ['tong-quan', 'nganh', 'co-cau', 'chi-tiet', 'bctc', 'so-sanh'].forEach((t) => $('p-' + t).classList.toggle('hidden', t !== tab));
   document.getElementById('foot-note').textContent = `Dữ liệu cập nhật đến ${qLabel(D.asOf)}. ${sc.note}`;
   document.title = `${sc.label} · ${tabs.find((t) => t[0] === tab)[1]} — TFin`;
   dropCharts();
-  ({ 'tong-quan': renderOverview, nganh: renderNganh, 'co-cau': renderCoCau, 'chi-tiet': renderDetail, 'so-sanh': renderCompare })[tab]();
+  ({ 'tong-quan': renderOverview, nganh: renderNganh, 'co-cau': renderCoCau, 'chi-tiet': renderDetail, bctc: renderBCTC, 'so-sanh': renderCompare })[tab]();
 }
 
 function renderComingSoon(root, sc) {
@@ -356,6 +363,39 @@ function renderDetailXL(code) {
   });
   const gx = $('grp-extras'); gx.replaceChildren();
   if (SC.groupExtras) { SC.groupExtras(gx, code, st.cat, XL); applyHidden(gx, 'Chi tiết'); }
+}
+
+// Tab "Báo cáo tài chính" (BĐS): biểu đồ theo File Sản xuất, danh sách mã riêng
+let BC2 = null;
+async function renderBCTC() {
+  if (!BC2) BC2 = await loadSector(SC.bctc);
+  const X = BC2, codes = X.codes;
+  if (!codes.includes(st.bc2)) st.bc2 = codes.includes(st.ent) ? st.ent : codes[0];
+  if (!st.bc2Range) st.bc2Range = 3;
+  const code = st.bc2;
+  $('bc2-chips').replaceChildren(...codes.map((c) => {
+    const b = el('button', { class: 'chip', 'aria-pressed': String(c === code) }, c);
+    b.onclick = () => { st.bc2 = c; renderBCTC(); }; return b;
+  }));
+  segControl($('bc2-range'), st.bc2Range, (v) => { st.bc2Range = +v; renderBCTC(); });
+  const nm = (D.entities.find((e) => e.code === code) || {}).name || X.names?.[code] || '';
+  $('bc2-name').textContent = nm ? `${code} · ${nm}` : code;
+  const groups = [...new Set(X.detail.map((c) => c.group))];
+  if (!groups.includes(st.bc2Cat)) st.bc2Cat = groups[0];
+  $('bc2-cats').replaceChildren(...groups.map((g) => {
+    const b = el('button', { class: 'chip', 'aria-pressed': String(g === st.bc2Cat) }, g);
+    b.onclick = () => { st.bc2Cat = g; renderBCTC(); }; return b;
+  }));
+  dropCharts('b2-');
+  const grid = $('bc2-charts'); grid.replaceChildren();
+  const Q = X.quarters.map((q) => q.replace('/', ' ')), k = Math.min(Q.length, st.bc2Range * 4);
+  X.detail.filter((c) => c.group === st.bc2Cat).forEach((c, i) => {
+    const parts = c.parts.map((p) => ({ kind: p.kind, grouping: p.grouping, sec: p.sec,
+      series: p.series.map((x) => ({ name: x.name, data: ((X.rows[x.row].v[code]) || []).slice(-k), unit: X.rows[x.row].unit })) }));
+    const s0 = trimLabels(Q.slice(-k), parts.flatMap((p) => p.series.map((x) => x.data)));
+    parts.forEach((p) => p.series.forEach((x) => { x.data = x.data.slice(s0); }));
+    xlDraw(grid, 'b2-' + i, { title: c.title, labels: Q.slice(-k).slice(s0), parts });
+  });
 }
 
 /* ================= CHI TIẾT ================= */

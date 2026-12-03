@@ -1,13 +1,15 @@
 // Cấu hình ngành Bất động sản
-import { el, tableCard } from '../lib/dom.js?v=202612022238';
-import { fmt, nf0 } from '../lib/format.js?v=202612022238';
-import { C, draw, chartCard, barDs, lineDs, axisOpts, xCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612022238';
+import { el, tableCard } from '../lib/dom.js?v=202612031339';
+import { fmt, nf0 } from '../lib/format.js?v=202612031339';
+import { C, draw, chartCard, barDs, lineDs, axisOpts, xCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612031339';
 
 const SAFE = (v) => (v > 0 ? '✓ Đạt' : v < 0 ? '✗ Chưa đạt' : '–');
 
 export default {
   slug: 'bat-dong-san', key: 'realestate', label: 'Bất động sản', title: 'Toàn cảnh ngành Bất động sản', ent: 'doanh nghiệp',
   refLabel: 'Trung vị ngành',
+  tabs: [['tong-quan', 'Tổng quan'], ['chi-tiet', 'Chi tiết'], ['bctc', 'Báo cáo tài chính'], ['so-sanh', 'So sánh']],
+  bctc: 'realestate_bctc', // biểu đồ theo File Sản xuất cho 15 mã BĐS
   note: 'Đường so sánh là trung vị của các doanh nghiệp (tránh bị doanh nghiệp quy mô lớn kéo lệch). ROE, ROA chỉ có theo năm.',
   def: 'NLG', cmp: ['NLG', 'KDH', 'DXG'], cmpMetric: 'Tổng nợ vay/VCSH', rank: 'Người mua trả tiền trước',
   lowerBetter: ['Tổng nợ vay/VCSH', 'Nợ phải trả/TTS', '(Phải thu ngắn + dài)/Tổng tài sản'],

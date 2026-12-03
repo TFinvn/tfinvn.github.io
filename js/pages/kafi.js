@@ -1,5 +1,5 @@
 // KAFI: bảng so sánh các gói ở trên, bấm vào từng gói để xem chi tiết — nội dung ở content/kafi.json
-import { el, getJSON } from '../lib/dom.js?v=202612022238';
+import { el, getJSON } from '../lib/dom.js?v=202612031339';
 
 // tạo phần tử có con (chuỗi hoặc phần tử)
 const h = (tag, attrs, ...kids) => { const e = el(tag, attrs); kids.forEach((k) => e.append(k)); return e; };
@@ -36,6 +36,8 @@ export async function render(root) {
     const more = h('tr', { class: 'kafi-exp hidden' }, h('td', { colspan: '4' }, detail(p)));
     const toggle = () => {
       const open = row.getAttribute('aria-expanded') !== 'true';
+      // chỉ mở 1 gói tại một thời điểm: đóng các gói khác
+      if (open) body.querySelectorAll('.kafi-row[aria-expanded="true"]').forEach((r) => { if (r !== row) r.click(); });
       row.setAttribute('aria-expanded', String(open)); more.classList.toggle('hidden', !open);
       row.querySelector('.kafi-more span').textContent = open ? 'Thu gọn' : 'Xem chi tiết';
     };

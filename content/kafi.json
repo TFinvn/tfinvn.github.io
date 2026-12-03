@@ -42,15 +42,16 @@
     },
     {
       "name": "Margin Cashback",
-      "rate": "8% – 10,5%/năm",
+      "rate": "8,5% – 10,5%/năm",
       "fit": [
         "Nhà đầu tư giao dịch tần suất cao, quay vòng vốn nhiều",
         "Điều kiện: vòng quay từ 8 và dư nợ margin từ 100 triệu đồng"
       ],
       "details": [
-        "Tạm thu lãi 10%/năm; định kỳ tính lại theo vòng quay và hoàn phần chênh lệch vào tài khoản (ngày 15 hằng tháng)",
-        "Vòng quay = tổng giá trị mua + bán ÷ dư nợ bình quân, đánh giá theo chu kỳ 90 ngày, tự gia hạn",
-        "Vòng quay dưới 4: 10% · 4–6: 9,5% · 6–8: 9% · 8–10: 8,5% · từ 10: 8%/năm"
+        "Tạm thu lãi 10,5%/năm; mỗi 30 ngày tính lại theo vòng quay và hoàn phần chênh lệch vào tài khoản (ngày 15 hằng tháng)",
+        "Vòng quay = tổng giá trị mua + bán ÷ dư nợ bình quân trong kỳ đánh giá",
+        "Vòng quay dưới 2: 10,5% · 2–4: 10% · 4–6: 9,5% · 6–8: 9% · từ 8: 8,5%/năm",
+        "Kỳ hạn 90 ngày, tự gia hạn nếu vẫn đủ điều kiện"
       ],
       "link": "https://kafi.vn/margin-cashback"
     },

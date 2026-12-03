@@ -1,6 +1,6 @@
 // Nền tảng biểu đồ dùng chung: màu, plugin (crosshair, đường TB, watermark), thẻ biểu đồ, xem bảng
-import { el, $, buildTable } from './dom.js?v=202612022238';
-import { fmt, fmtAxis } from './format.js?v=202612022238';
+import { el, $, buildTable } from './dom.js?v=202612031339';
+import { fmt, fmtAxis } from './format.js?v=202612031339';
 
 const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 export const C = {

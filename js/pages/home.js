@@ -1,9 +1,9 @@
 // TRANG CHỦ: tổng hợp nhanh các ngành + lối vào Bài viết, Đầu tư
-import { el } from '../lib/dom.js?v=202612022238';
-import { fmt, withUnit, qLabel, pctChg, chgHtml, fmtDate } from '../lib/format.js?v=202612022238';
-import { SECTORS } from '../sectors/index.js?v=202612022238';
-import { loadSector, sumEnt } from './data.js?v=202612022238';
-import { loadIndex, SECTIONS } from './content.js?v=202612022238';
+import { el } from '../lib/dom.js?v=202612031339';
+import { fmt, withUnit, qLabel, pctChg, chgHtml, fmtDate } from '../lib/format.js?v=202612031339';
+import { SECTORS } from '../sectors/index.js?v=202612031339';
+import { loadSector, sumEnt } from './data.js?v=202612031339';
+import { loadIndex, SECTIONS } from './content.js?v=202612031339';
 
 // Mỗi ngành một "biến số sống còn" — chỉnh nội dung tại đây
 const FOCUS = [
@@ -13,7 +13,7 @@ const FOCUS = [
     metrics: ['Môi giới', 'Cho vay margin', 'Tự doanh', 'IB (ngân hàng đầu tư)'] },
   { slug: 'bat-dong-san', label: 'Bất động sản', lead: 'Bán hàng đi trước, lợi nhuận theo sau',
     metrics: ['Presales', 'Backlog', 'Người mua trả tiền trước', 'Hàng tồn kho', 'Nợ vay', 'Quỹ đất'] },
-  { slug: 'doanh-nghiep-khac', label: 'Sản xuất', lead: 'Tăng trưởng đến từ công suất và giá bán',
+  { slug: 'san-xuat', label: 'Sản xuất', lead: 'Tăng trưởng đến từ công suất và giá bán',
     metrics: ['Quy mô nhà máy, cửa hàng', 'Tồn kho', 'Giá nguyên vật liệu', 'Biên gộp'] },
 ];
 

@@ -90,8 +90,10 @@ class Book:
             lab = str(b.labels[labrow]).strip()
             r0 = b.dlc_index[lab]
             r = r0 + (len(b.codes) + 1 if tb else b.codes.index(b.code) + 1)
-            if b.modev == 'NAM': raise E()
-            j = b.dlc_head[start] + (b.col - 2)
+            if b.modev == 'NAM':  # dlc dựng ở chế độ NAM (dlc_calc.build), cột theo năm ở dòng 2 của sheet biểu đồ
+                j = b.dlc_head[str(b.years[b.col - 2])]
+            else:
+                j = b.dlc_head[start] + (b.col - 2)
             v = b.dlc[r][j] if j < len(b.dlc[r]) else None
             if isinstance(v, str): raise E()
             return v

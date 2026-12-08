@@ -62,3 +62,30 @@ label { display: grid; gap: 6px; font-size: 13px; font-weight: 600; color: var(-
 .ed-preview h1 { font-size: 24px; margin: 6px 0 14px; line-height: 1.25; }
 @media (max-width: 1000px) { .ed-grid { grid-template-columns: 1fr; } .ed-preview { position: static; max-height: none; } }
 @media (max-width: 640px) { .row3 { grid-template-columns: 1fr; } .post-row { flex-direction: column; align-items: stretch; } }
+
+/* Cập nhật BCTC */
+.bc-drop { border: 2px dashed var(--navy-100); border-radius: 14px; background: #fff; padding: 34px 20px; text-align: center; cursor: pointer;
+  display: grid; gap: 6px; color: var(--text-secondary); margin-bottom: 16px; }
+.bc-drop b { color: var(--navy-700); font-size: 17px; }
+.bc-drop.over, .bc-drop:hover { border-color: var(--navy-400); background: var(--navy-50); }
+.bc-tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
+.bc-tbl th { text-align: left; font-size: 12px; color: var(--text-muted); font-weight: 600; padding: 6px 8px; border-bottom: 1px solid var(--grid); }
+.bc-tbl td { padding: 8px; border-bottom: 1px solid var(--grid); vertical-align: middle; }
+.bc-tbl td.b { font-weight: 700; color: var(--navy-700); }
+.bc-tbl td.muted { color: var(--text-muted); font-size: 12px; word-break: break-all; }
+.bc-tbl td.bad { color: var(--down); }
+.bc-tbl td.warn { color: #a26b00; }
+.bc-tbl select, .bc-tbl input { font: inherit; padding: 6px 8px; border: 1px solid var(--border); border-radius: 8px; margin: 2px 6px 2px 0; width: auto; }
+.bc-tbl input { min-width: 260px; }
+#bc-msg { margin-right: auto; color: var(--text-secondary); font-size: 14px; }
+.bc-tbl th, .bc-tbl td { text-align: left; }
+.fx-tbl td { vertical-align: top; font-size: 13px; line-height: 1.5; }
+.fx-tbl td.b { white-space: nowrap; font-size: 14px; }
+.fx-raw { display: block; margin-top: 4px; font-size: 11px; color: var(--text-muted); word-break: break-all; background: none; }
+.fx-fix { margin-top: 4px; font-size: 12px; color: #a26b00; }
+#pane-fx .filters { display: flex; gap: 10px; align-items: center; margin: 10px 0; }
+#pane-fx select, #pane-fx input { font: inherit; padding: 7px 10px; border: 1px solid var(--border); border-radius: 8px; }
+.fx-tbl { table-layout: fixed; width: 100%; }
+.fx-tbl th:first-child, .fx-tbl td.b { width: 210px; white-space: normal; }
+.fx-tbl td { white-space: normal; overflow-wrap: anywhere; }
+#fx-q { flex: 1; max-width: 420px; }

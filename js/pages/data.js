@@ -1,10 +1,10 @@
 // Mục SỐ LIỆU: /so-lieu/<ngành>/<tong-quan|chi-tiet|so-sanh>
-import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612082123';
-import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612082123';
-import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612082123';
-import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612082123';
-import { navigate, setUrl, link } from '../router.js?v=202612082123';
-import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612082123';
+import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612082127';
+import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612082127';
+import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612082127';
+import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612082127';
+import { navigate, setUrl, link } from '../router.js?v=202612082127';
+import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612082127';
 
 export const TABS = [['tong-quan', 'Tổng quan'], ['chi-tiet', 'Chi tiết'], ['so-sanh', 'So sánh']];
 const cache = {}, ST = {};
@@ -323,19 +323,29 @@ function xlLayout(tab, detail) {
     .sort((a, b) => a._o - b._o);
 }
 
+// Mã hiển thị ở tab Ngành / Cơ cấu (chọn trên trang quản trị) — TB ngành vẫn tính trên đủ danh sách
+const MA = 'Mã hiển thị', MA_GRP = 'Tab Ngành & Cơ cấu';
+const showCode = (c) => (((VIEW[MA] || {})['Mã'] || {})[MA_GRP] || {})[c] !== false;
+function pickCodes(cats, arrs) {
+  const keep = cats.map((c, i) => (showCode(c) ? i : -1)).filter((i) => i >= 0);
+  return { cats: keep.map((i) => cats[i]), arrs: arrs.map((a) => keep.map((i) => a[i])) };
+}
+
 function renderNganh() {
   const hasY = XL.nganh.some((c) => c.y);
   $('ng-freq').parentElement.classList.toggle('hidden', !hasY);
   if (!st.ngFreq || !hasY) st.ngFreq = 'Q';
   segControl($('ng-freq'), st.ngFreq, (v) => { st.ngFreq = v; renderNganh(); });
   const yr = st.ngFreq === 'Y';
-  $('ng-title').textContent = `So sánh ${XL.codes.length} ${SC.ent} — ${yr ? 'Năm ' + XL.yearNganh : XL.quarterNganh}`;
-  $('ng-sub').textContent = 'Mỗi biểu đồ xếp từ cao xuống thấp · nét đứt: trung bình ngành (theo file dữ liệu)';
+  const nShow = XL.codes.filter(showCode).length;
+  $('ng-title').textContent = `So sánh ${nShow} ${SC.ent} — ${yr ? 'Năm ' + XL.yearNganh : XL.quarterNganh}`;
+  $('ng-sub').textContent = 'Mỗi biểu đồ xếp từ cao xuống thấp · nét đứt: trung bình ngành' + (nShow < XL.codes.length ? ` (tính trên đủ ${XL.codes.length} ${SC.ent})` : ' (theo file dữ liệu)');
   const grid = $('ng-charts'); grid.replaceChildren(); dropCharts('ng-');
   XL.nganh.filter((c) => xlShow('Ngành', c.key)).map((c) => (yr && c.y ? { ...c, ...c.y } : c)).forEach((c, i) => {
-    const parts = [{ kind: 'bar', grouping: 'clustered', series: [{ name: nm(c.sub), data: c.v, unit: c.unit }] }];
-    if (c.tb != null && !SC.noTB) parts.push({ kind: 'line', series: [{ name: 'TB ngành', data: c.cats.map(() => c.tb), unit: c.unit, tb: true }] });
-    xlDraw(grid, 'ng-' + i, { title: nm(c.title), labels: c.cats, parts, allLabels: true });
+    const { cats, arrs: [v] } = pickCodes(c.cats, [c.v]);
+    const parts = [{ kind: 'bar', grouping: 'clustered', series: [{ name: nm(c.sub), data: v, unit: c.unit }] }];
+    if (c.tb != null && !SC.noTB) parts.push({ kind: 'line', series: [{ name: 'TB ngành', data: cats.map(() => c.tb), unit: c.unit, tb: true }] });
+    xlDraw(grid, 'ng-' + i, { title: nm(c.title), labels: cats, parts, allLabels: true });
   });
 }
 
@@ -344,8 +354,9 @@ function renderCoCau() {
   $('cc-sub').textContent = 'Biểu đồ chồng theo từng ' + SC.ent + '; biểu đồ tỷ trọng quy về 100%';
   const grid = $('cc-charts'); grid.replaceChildren(); dropCharts('cc-');
   XL.cocau.filter((c) => xlShow('Cơ cấu', c.key)).forEach((c, i) => {
-    xlDraw(grid, 'cc-' + i, { title: c.title, labels: c.cats, tall: true, allLabels: true,
-      parts: [{ kind: 'bar', grouping: c.grouping, series: c.series.map((x) => ({ name: x.name, data: x.v, unit: c.unit })) }] });
+    const { cats, arrs } = pickCodes(c.cats, c.series.map((x) => x.v));
+    xlDraw(grid, 'cc-' + i, { title: c.title, labels: cats, tall: true, allLabels: true,
+      parts: [{ kind: 'bar', grouping: c.grouping, series: c.series.map((x, j) => ({ name: x.name, data: arrs[j], unit: c.unit })) }] });
   });
 }
 

@@ -52,6 +52,40 @@
       "Tỷ trọng nguồn vốn theo ngân hàng": true,
       "Cơ cấu nợ": true
     },
+    "Mã hiển thị": {
+      "Mã": {
+        "Tab Ngành & Cơ cấu": {
+          "VCB": true,
+          "BID": true,
+          "CTG": true,
+          "TCB": true,
+          "VPB": true,
+          "MBB": true,
+          "ACB": true,
+          "LPB": true,
+          "HDB": true,
+          "STB": true,
+          "VIB": true,
+          "TPB": true,
+          "EIB": true,
+          "SHB": true,
+          "MSB": true,
+          "OCB": true,
+          "ABB": true,
+          "BAB": true,
+          "BVB": true,
+          "KLB": true,
+          "NAB": true,
+          "NVB": true,
+          "PCB": true,
+          "PGB": true,
+          "SGB": true,
+          "SSB": true,
+          "VAB": true,
+          "VBB": true
+        }
+      }
+    },
     "Chi tiết": {
       "Ô số liệu": true,
       "Biểu đồ": {

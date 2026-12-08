@@ -1,8 +1,8 @@
 // Trang quản trị TFin (bản GitHub Pages): bật/tắt biểu đồ, lưu thẳng config/display.json vào kho GitHub
-import { $, el } from './lib/dom.js?v=202612082111';
-import { initPosts, showList, isDirty } from './admin-posts.js?v=202612082111';
-import { initFormulas } from './admin-formulas.js?v=202612082111';
-import { initBctc } from './admin-bctc.js?v=202612082111';
+import { $, el } from './lib/dom.js?v=202612082118';
+import { initPosts, showList, isDirty } from './admin-posts.js?v=202612082118';
+import { initFormulas } from './admin-formulas.js?v=202612082118';
+import { initBctc } from './admin-bctc.js?v=202612082118';
 
 const SECTOR_LABEL = { 'ngan-hang': 'Ngân hàng', 'chung-khoan': 'Chứng khoán', 'bat-dong-san': 'Bất động sản', 'san-xuat': 'Sản xuất' };
 const FILE = 'config/display.json';
@@ -143,7 +143,12 @@ function render() {
         const acts = el('span'), on = el('button', { class: 'mini', type: 'button' }, 'Hiện hết'), off = el('button', { class: 'mini', type: 'button' }, 'Ẩn hết');
         acts.append(on, off); ch.appendChild(acts); box.appendChild(ch);
         const g = el('div', { class: 'chk-grid' });
-        Object.keys(inds).forEach((n) => g.appendChild(chk(short(n), inds, n, [curSector, tab, k, cat, n])));
+        Object.keys(inds).forEach((n) => {
+          const lab = chk(short(n), inds, n, [curSector, tab, k, cat, n]);
+          if (k === 'Biểu đồ') dragItem(lab, v, cat, n);
+          g.appendChild(lab);
+        });
+        if (k === 'Biểu đồ') dropZone(g, v, cat);
         on.onclick = () => setAll(g, true); off.onclick = () => setAll(g, false);
         box.appendChild(g); card.appendChild(box);
       }
@@ -151,10 +156,60 @@ function render() {
     body.appendChild(card);
   }
 }
+/* ---- kéo-thả biểu đồ giữa các nhóm / đổi thứ tự (chỉ mục "Biểu đồ") ---- */
+let DRAG = null; // { grp, cat, key }
+function dragItem(lab, grp, cat, key) {
+  lab.draggable = true; lab.classList.add('drag');
+  lab.title = 'Kéo để chuyển sang nhóm khác hoặc đổi thứ tự';
+  lab.addEventListener('dragstart', (e) => { DRAG = { grp, cat, key }; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', key); lab.classList.add('dragging'); });
+  lab.addEventListener('dragend', () => { DRAG = null; lab.classList.remove('dragging'); document.querySelectorAll('.drop-before,.drop-over').forEach((x) => x.classList.remove('drop-before', 'drop-over')); });
+  lab.addEventListener('dragover', (e) => { if (!DRAG || DRAG.grp !== grp) return; e.preventDefault(); lab.classList.add('drop-before'); });
+  lab.addEventListener('dragleave', () => lab.classList.remove('drop-before'));
+  lab.addEventListener('drop', (e) => { if (!DRAG || DRAG.grp !== grp) return; e.preventDefault(); e.stopPropagation(); moveChart(grp, DRAG.cat, DRAG.key, cat, key); });
+}
+function dropZone(g, grp, cat) {
+  g.addEventListener('dragover', (e) => { if (!DRAG || DRAG.grp !== grp) return; e.preventDefault(); g.classList.add('drop-over'); });
+  g.addEventListener('dragleave', (e) => { if (!g.contains(e.relatedTarget)) g.classList.remove('drop-over'); });
+  g.addEventListener('drop', (e) => { if (!DRAG || DRAG.grp !== grp) return; e.preventDefault(); moveChart(grp, DRAG.cat, DRAG.key, cat, null); });
+}
+// chuyển biểu đồ 'key' từ nhóm 'from' sang nhóm 'to', đặt trước 'before' (null = cuối nhóm)
+function moveChart(grp, from, key, to, before) {
+  if (key === before) return;
+  const val = grp[from][key];
+  const src = Object.entries(grp[from]).filter(([k]) => k !== key);
+  if (from !== to) { grp[from] = Object.fromEntries(src); }
+  const base = from === to ? src : Object.entries(grp[to]);
+  const i = before == null ? base.length : base.findIndex(([k]) => k === before);
+  base.splice(i < 0 ? base.length : i, 0, [key, val]);
+  // giữ thứ tự các nhóm như cũ
+  const order = Object.keys(grp), out = {};
+  for (const c of order) out[c] = c === to ? Object.fromEntries(base) : grp[c];
+  for (const c of order) delete grp[c];
+  Object.assign(grp, out);
+  render(); updateBar();
+}
+// số biểu đồ đổi nhóm / nhóm bị đổi thứ tự so với bản đã lưu
+function layoutChanges(a, b) {
+  let n = 0;
+  const walk = (x, y) => {
+    for (const k of Object.keys(x || {})) {
+      if (k === 'Biểu đồ' && typeof x[k] === 'object') {
+        const where = (o) => { const m = {}; for (const [c, ks] of Object.entries(o || {})) Object.keys(ks || {}).forEach((kk, i) => { m[kk] = c; }); return m; };
+        const wa = where(x[k]), wb = where((y || {})[k]);
+        for (const kk of Object.keys(wa)) if (wb[kk] && wb[kk] !== wa[kk]) n++;
+        for (const c of Object.keys(x[k])) {
+          const sa = Object.keys(x[k][c] || {}).filter((kk) => wb[kk] === c), sb = Object.keys(((y || {})[k] || {})[c] || {}).filter((kk) => wa[kk] === c);
+          if (sa.join('|') !== sb.join('|')) n++;
+        }
+      } else if (typeof x[k] === 'object' && x[k]) walk(x[k], (y || {})[k]);
+    }
+  };
+  walk(a, b); return n;
+}
 function countChanges() {
   let n = 0;
   const walk = (a, b) => { for (const k of Object.keys(a)) { if (typeof a[k] === 'object' && a[k]) walk(a[k], (b || {})[k] || {}); else if (typeof a[k] === 'boolean' && a[k] !== ((b || {})[k] !== false)) n++; } };
-  walk(CFG, JSON.parse(SAVED)); return n;
+  walk(CFG, JSON.parse(SAVED)); return n + layoutChanges(CFG, JSON.parse(SAVED));
 }
 function countOff(o) { let n = 0; for (const v of Object.values(o || {})) { if (v === false) n++; else if (typeof v === 'object' && v) n += countOff(v); } return n; }
 function updateBar() {

@@ -89,3 +89,9 @@ label { display: grid; gap: 6px; font-size: 13px; font-weight: 600; color: var(-
 .fx-tbl th:first-child, .fx-tbl td.b { width: 210px; white-space: normal; }
 .fx-tbl td { white-space: normal; overflow-wrap: anywhere; }
 #fx-q { flex: 1; max-width: 420px; }
+
+/* kéo-thả biểu đồ giữa các nhóm */
+.chk.drag { cursor: grab; }
+.chk.drag.dragging { opacity: .45; }
+.chk.drop-before { box-shadow: inset 3px 0 0 var(--navy-900, #0C1F3D); }
+.chk-grid.drop-over { outline: 2px dashed var(--navy-900, #0C1F3D); outline-offset: 4px; border-radius: 10px; }

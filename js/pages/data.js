@@ -1,10 +1,10 @@
 // Mục SỐ LIỆU: /so-lieu/<ngành>/<tong-quan|chi-tiet|so-sanh>
-import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612082111';
-import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612082111';
-import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612082111';
-import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612082111';
-import { navigate, setUrl, link } from '../router.js?v=202612082111';
-import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612082111';
+import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612082118';
+import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612082118';
+import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612082118';
+import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612082118';
+import { navigate, setUrl, link } from '../router.js?v=202612082118';
+import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612082118';
 
 export const TABS = [['tong-quan', 'Tổng quan'], ['chi-tiet', 'Chi tiết'], ['so-sanh', 'So sánh']];
 const cache = {}, ST = {};
@@ -315,6 +315,13 @@ const xlShow = (tab, key, group) => {
   return o[key] !== false;
 };
 const nm = (n) => (n || '').replace(/ \(%\)/g, '').replace(/\s+/g, ' ').trim();
+// Bố cục do trang quản trị chỉnh: biểu đồ nằm ở nhóm nào, thứ tự ra sao (theo "Biểu đồ" trong config/display.json)
+function xlLayout(tab, detail) {
+  const B = (VIEW[tab] || {})['Biểu đồ'] || {}, pos = {}; let i = 0;
+  for (const [g, o] of Object.entries(B)) for (const k of Object.keys(o || {})) pos[k] = { g, i: i++ };
+  return detail.map((c, j) => ({ ...c, group: pos[c.key] ? pos[c.key].g : c.group, _o: pos[c.key] ? pos[c.key].i : 1e6 + j }))
+    .sort((a, b) => a._o - b._o);
+}
 
 function renderNganh() {
   const hasY = XL.nganh.some((c) => c.y);
@@ -345,8 +352,9 @@ function renderCoCau() {
 // Chi tiết theo Excel: đủ các biểu đồ của sheet "Chi tiết" cho từng mã
 function renderDetailXL(code) {
   const order = D.categories.map((c) => c.name);
-  const groups = [...new Set(XL.detail.map((c) => c.group))].sort((a, b) => order.indexOf(a) - order.indexOf(b))
-    .filter((g) => XL.detail.some((c) => c.group === g && xlShow('Chi tiết', c.key, g)));
+  const DET = xlLayout('Chi tiết', XL.detail);
+  const groups = [...new Set(DET.map((c) => c.group))].sort((a, b) => order.indexOf(a) - order.indexOf(b))
+    .filter((g) => DET.some((c) => c.group === g && xlShow('Chi tiết', c.key, g)));
   if (!groups.includes(st.cat)) st.cat = groups[0];
   $('cat-chips').replaceChildren(...groups.map((g) => {
     const x = el('button', { class: 'chip', 'aria-pressed': String(g === st.cat) }, g);
@@ -361,7 +369,7 @@ function renderDetailXL(code) {
     if (D.series[cb.bar] && (D.categories.find((c) => c.items.includes(cb.bar)) || {}).name === st.cat) drawCombo(grid, 'bc-cb' + j, code, cb);
   });
   const val = (row) => { const r = XL.rows[row], d = yr ? r.y : r.v; return ((d[code] || d['*'] || [])).slice(-k); };
-  XL.detail.filter((c) => c.group === st.cat && xlShow('Chi tiết', c.key, c.group)).forEach((c, i) => {
+  DET.filter((c) => c.group === st.cat && xlShow('Chi tiết', c.key, c.group)).forEach((c, i) => {
     const noTB = (x) => SC.noTB && (x.tb || /^TB/i.test(String(x.name || '')));
     const parts = c.parts.map((p) => ({ kind: p.kind, grouping: p.grouping, sec: p.sec,
       series: p.series.filter((x) => !noTB(x)).map((x) => ({ name: x.tb ? 'TB ngành' : nm(x.name), data: val(x.row), unit: XL.rows[x.row].unit, tb: x.tb })) }))
@@ -390,7 +398,8 @@ async function renderBCTC() {
   const nm = (D.entities.find((e) => e.code === code) || {}).name || X.names?.[code] || '';
   $('bc2-name').textContent = nm ? `${code} · ${nm}` : code;
   const BT = 'Báo cáo tài chính';
-  const groups = [...new Set(X.detail.filter((c) => xlShow(BT, c.key, c.group)).map((c) => c.group))];
+  const DET = xlLayout(BT, X.detail), g0 = [...new Set(X.detail.map((c) => c.group))];
+  const groups = g0.filter((g) => DET.some((c) => c.group === g && xlShow(BT, c.key, c.group)));
   if (!groups.includes(st.bc2Cat)) st.bc2Cat = groups[0];
   $('bc2-cats').replaceChildren(...groups.map((g) => {
     const b = el('button', { class: 'chip', 'aria-pressed': String(g === st.bc2Cat) }, g);
@@ -401,7 +410,7 @@ async function renderBCTC() {
   const yr = st.bc2Freq === 'Y' && X.years;
   const Q = yr ? X.years.map(String) : X.quarters.map((q) => q.replace('/', ' ')), k = Math.min(Q.length, st.bc2Range * (yr ? 1 : 4));
   $('bc2-sub').textContent = `Biểu đồ dựng theo File Sản xuất · số liệu theo ${yr ? 'năm' : 'quý'}, tỷ đồng`;
-  X.detail.filter((c) => c.group === st.bc2Cat && xlShow(BT, c.key, c.group)).forEach((c, i) => {
+  DET.filter((c) => c.group === st.bc2Cat && xlShow(BT, c.key, c.group)).forEach((c, i) => {
     const parts = c.parts.map((p) => ({ kind: p.kind, grouping: p.grouping, sec: p.sec,
       series: p.series.map((x) => ({ name: x.name, data: (((yr ? X.rows[x.row].y : X.rows[x.row].v)[code]) || []).slice(-k), unit: X.rows[x.row].unit })) }));
     const s0 = trimLabels(Q.slice(-k), parts.flatMap((p) => p.series.map((x) => x.data)));

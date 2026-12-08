@@ -1,6 +1,6 @@
 // Nền tảng biểu đồ dùng chung: màu, plugin (crosshair, đường TB, watermark), thẻ biểu đồ, xem bảng
-import { el, $, buildTable } from './dom.js?v=202612031455';
-import { fmt, fmtAxis } from './format.js?v=202612031455';
+import { el, $, buildTable } from './dom.js?v=202612082014';
+import { fmt, fmtAxis } from './format.js?v=202612082014';
 
 const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 export const C = {
@@ -118,3 +118,60 @@ export function chartCard(box, id, title, sub, legendHtml, tall) {
   box.appendChild(card);
   return card;
 }
+
+// Bấm vào biểu đồ -> phóng to trong khung nổi, có nút tải ảnh PNG
+const bgWhite = { id: 'bgWhite', beforeDraw(ch) { const c = ch.ctx; c.save(); c.globalCompositeOperation = 'destination-over'; c.fillStyle = '#fff'; c.fillRect(0, 0, ch.width, ch.height); c.restore(); } };
+let zoomChart = null;
+// Ảnh tải về: bo góc + viền mỏng xanh navy TFin, nền trắng
+const FRAME = '#0C1F3D'; // --navy-900 (màu chủ đạo TFin)
+function framed(src) {
+  const k = src.width / src.clientWidth || 2, pad = Math.round(14 * k), rad = Math.round(16 * k), lw = Math.max(2, Math.round(1.5 * k));
+  const out = document.createElement('canvas'); out.width = src.width + pad * 2; out.height = src.height + pad * 2;
+  const g = out.getContext('2d'), w = out.width, h = out.height, o = lw / 2;
+  const path = () => { g.beginPath(); g.roundRect(o, o, w - lw, h - lw, rad); };
+  path(); g.fillStyle = '#fff'; g.fill();
+  g.save(); path(); g.clip(); g.drawImage(src, pad, pad); g.restore();
+  path(); g.lineWidth = lw; g.strokeStyle = FRAME; g.stroke();
+  return out;
+}
+function closeZoom() { if (zoomChart) { zoomChart.destroy(); zoomChart = null; } document.getElementById('chart-zoom')?.remove(); document.body.classList.remove('no-scroll'); }
+function openZoom(id) {
+  const src = charts[id]; if (!src) return;
+  const card = document.getElementById(id).closest('.card');
+  const title = card?.querySelector('.card-h h3')?.textContent || '';
+  const sub = card?.querySelector('.card-h .sub')?.textContent || '';
+  const h2 = [...document.querySelectorAll('main section:not(.hidden) h2')].find((x) => x.offsetParent && x.textContent.includes(' · '));
+  const code = h2 ? h2.textContent.split(' · ')[0].trim() : '';
+  const name = (code && !title.startsWith(code) ? code + ' · ' : '') + title;
+  closeZoom();
+  const ov = el('div', { class: 'zoom-ov', id: 'chart-zoom' }), box = el('div', { class: 'zoom-box' });
+  const bar = el('div', { class: 'zoom-bar' });
+  const dl = el('button', { class: 'zoom-btn' }, 'Tải ảnh (PNG)'), x = el('button', { class: 'zoom-x', 'aria-label': 'Đóng' }, '×');
+  bar.append(dl, x);
+  const cv = el('canvas'), wrap = el('div', { class: 'zoom-chart' }); wrap.appendChild(cv);
+  box.append(bar, wrap); ov.appendChild(box); document.body.appendChild(ov); document.body.classList.add('no-scroll');
+  const o = src.config.options || {};
+  zoomChart = new Chart(cv, {
+    type: src.config.type,
+    data: { labels: [...src.data.labels], datasets: src.data.datasets.map((d) => ({ ...d, data: [...d.data] })) },
+    options: { ...o, devicePixelRatio: 2, layout: { padding: { top: 16, right: 20, bottom: 14, left: 18 } },
+      plugins: { ...(o.plugins || {}),
+        title: { display: true, text: name, align: 'start', color: C.text, font: { size: 18, weight: '700' }, padding: { bottom: 2 } },
+        subtitle: { display: !!sub, text: sub, align: 'start', color: C.text2, font: { size: 12 }, padding: { bottom: 10 } },
+        legend: { display: true, position: 'top', align: 'start', labels: { boxWidth: 12, boxHeight: 12, color: C.text2, padding: 14 } } } },
+    plugins: [bgWhite],
+  });
+  dl.onclick = () => {
+    const a = document.createElement('a');
+    const slug = name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, (m) => (m === 'đ' ? 'd' : 'D'))
+      .replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '');
+    a.download = `TFin_${slug}.png`;
+    a.href = framed(cv).toDataURL('image/png'); a.click();
+  };
+  x.onclick = closeZoom;
+  ov.addEventListener('click', (e) => { if (e.target === ov) closeZoom(); });
+}
+document.addEventListener('click', (e) => {
+  const c = e.target.closest('.chart-box canvas'); if (c && c.id && charts[c.id]) openZoom(c.id);
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeZoom(); });

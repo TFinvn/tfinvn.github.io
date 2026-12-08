@@ -1,6 +1,6 @@
 // Vẽ biểu đồ theo định nghĩa lấy từ file Excel: cột / đường / vùng; cụm, chồng, chồng 100%; 2 trục khi khác đơn vị.
-import { fmt } from './format.js?v=202612031455';
-import { C, draw, chartCard, axisOpts, xCat, legendItem } from './charts.js?v=202612031455';
+import { fmt } from './format.js?v=202612082014';
+import { C, draw, chartCard, axisOpts, xCat, legendItem } from './charts.js?v=202612082014';
 
 // Bảng màu cố định (đủ cho 16 mã) — mã nào cũng giữ một màu
 export const PAL = [...C.s, '#5B6B82', '#D4A017', '#2E7D5B', '#B03A6F', '#6C8EBF', '#8C6D46', '#3B3F8F', '#7FA36B', '#C0504D', '#4BACC6'];
@@ -55,7 +55,7 @@ export function xlDraw(grid, id, spec) {
   const legend = sets.map((d) => legendItem(d.type === 'bar' || d.fill ? d.backgroundColor.slice(0, 7) : d.borderColor,
     d.label, d.type === 'bar' || d.fill ? 'box' : d.borderDash.length ? 'dash' : 'line')).join('');
   chartCard(grid, id, spec.title, sub, legend, spec.tall);
-  const scales = { x: { ...xCat, stacked: anyStack, ...(spec.allLabels ? { ticks: { ...xCat.ticks, autoSkip: false, font: { size: 10 } } } : {}) }, y: { ...axisOpts(u1), stacked: anyStack, ...(pct100 && u1 === '%' ? { max: 1, min: 0 } : {}) } };
+  const scales = { x: { ...xCat, stacked: anyStack, ...(spec.allLabels ? { ticks: { ...xCat.ticks, autoSkip: false, font: { size: 10 }, ...(spec.labels.length > 18 ? { maxRotation: 90, minRotation: 90 } : {}) } } : {}) }, y: { ...axisOpts(u1), stacked: anyStack, ...(pct100 && u1 === '%' ? { max: 1, min: 0 } : {}) } };
   if (u2) scales.y1 = { ...axisOpts(u2), position: 'right', grid: { drawOnChartArea: false }, stacked: false };
   const head = ['Kỳ', ...sets.map((d) => d.label)];
   const rows = spec.labels.map((l, i) => [l, ...sets.map((d) => fmt(d.raw ? d.raw[i] : d.data[i], d.raw ? d.rawUnit : d.unit))]);

@@ -21,16 +21,19 @@ def unit_of(r):
     if 'Vòng quay' in l or 'Khả năng thanh toán' in l or 'D/E' in l or '/VCSH' in l: return 'x'
     return 'tỷ'
 codes = sorted(pathlib.Path(p).stem for p in glob.glob(f'{WORK}/*.done'))
-vals = {}
-for c in codes:
-    rows = [list(r) for r in openpyxl.load_workbook(f'{WORK}/{c}.xlsx', read_only=True, data_only=True)['Dữ liệu biểu đồ'].iter_rows(values_only=True)]
-    vals[c] = rows
-hdr = vals[codes[0]]
-y = None; quarters = []
-for j in range(1, 20):
-    y = hdr[0][j] or y; quarters.append(f'{hdr[1][j]} {y}')
+WORKY = os.environ.get('SX_WORKY', '/tmp/tf2/wy')  # cùng mã, chạy ở chế độ NAM (sx_fill.py ... Y)
 num = lambda x: float(f'{x:.6g}') if isinstance(x, (int, float)) and not isinstance(x, bool) else None
-def series(c, r): return [num(vals[c][r - 1][j]) for j in range(1, 20)]
+def chiso(f):  # sheet 'Dữ liệu chỉ số' đã tính: {tên chỉ số: [giá trị theo cột]}, tiêu đề cột
+    R = [list(r) for r in openpyxl.load_workbook(f, read_only=True, data_only=True)['Dữ liệu chỉ số'].iter_rows(values_only=True)]
+    n = max(j for j, h in enumerate(R[0]) if h is not None) + 1
+    return R[0][1:n], {str(r[0]).strip(): [num(x) for x in r[1:n]] for r in R[1:] if r[0] is not None}
+vq, vy = {}, {}
+for c in codes:
+    quarters, vq[c] = chiso(f'{WORK}/{c}.xlsx')
+    years, vy[c] = chiso(f'{WORKY}/{c}.xlsx')
+quarters = list(quarters); years = [int(y) for y in years]
+def series(c, r): return vq[c].get(str(labels[r]).strip())
+def seriesY(c, r): return vy[c].get(str(labels[r]).strip())
 
 GROUPS = [
     ('Kết quả kinh doanh', ['Biểu đồ doanh thu và lợi nhuận', 'Biểu đồ doanh thu và lợi nhuận gộp', 'Biểu đồ doanh thu và lợi nhuận ròng', 'Doanh thu',
@@ -56,8 +59,8 @@ detail.sort(key=lambda c: ORDER.index(c['title']) if c['title'] in ORDER else 99
 need = sorted({s['row'] for c in detail for p in c['parts'] for s in p['series']})
 
 def xl(sel):
-    return {'asOf': quarters[-1], 'names': {c: NAMES.get(c, c) for c in sel}, 'quarters': [q.replace(' ', '/') for q in quarters], 'codes': sel, 'detail': detail,
-            'rows': {str(r): {'unit': unit_of(r), 'v': {c: series(c, r) for c in sel}} for r in need}}
+    return {'asOf': quarters[-1], 'names': {c: NAMES.get(c, c) for c in sel}, 'quarters': [q.replace(' ', '/') for q in quarters], 'years': years, 'codes': sel, 'detail': detail,
+            'rows': {str(r): {'unit': unit_of(r), 'v': {c: series(c, r) for c in sel}, 'y': {c: seriesY(c, r) for c in sel}} for r in need}}
 prod = [c for c in codes if c not in RE]; re_ = [c for c in codes if c in RE]
 json.dump(xl(prod), open(OUT / 'production_charts.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 json.dump(xl(re_), open(OUT / 'realestate_bctc.json', 'w'), ensure_ascii=False, separators=(',', ':'))
@@ -75,10 +78,11 @@ for g, ts in GROUPS:
                 if n not in used: used.add(n); items.append(n)
     cats.append({'name': g, 'items': items})
 rowof = {labels[r]: r for r in need}
-D = {'sector': 'production', 'asOf': quarters[-1], 'quarters': quarters, 'years': [],
+D = {'sector': 'production', 'asOf': quarters[-1], 'quarters': quarters, 'years': years,
      'entities': [{'code': c, 'name': NAMES.get(c, c)} for c in prod], 'categories': cats,
      'meta': {n: {'unit': unit_of(r)} for n, r in rowof.items()},
-     'series': {n: {c: series(c, r) for c in prod} for n, r in rowof.items()}, 'seriesY': {}}
+     'series': {n: {c: series(c, r) for c in prod} for n, r in rowof.items()},
+     'seriesY': {n: {c: seriesY(c, r) for c in prod} for n, r in rowof.items()}}
 json.dump(D, open(OUT / 'production.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 print('Sản xuất:', prod, '| BĐS:', re_, '| biểu đồ', len(detail), '| chỉ số', len(rowof))
 print({labels[r]: unit_of(r) for r in need})

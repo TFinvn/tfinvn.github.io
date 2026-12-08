@@ -9,6 +9,7 @@ import openpyxl
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from xlcalc import Book
 from xlcharts import read_charts
+import yearly
 
 SRC = sys.argv[1] if len(sys.argv) > 1 else '/mnt/user-data/uploads/6df7f95a-File_Ng_n_h_ng_Q3-2026_2.xlsm'
 OUT = pathlib.Path(__file__).resolve().parent.parent / 'data' / 'sectors' / 'bank_charts.json'
@@ -101,6 +102,13 @@ for r in sorted(need):
     if all(all(a[i] == data[codes[0]][i] for a in data.values()) for i in range(len(qlabels))):
         data = {'*': data[codes[0]]}  # giống nhau cho mọi NH (dòng TB ngành)
     out['rows'][str(r)] = {'unit': unit_of(None, allv), 'v': data}
+# ---- Theo năm (chế độ NAM của file) ----
+years, seriesY, dlcY = yearly.setup(wbf, wbv, codes, vals, formulas, labels)
+out['years'] = years
+for r in sorted(need):
+    d = {code: [r6(v) for v in seriesY(code, r)] for code in codes}
+    if all(all(a[i] == d[codes[0]][i] for a in d.values()) for i in range(len(years))): d = {'*': d[codes[0]]}
+    out['rows'][str(r)]['y'] = d
 # unit theo tên chuỗi (ưu tiên)
 for c in out['detail']:
     for p in c['parts']:
@@ -115,7 +123,7 @@ def rng(sheet, ref):
     c1, r1, c2, r2 = ci(m.group(1)), int(m.group(2)), ci(m.group(3)), int(m.group(4))
     return [sheet[r - 1][c - 1] if r - 1 < len(sheet) and c - 1 < len(sheet[r - 1]) else None for r in range(r1, r2 + 1) for c in range(c1, c2 + 1)]
 
-NG = cached_sheet('Dữ liệu Biểu đồ Ngành'); seen = set(); mism = []
+NG = cached_sheet('Dữ liệu Biểu đồ Ngành'); seen = set(); mism = []; nganhY = []
 for c in charts:
     if c['sheet'] != 'Ngành': continue
     s = c['parts'][0]['series'][0]; r = rowref(s['val'])
@@ -129,9 +137,14 @@ for c in charts:
     pairs = [(k, r6(v)) for k, v in zip(cats, vals) if k]
     BAD = ('Tăng trưởng thu nhập ngoài lãi', 'Tỷ suất sinh lợi trên Tài sản Có sinh lãi', 'Tiền gửi của TCTD khác / Nợ phải trả', 'Cấu phần nợ cấp 1')
     title = re.sub(r'\s*\(%\)$', '', name) if t0 in BAD else t0  # tiêu đề Excel lệch dữ liệu -> lấy theo tên dòng dữ liệu
+    yl, yrows, ytb = yearly.nganh_latest(dlcY, name)
+    nganhY.append({'cats': [k for k, _ in yrows], 'v': [r6(v) for _, v in yrows], 'tb': r6(ytb) if isinstance(ytb, (int, float)) else None})
     out['nganh'].append({'title': title, 'sub': name, 'unit': unit_of(name, [v for _, v in pairs]),
                          'cats': [k for k, _ in pairs], 'v': [v for _, v in pairs], 'tb': r6(tb) if isinstance(tb, (int, float)) else None})
 out['quarterNganh'] = c['title'].rsplit(' - ', 1)[-1] if charts else ''
+for a, b in zip(out['nganh'], nganhY): a['y'] = b
+out['yearNganh'] = str(years[-1])
+print('Ngành theo năm thiếu:', [a['title'] for a in out['nganh'] if not a['y']['cats']])
 
 CC = cached_sheet('Dữ liệu biểu đồ không Macro')
 for c in charts:

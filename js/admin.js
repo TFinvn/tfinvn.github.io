@@ -1,6 +1,8 @@
 // Trang quản trị TFin (bản GitHub Pages): bật/tắt biểu đồ, lưu thẳng config/display.json vào kho GitHub
-import { $, el } from './lib/dom.js?v=202612031455';
-import { initPosts, showList, isDirty } from './admin-posts.js?v=202612031455';
+import { $, el } from './lib/dom.js?v=202612082014';
+import { initPosts, showList, isDirty } from './admin-posts.js?v=202612082014';
+import { initFormulas } from './admin-formulas.js?v=202612082014';
+import { initBctc } from './admin-bctc.js?v=202612082014';
 
 const SECTOR_LABEL = { 'ngan-hang': 'Ngân hàng', 'chung-khoan': 'Chứng khoán', 'bat-dong-san': 'Bất động sản', 'san-xuat': 'Sản xuất' };
 const FILE = 'config/display.json';
@@ -54,8 +56,35 @@ const api = {
   del: (path, sha, message) => gh('DELETE', { message, sha, branch: GH.branch }, path),
 };
 
+// Ghi nhiều file trong 1 commit (Git Data API) — dùng cho Cập nhật BCTC
+async function ghGit(method, sub, body) {
+  const r = await fetch(`https://api.github.com/repos/${encodeURIComponent(GH.owner)}/${encodeURIComponent(GH.repo)}/git/${sub}`, {
+    method, cache: 'no-store',
+    headers: { Authorization: `Bearer ${GH.token}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 401) throw new Error('Token không hợp lệ hoặc đã hết hạn.');
+  if (r.status === 403) throw new Error('Token chưa có quyền ghi (Contents: Read and write) cho kho này.');
+  if (!r.ok) throw new Error(j.message || `GitHub báo lỗi ${r.status}`);
+  return j;
+}
+async function commitFiles(files, message) {
+  const ref = await ghGit('GET', `ref/heads/${encodeURIComponent(GH.branch)}`);
+  const base = await ghGit('GET', `commits/${ref.object.sha}`);
+  const tree = [];
+  for (const f of files) {
+    const b = await ghGit('POST', 'blobs', { content: b64encode(f.text), encoding: 'base64' });
+    tree.push({ path: f.path, mode: '100644', type: 'blob', sha: b.sha });
+  }
+  const t = await ghGit('POST', 'trees', { base_tree: base.tree.sha, tree });
+  const c = await ghGit('POST', 'commits', { message, tree: t.sha, parents: [ref.object.sha] });
+  await ghGit('PATCH', `refs/heads/${encodeURIComponent(GH.branch)}`, { sha: c.sha });
+  return c.sha;
+}
+
 function showSetup(msg) {
-  ['pane-display', 'pane-posts', 'pane-editor', 'adm-tabs'].forEach((id) => $(id).classList.add('hidden')); $('btn-disconnect').classList.add('hidden');
+  ['pane-bctc', 'pane-fx', 'pane-display', 'pane-posts', 'pane-editor', 'adm-tabs'].forEach((id) => $(id).classList.add('hidden')); $('btn-disconnect').classList.add('hidden');
   $('gh-setup').classList.remove('hidden');
   const g = GH || guessRepo();
   $('gh-owner').value = g.owner || ''; $('gh-repo').value = g.repo || ''; $('gh-branch').value = g.branch || 'main';
@@ -155,7 +184,9 @@ function showPane(p) {
   curPane = p; sessionStorage.setItem('tfin_admin_pane', p);
   $('adm-tabs').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pane === p)));
   $('pane-display').classList.toggle('hidden', p !== 'display');
-  if (p === 'display') { $('pane-posts').classList.add('hidden'); $('pane-editor').classList.add('hidden'); }
+  $('pane-bctc').classList.toggle('hidden', p !== 'bctc');
+  $('pane-fx').classList.toggle('hidden', p !== 'fx');
+  if (p === 'display' || p === 'bctc' || p === 'fx') { $('pane-posts').classList.add('hidden'); $('pane-editor').classList.add('hidden'); }
   else showList(p);
 }
 $('adm-tabs').addEventListener('click', (e) => {
@@ -164,6 +195,8 @@ $('adm-tabs').addEventListener('click', (e) => {
   showPane(b.dataset.pane);
 });
 initPosts({ api, toast });
+initBctc({ api, toast, commitFiles });
+initFormulas();
 
 /* ================= Khởi động ================= */
 if (loadGH()) load().catch((e) => showSetup(e.message)); else showSetup();

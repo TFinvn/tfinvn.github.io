@@ -7,7 +7,7 @@
 <title>Quản trị — TFin</title>
 <link rel="icon" href="assets/img/favicon-64.png" type="image/png">
 <link rel="stylesheet" href="assets/css/style.css">
-<link rel="stylesheet" href="assets/css/admin.css?v=202612031455">
+<link rel="stylesheet" href="assets/css/admin.css?v=202612082014">
 </head>
 <body>
 <header class="top">
@@ -38,6 +38,8 @@
   <!-- Thanh chọn mục quản trị -->
   <nav class="adm-tabs hidden" id="adm-tabs" aria-label="Mục quản trị">
     <button type="button" data-pane="display" aria-pressed="true">Hiển thị biểu đồ</button>
+    <button type="button" data-pane="bctc" aria-pressed="false">Cập nhật BCTC</button>
+    <button type="button" data-pane="fx" aria-pressed="false">Công thức</button>
     <button type="button" data-pane="bai-viet" aria-pressed="false">Bài viết</button>
     <button type="button" data-pane="dau-tu" aria-pressed="false">Đầu tư</button>
   </nav>
@@ -53,6 +55,33 @@
       <button class="btn" id="btn-save" type="button" disabled>Lưu thay đổi</button>
     </div>
   </section>
+  <!-- Cập nhật BCTC từ file Vietcap -->
+  <section id="pane-bctc" class="hidden">
+    <div class="page-h"><div><h1>Cập nhật BCTC</h1>
+      <p>Thả các file <b>MÃ_BCTC_….xlsx</b> tải từ Vietcap (mỗi mã 1 file). Web tự nhận ngành, tính lại toàn bộ biểu đồ theo đúng công thức các file Excel (quý + năm, TB ngành, xếp hạng ngành), rồi bấm <b>Cập nhật lên web</b>.</p></div></div>
+    <div class="bc-drop" id="bc-drop" tabindex="0" role="button" aria-label="Chọn file BCTC">
+      <b>Kéo-thả file vào đây</b><span>hoặc bấm để chọn (chọn được nhiều file cùng lúc)</span>
+      <input type="file" id="bc-file" accept=".xlsx" multiple hidden>
+    </div>
+    <div class="card" id="bc-list"></div>
+    <div class="savebar">
+      <span id="bc-msg"></span>
+      <button class="btn ghost" id="bc-calc" type="button" disabled>Tính lại</button>
+      <button class="btn" id="bc-push" type="button" disabled>Cập nhật lên web</button>
+    </div>
+  </section>
+
+  <!-- File công thức -->
+  <section id="pane-fx" class="hidden">
+    <div class="page-h"><div><h1>Công thức</h1>
+      <p>Toàn bộ công thức web dùng để tính số liệu từ BCTC Vietcap, theo từng ngành. Mỗi dòng có bản diễn giải (tên dòng BCTC) và công thức gốc như trong file Excel.</p></div>
+      <button class="btn" id="fx-dl" type="button">Tải file Excel</button></div>
+    <div class="filters"><span class="flabel">Ngành</span><select id="fx-sec"></select>
+      <input id="fx-q" type="search" placeholder="Tìm chỉ tiêu, vd: ROE, tồn kho…" style="min-width:280px"></div>
+    <p class="note" id="fx-note"></p>
+    <div class="card" id="fx-list"></div>
+  </section>
+
   <!-- Bài viết / Đầu tư: danh sách -->
   <section id="pane-posts" class="hidden">
     <div class="page-h"><div><h1 id="posts-h"></h1><p>Bài đăng xong hiện trên web sau khoảng 1–2 phút.</p></div>
@@ -104,6 +133,7 @@
 </main>
 
 <script src="vendor/marked.umd.js"></script>
-<script type="module" src="js/admin.js?v=202612031455"></script>
+<script src="vendor/xlsx.full.min.js"></script>
+<script type="module" src="js/admin.js?v=202612082014"></script>
 </body>
 </html>

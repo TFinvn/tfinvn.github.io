@@ -114,8 +114,7 @@
           "ROE": true,
           "Biên lãi ròng": true
         }
-      },
-      "LNTT: kế hoạch và thực hiện": false
+      }
     },
     "So sánh": {
       "Biểu đồ so sánh": true,
@@ -182,7 +181,6 @@
       "Ô số liệu": true,
       "Xếp hạng theo chỉ số": true,
       "Biểu đồ tổng theo quý": true,
-      "Thị phần môi giới HOSE": true,
       "Bảng chỉ số": true
     },
     "Chi tiết": {
@@ -242,8 +240,7 @@
           "BVPS": true,
           "Cấu trúc phân bổ tài sản": true
         }
-      },
-      "Danh mục tự doanh": true
+      }
     },
     "So sánh": {
       "Biểu đồ so sánh": true,
@@ -307,10 +304,7 @@
       "Ô số liệu": true,
       "Xếp hạng theo chỉ số": true,
       "Biểu đồ tổng theo quý": true,
-      "Lãi suất cho vay mua nhà": true,
-      "Nguồn cung và lượng bán": true,
       "Độ an toàn tài chính": true,
-      "Dự án mở bán & bàn giao": true,
       "Bảng chỉ số": true
     },
     "Chi tiết": {
@@ -354,9 +348,7 @@
           "Vay dài hạn": true
         }
       },
-      "Độ an toàn tài chính": true,
-      "Dự án mở bán & bàn giao": true,
-      "Danh mục dự án": true
+      "Độ an toàn tài chính": true
     },
     "So sánh": {
       "Biểu đồ so sánh": true,

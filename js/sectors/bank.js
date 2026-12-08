@@ -1,6 +1,4 @@
 // Cấu hình ngành Ngân hàng
-import { el } from '../lib/dom.js?v=202612031455';
-import { C, draw, chartCard, barDs, axisOpts, xCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612031455';
 
 export default {
   slug: 'ngan-hang', key: 'bank', label: 'Ngân hàng', title: 'Toàn cảnh ngành Ngân hàng', ent: 'ngân hàng',
@@ -22,26 +20,4 @@ export default {
   kpiLabels: { 'Lợi nhuận trước thuế (PBT)': 'LNTT' },
   cmpKeys: ['ROE (%)', 'ROA (%)', 'NIM (%)', 'CASA (%)', 'COF (%)', 'CIR (%)', 'NPL (%)', 'Nợ nhóm 2 (%)', 'LLR (%)', 'Tăng trưởng tín dụng YTD (%)', 'LDR (%)', 'Lợi nhuận trước thuế (PBT)'],
   aggDefault: (unit) => (unit === '%' ? 'last' : 'sum'),
-  detailExtras,
 };
-
-function detailExtras(box, code, D) {
-  box.appendChild(el('div', { class: 'section-t' }, 'Kế hoạch'));
-  const g = el('div', { class: 'grid g2' }); box.appendChild(g);
-  const planCard = chartCard(g, 'dx-plan', 'LNTT: kế hoạch và thực hiện', 'tỷ đồng, theo năm', ' ');
-
-  const pl = (D.plan || {})[code] || {}, py = Object.keys(pl).sort();
-  const labels = [...py], act = py.map((y) => pl[y].actual), plan = py.map((y) => pl[y].plan);
-  if ((D.pbtYTD || {})[code] != null) {
-    const yr = D.asOf.slice(-4), nq = D.quarters.filter((q) => q.endsWith(yr)).length;
-    labels.push(`${yr} (${nq * 3}T)`); act.push(D.pbtYTD[code]); plan.push(null);
-  }
-  const hasPlan = plan.some((x) => x != null);
-  const sets = [barDs('Thực hiện', act, C.s[0])]; if (hasPlan) sets.unshift(barDs('Kế hoạch', plan, C.s[1]));
-  planCard.querySelector('.legend').innerHTML = (hasPlan ? legendItem(C.s[1], 'Kế hoạch', 'box') : '') + legendItem(C.s[0], 'Thực hiện', 'box') +
-    (hasPlan ? '' : '<span class="note">Chưa có số liệu kế hoạch</span>');
-  draw('dx-plan', {
-    type: 'bar', data: { labels, datasets: sets },
-    options: { interaction: { mode: 'index', intersect: false }, scales: { x: xCat, y: axisOpts('tỷ', { beginAtZero: true }) }, plugins: { tooltip: { callbacks: { label: tipLabel('tỷ') } } } },
-  }, seriesTable(labels, sets, 'tỷ'));
-}

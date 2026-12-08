@@ -6,6 +6,7 @@ import openpyxl
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from xlcalc import Book
 from xlcharts import read_charts
+import yearly
 
 SRC = sys.argv[1] if len(sys.argv) > 1 else '/mnt/user-data/uploads/87e15559-File_Ch_ng_kho_n_Q3-2026_6.xlsm'
 OUT = pathlib.Path(__file__).resolve().parent.parent / 'data' / 'sectors' / 'securities_charts.json'
@@ -87,6 +88,12 @@ for r in need:
     if all(data[k] == data[codes[0]] for k in codes): data = {'*': data[codes[0]]}
     allv = [v for a in data.values() for v in a]
     out['rows'][str(r)] = {'unit': unit_of(names[r], allv), 'v': data}
+years, seriesY, dlcY = yearly.setup(wbf, wbv, codes, vals, formulas, labels)
+out['years'] = years
+for r in need:
+    d = {code: [r6(v) for v in seriesY(code, r)] for code in codes}
+    if all(all(a[i] == d[codes[0]][i] for a in d.values()) for i in range(len(years))): d = {'*': d[codes[0]]}
+    out['rows'][str(r)]['y'] = d
 seen = {}
 for c in out['detail']:
     k = c['title']; seen[k] = seen.get(k, 0) + 1; c['key'] = k if seen[k] == 1 else f'{k} ({seen[k]})'

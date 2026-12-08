@@ -1,10 +1,10 @@
 // Mục SỐ LIỆU: /so-lieu/<ngành>/<tong-quan|chi-tiet|so-sanh>
-import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612031455';
-import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612031455';
-import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612031455';
-import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612031455';
-import { navigate, setUrl, link } from '../router.js?v=202612031455';
-import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612031455';
+import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612082014';
+import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612082014';
+import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612082014';
+import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612082014';
+import { navigate, setUrl, link } from '../router.js?v=202612082014';
+import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612082014';
 
 export const TABS = [['tong-quan', 'Tổng quan'], ['chi-tiet', 'Chi tiết'], ['so-sanh', 'So sánh']];
 const cache = {}, ST = {};
@@ -42,6 +42,7 @@ const TEMPLATE = `
     </div>
   </section>
   <section id="p-nganh" class="hidden">
+    <div class="filters"><span class="flabel">Kỳ</span><div class="seg" id="ng-freq"><button data-v="Q">Theo quý</button><button data-v="Y">Theo năm</button></div></div>
     <div class="page-h"><div><h2 id="ng-title"></h2><p id="ng-sub"></p></div></div>
     <div class="grid g2" id="ng-charts"></div>
   </section>
@@ -65,8 +66,8 @@ const TEMPLATE = `
     <div id="dt-extras"></div>
   </section>
   <section id="p-bctc" class="hidden">
-    <div class="filters"><span class="flabel">Mã</span><div id="bc2-chips"></div><span class="flabel">Khoảng</span><div class="seg" id="bc2-range"><button data-v="3">3 năm</button><button data-v="99">Tất cả</button></div></div>
-    <div class="page-h"><div><h2 id="bc2-name"></h2><p>Biểu đồ dựng theo File Sản xuất · số liệu theo quý, tỷ đồng</p></div></div>
+    <div class="filters"><span class="flabel">Mã</span><div id="bc2-chips"></div><span class="flabel">Kỳ</span><div class="seg" id="bc2-freq"><button data-v="Q">Theo quý</button><button data-v="Y">Theo năm</button></div><span class="flabel">Khoảng</span><div class="seg" id="bc2-range"><button data-v="3">3 năm</button><button data-v="5">5 năm</button><button data-v="99">Tất cả</button></div></div>
+    <div class="page-h"><div><h2 id="bc2-name"></h2><p id="bc2-sub">Biểu đồ dựng theo File Sản xuất · số liệu theo quý, tỷ đồng</p></div></div>
     <div class="filters"><span class="flabel">Nhóm chỉ số</span><div class="chips" id="bc2-cats"></div></div>
     <div class="grid g3" id="bc2-charts"></div>
   </section>
@@ -75,6 +76,7 @@ const TEMPLATE = `
     <div class="filters"><span class="flabel">Mã</span><div class="chips" id="cmp-chips"></div></div>
     <div class="filters">
       <span class="flabel">Chỉ số</span><select id="cmp-metric" aria-label="Chọn chỉ số so sánh"></select>
+      <span class="flabel">Kỳ</span><div class="seg" id="cmp-freq"><button data-v="Q">Theo quý</button><button data-v="Y">Theo năm</button></div>
       <span class="flabel">Khoảng</span>
       <div class="seg" id="cmp-range"><button data-v="3">3 năm</button><button data-v="5">5 năm</button><button data-v="99">Tất cả</button></div>
     </div>
@@ -315,12 +317,17 @@ const xlShow = (tab, key, group) => {
 const nm = (n) => (n || '').replace(/ \(%\)/g, '').replace(/\s+/g, ' ').trim();
 
 function renderNganh() {
-  $('ng-title').textContent = `So sánh ${XL.codes.length} ${SC.ent} — ${XL.quarterNganh}`;
+  const hasY = XL.nganh.some((c) => c.y);
+  $('ng-freq').parentElement.classList.toggle('hidden', !hasY);
+  if (!st.ngFreq || !hasY) st.ngFreq = 'Q';
+  segControl($('ng-freq'), st.ngFreq, (v) => { st.ngFreq = v; renderNganh(); });
+  const yr = st.ngFreq === 'Y';
+  $('ng-title').textContent = `So sánh ${XL.codes.length} ${SC.ent} — ${yr ? 'Năm ' + XL.yearNganh : XL.quarterNganh}`;
   $('ng-sub').textContent = 'Mỗi biểu đồ xếp từ cao xuống thấp · nét đứt: trung bình ngành (theo file dữ liệu)';
   const grid = $('ng-charts'); grid.replaceChildren(); dropCharts('ng-');
-  XL.nganh.filter((c) => xlShow('Ngành', c.key)).forEach((c, i) => {
+  XL.nganh.filter((c) => xlShow('Ngành', c.key)).map((c) => (yr && c.y ? { ...c, ...c.y } : c)).forEach((c, i) => {
     const parts = [{ kind: 'bar', grouping: 'clustered', series: [{ name: nm(c.sub), data: c.v, unit: c.unit }] }];
-    if (c.tb != null) parts.push({ kind: 'line', series: [{ name: 'TB ngành', data: c.cats.map(() => c.tb), unit: c.unit, tb: true }] });
+    if (c.tb != null && !SC.noTB) parts.push({ kind: 'line', series: [{ name: 'TB ngành', data: c.cats.map(() => c.tb), unit: c.unit, tb: true }] });
     xlDraw(grid, 'ng-' + i, { title: nm(c.title), labels: c.cats, parts, allLabels: true });
   });
 }
@@ -347,15 +354,19 @@ function renderDetailXL(code) {
   }));
   dropCharts('bc-');
   const grid = $('ent-charts'); grid.replaceChildren();
-  const Q = XL.quarters.map((q) => q.replace('/', ' ')), k = Math.min(Q.length, st.range * 4);
+  const yr = st.freq === 'Y' && XL.years;
+  const Q = yr ? XL.years.map(String) : XL.quarters.map((q) => q.replace('/', ' ')), k = Math.min(Q.length, st.range * (yr ? 1 : 4));
   // biểu đồ kết hợp đã có (vd. dư nợ margin & tỷ lệ margin) giữ ở đầu nhóm của chỉ số cột
   (SC.combos || []).forEach((cb, j) => {
     if (D.series[cb.bar] && (D.categories.find((c) => c.items.includes(cb.bar)) || {}).name === st.cat) drawCombo(grid, 'bc-cb' + j, code, cb);
   });
-  const val = (row) => { const r = XL.rows[row]; return ((r.v[code] || r.v['*'] || [])).slice(-k); };
+  const val = (row) => { const r = XL.rows[row], d = yr ? r.y : r.v; return ((d[code] || d['*'] || [])).slice(-k); };
   XL.detail.filter((c) => c.group === st.cat && xlShow('Chi tiết', c.key, c.group)).forEach((c, i) => {
+    const noTB = (x) => SC.noTB && (x.tb || /^TB/i.test(String(x.name || '')));
     const parts = c.parts.map((p) => ({ kind: p.kind, grouping: p.grouping, sec: p.sec,
-      series: p.series.map((x) => ({ name: x.tb ? 'TB ngành' : nm(x.name), data: val(x.row), unit: XL.rows[x.row].unit, tb: x.tb })) }));
+      series: p.series.filter((x) => !noTB(x)).map((x) => ({ name: x.tb ? 'TB ngành' : nm(x.name), data: val(x.row), unit: XL.rows[x.row].unit, tb: x.tb })) }))
+      .filter((p) => p.series.length);
+    if (!parts.length) return;
     const s0 = trimLabels(Q.slice(-k), parts.flatMap((p) => p.series.filter((x) => !x.tb).map((x) => x.data)));
     parts.forEach((p) => p.series.forEach((x) => { x.data = x.data.slice(s0); }));
     xlDraw(grid, 'bc-' + i, { title: c.title, labels: Q.slice(-k).slice(s0), parts });
@@ -373,6 +384,8 @@ async function renderBCTC() {
   if (!st.bc2Range) st.bc2Range = 3;
   const code = st.bc2;
   codeSearch($('bc2-chips'), codes, code, (c) => { st.bc2 = c; renderBCTC(); });
+  if (!st.bc2Freq) st.bc2Freq = 'Q';
+  segControl($('bc2-freq'), st.bc2Freq, (v) => { st.bc2Freq = v; renderBCTC(); });
   segControl($('bc2-range'), st.bc2Range, (v) => { st.bc2Range = +v; renderBCTC(); });
   const nm = (D.entities.find((e) => e.code === code) || {}).name || X.names?.[code] || '';
   $('bc2-name').textContent = nm ? `${code} · ${nm}` : code;
@@ -384,10 +397,12 @@ async function renderBCTC() {
   }));
   dropCharts('b2-');
   const grid = $('bc2-charts'); grid.replaceChildren();
-  const Q = X.quarters.map((q) => q.replace('/', ' ')), k = Math.min(Q.length, st.bc2Range * 4);
+  const yr = st.bc2Freq === 'Y' && X.years;
+  const Q = yr ? X.years.map(String) : X.quarters.map((q) => q.replace('/', ' ')), k = Math.min(Q.length, st.bc2Range * (yr ? 1 : 4));
+  $('bc2-sub').textContent = `Biểu đồ dựng theo File Sản xuất · số liệu theo ${yr ? 'năm' : 'quý'}, tỷ đồng`;
   X.detail.filter((c) => c.group === st.bc2Cat).forEach((c, i) => {
     const parts = c.parts.map((p) => ({ kind: p.kind, grouping: p.grouping, sec: p.sec,
-      series: p.series.map((x) => ({ name: x.name, data: ((X.rows[x.row].v[code]) || []).slice(-k), unit: X.rows[x.row].unit })) }));
+      series: p.series.map((x) => ({ name: x.name, data: (((yr ? X.rows[x.row].y : X.rows[x.row].v)[code]) || []).slice(-k), unit: X.rows[x.row].unit })) }));
     const s0 = trimLabels(Q.slice(-k), parts.flatMap((p) => p.series.map((x) => x.data)));
     parts.forEach((p) => p.series.forEach((x) => { x.data = x.data.slice(s0); }));
     xlDraw(grid, 'b2-' + i, { title: c.title, labels: Q.slice(-k).slice(s0), parts });
@@ -420,9 +435,10 @@ function codeSearch(box, codes, code, pick) {
 function renderDetail() {
   const b = ent(st.ent), code = b.code, lb = LB();
   codeSearch($('ent-chips'), D.entities.map((x) => x.code), code, (c) => { st.ent = c; setUrl(path('chi-tiet', `?ma=${c}`)); renderDetail(); });
-  if (XL) st.freq = 'Q'; // biểu đồ Excel theo quý
-  $('range-seg').querySelector('[data-v="5"]').classList.toggle('hidden', !!XL); if (XL && st.range === 5) st.range = 99;
-  $('freq-seg').classList.toggle('hidden', !!XL); $('freq-seg').previousElementSibling.classList.toggle('hidden', !!XL);
+  const xlQ = XL && !XL.years; // biểu đồ Excel chỉ có số quý
+  if (xlQ) st.freq = 'Q';
+  $('range-seg').querySelector('[data-v="5"]').classList.toggle('hidden', !!xlQ); if (xlQ && st.range === 5) st.range = 99;
+  $('freq-seg').classList.toggle('hidden', !!xlQ); $('freq-seg').previousElementSibling.classList.toggle('hidden', !!xlQ);
   segControl($('freq-seg'), st.freq, (v) => { st.freq = v; renderDetail(); });
   segControl($('range-seg'), st.range, (v) => { st.range = +v; renderDetail(); });
   $('ent-name').textContent = `${b.code} · ${b.name}`;
@@ -512,10 +528,15 @@ function renderCompare() {
   segControl($('cmp-range'), st.cmpRange, (v) => { st.cmpRange = +v; renderCompare(); });
 
   const n = st.cmpMetric, unit = unitOf(n);
+  const hasY = !!(D.seriesY && D.seriesY[n]);
+  if (!hasY || !st.cmpFreq) st.cmpFreq = hasY ? (st.cmpFreq || 'Q') : 'Q';
+  $('cmp-freq').classList.toggle('hidden', !hasY); $('cmp-freq').previousElementSibling.classList.toggle('hidden', !hasY);
+  segControl($('cmp-freq'), st.cmpFreq, (v) => { st.cmpFreq = v; renderCompare(); });
+  const fq = st.cmpFreq, per = fq === 'Y' ? 'theo năm' : 'theo quý';
   $('cmp-title').textContent = short(n);
-  $('cmp-sub').textContent = (unit === '%' ? 'Tỷ lệ theo quý' : unit === 'x' ? 'Số lần, theo quý' : 'Tỷ đồng theo quý') + (LB().has(n) ? ' · thấp hơn là tốt hơn' : '');
-  const t = view(n, 'TB', 'Q', st.cmpRange);
-  const tr = trim(t.labels, [...st.cmp.map((code) => view(n, code, 'Q', st.cmpRange).values), t.values]);
+  $('cmp-sub').textContent = (unit === '%' ? 'Tỷ lệ ' + per : unit === 'x' ? 'Số lần, ' + per : 'Tỷ đồng ' + per) + (LB().has(n) ? ' · thấp hơn là tốt hơn' : '');
+  const t = view(n, 'TB', fq, st.cmpRange);
+  const tr = trim(t.labels, [...st.cmp.map((code) => view(n, code, fq, st.cmpRange).values), t.values]);
   const sets = st.cmp.map((code, i) => lineDs(code, tr.sets[i], colOf(code)));
   if (SC.excelTB) sets.push(lineDs(SC.refLabel, tr.sets[st.cmp.length], C.ref, true));
   $('cmp-legend').innerHTML = st.cmp.map((c) => legendItem(colOf(c), c)).join('') + (SC.excelTB ? legendItem(C.ref, SC.refLabel, 'dash') : '');

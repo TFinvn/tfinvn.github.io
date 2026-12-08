@@ -339,3 +339,13 @@ a.focus-card:hover { border-color: var(--navy-300); transform: translateY(-1px);
 .code-input::placeholder { text-transform: none; font-weight: 400; color: #8a94a6; }
 .code-input:focus { border-color: #0f2747; box-shadow: 0 0 0 3px rgba(15,39,71,.12); }
 .code-msg { font-size: 13px; color: #b42318; }
+.chart-box canvas { cursor: zoom-in; }
+body.no-scroll { overflow: hidden; }
+.zoom-ov { position: fixed; inset: 0; z-index: 100; background: rgba(15, 39, 71, .55); display: flex; align-items: center; justify-content: center; padding: 24px; }
+.zoom-box { background: #fff; border-radius: 14px; width: min(1200px, 100%); height: min(760px, 100%); display: flex; flex-direction: column; padding: 14px 18px 18px; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+.zoom-bar { display: flex; justify-content: flex-end; align-items: center; gap: 10px; }
+.zoom-btn { background: #0f2747; color: #fff; border: 0; border-radius: 8px; padding: 8px 14px; font: inherit; font-weight: 600; font-size: 14px; cursor: pointer; }
+.zoom-btn:hover { background: #1b3a66; }
+.zoom-x { background: none; border: 0; font-size: 28px; line-height: 1; color: #5b6678; cursor: pointer; padding: 0 4px; }
+.zoom-chart { position: relative; flex: 1; min-height: 0; border: 1.5px solid var(--navy-900); border-radius: 14px; padding: 10px; overflow: hidden; }
+@media (max-width: 700px) { .zoom-ov { padding: 8px; } .zoom-box { height: 80vh; padding: 10px; } }

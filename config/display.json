@@ -1,5 +1,4 @@
 {
-  "_huong_dan": "true = hiện, false = ẩn. Chỉ số ẩn ở \"Chi tiết\" cũng tự ẩn ở \"So sánh\". Sửa xong lưu file rồi tải lại trang.",
   "ngan-hang": {
     "Ngành": {
       "NIM (%)": true,
@@ -178,9 +177,7 @@
   },
   "chung-khoan": {
     "Tổng quan": {
-      "Ô số liệu": true,
       "Xếp hạng theo chỉ số": true,
-      "Biểu đồ tổng theo quý": true,
       "Bảng chỉ số": true
     },
     "Chi tiết": {
@@ -299,11 +296,139 @@
       }
     }
   },
+  "san-xuat": {
+    "Chi tiết": {
+      "Ô số liệu": true,
+      "Biểu đồ": {
+        "Kết quả kinh doanh": {
+          "Biểu đồ doanh thu và lợi nhuận": true,
+          "Biểu đồ doanh thu và lợi nhuận gộp": true,
+          "Biểu đồ doanh thu và lợi nhuận ròng": true,
+          "Doanh thu": true,
+          "Lợi nhuận gộp": true,
+          "Lợi nhuận sau thuế": true,
+          "Biên lợi nhuận": true,
+          "Cấu trúc lợi nhuận trước thuế": true,
+          "Cấu trúc chi phí": true,
+          "Chi phí sản xuất kinh doanh theo yếu tố": true,
+          "Lợi nhuận Tài chính": true
+        },
+        "Hiệu quả & dòng tiền": {
+          "Hiệu quả sử dụng vốn": true,
+          "Biểu đồ lưu chuyển dòng tiền": true,
+          "Khả năng thanh toán lãi vay": true,
+          "Tương quan dòng tiền HĐKD và nghĩa vụ lãi tích luỹ": true,
+          "Nghĩa vụ lãi tích luỹ": true
+        },
+        "Vốn lưu động": {
+          "Hàng tồn kho": true,
+          "Vòng quay hàng tồn kho": true,
+          "Phải thu ngắn hạn": true,
+          "Phải thu dài hạn": true,
+          "Tỷ trọng khoản phải thu": true,
+          "Người mua trả tiền trước": true,
+          "Doanh thu chưa thực hiện": true,
+          "Năng lực quản trị vốn lưu động": true
+        },
+        "Tài sản & nguồn vốn": {
+          "Cơ cấu tài sản ngắn hạn": true,
+          "Cơ cấu tài sản dài hạn": true,
+          "Tài sản cố định": true,
+          "Diễn biến hoạt động kinh doanh vốn": true,
+          "Đầu tư tài chính ngắn hạn và dài hạn": true,
+          "Tỷ lệ nợ/VCSH": true,
+          "Cơ cấu nguồn nợ vay": true
+        }
+      }
+    },
+    "So sánh": {
+      "Biểu đồ so sánh": true,
+      "Bảng chỉ số kỳ gần nhất": true,
+      "Chỉ số": {
+        "Kết quả kinh doanh": {
+          "Lợi nhuận ròng": true,
+          "Lợi nhuận gộp": true,
+          "Doanh thu thuần": true,
+          "Biên LN gộp": true,
+          "Biên LN ròng": true,
+          "Tăng trưởng doanh thu YoY": true,
+          "Tăng trưởng LNG YoY": true,
+          "Tăng trưởng LNST YoY": true,
+          "Lợi nhuận tài chính": true,
+          "Lợi nhuận từ công ty liên kết": true,
+          "Lợi nhuận khác": true,
+          "Chi phí hoạt động": true,
+          "Chi phí tài chính": true,
+          "Chi phí bán hàng": true,
+          "Chi phí quản lý doanh nghiệp": true,
+          "Chi phí khác": true,
+          "Chi phí nguyên vật liệu": true,
+          "Chi phí khấu hao": true,
+          "Chi phí bằng tiền khác": true,
+          "Chi phí nhân công": true,
+          "Chi phí dịch vụ mua ngoài": true,
+          "Doanh thu tài chính": true
+        },
+        "Hiệu quả & dòng tiền": {
+          "ROA": true,
+          "ROE": true,
+          "CFO": true,
+          "CFI": true,
+          "CFF": true,
+          "CF": true,
+          "Khả năng thanh toán lãi vay": true,
+          "Lãi vay thực tế phát sinh": true,
+          "Lãi vay thực trả": true,
+          "Dòng tiền thuần từ HĐKD": true,
+          "Dòng tiền thuần HĐKD trước lãi vay": true
+        },
+        "Vốn lưu động": {
+          "Hàng tồn kho": true,
+          "Tăng trưởng hàng tồn kho (QoQ)": true,
+          "Tăng trưởng hàng tồn kho (YoY)": true,
+          "Vòng quay hàng tồn kho": true,
+          "Phải thu ngắn hạn": true,
+          "Tăng trưởng Phải thu ngắn hạn (QoQ)": true,
+          "Tăng trưởng Phải thu ngắn hạn (YoY)": true,
+          "Phải thu dài hạn": true,
+          "Tăng trưởng Phải thu dài hạn (QoQ)": true,
+          "Tăng trưởng Phải thu dài hạn (YoY)": true,
+          "Tổng tài sản": true,
+          "(Phải thu ngắn hạn + dài hạn)/TTS": true,
+          "Người mua trả tiền trước": true,
+          "Tăng trưởng người mua trả tiền trước (QoQ)": true,
+          "Tăng trưởng người mua trả tiền trước (YoY)": true,
+          "DT chưa thực hiện ngắn hạn": true,
+          "DT chưa thực hiện dài hạn": true,
+          "Số ngày phải thu (DSO)": true,
+          "Số ngày tồn kho (DIO)": true,
+          "Số ngày phải trả (DPO)": true,
+          "Kỳ lưu chuyển tiền mặt (CCC)": true
+        },
+        "Tài sản & nguồn vốn": {
+          "Tiền và tương đương tiền": true,
+          "Giá trị thuần đầu tư ngắn hạn": true,
+          "Tài sản lưu động khác": true,
+          "Tài sản cố định": true,
+          "Giá trị ròng tài sản đầu tư": true,
+          "Tài sản dở dang dài hạn": true,
+          "Đầu tư dài hạn": true,
+          "TSDH khác": true,
+          "GTCL TSCĐ hữu hình": true,
+          "GTCL TSCĐ vô hình": true,
+          "CAPEX": true,
+          "VCSH": true,
+          "NỢ/VỐN CHỦ (D/E)": true,
+          "Vay ngắn hạn": true,
+          "Vay dài hạn": true,
+          "(Vay NH + DH)/VCSH": true
+        }
+      }
+    }
+  },
   "bat-dong-san": {
     "Tổng quan": {
-      "Ô số liệu": true,
       "Xếp hạng theo chỉ số": true,
-      "Biểu đồ tổng theo quý": true,
       "Độ an toàn tài chính": true,
       "Bảng chỉ số": true
     },
@@ -350,9 +475,53 @@
       },
       "Độ an toàn tài chính": true
     },
+    "Báo cáo tài chính": {
+      "Biểu đồ": {
+        "Kết quả kinh doanh": {
+          "Biểu đồ doanh thu và lợi nhuận": true,
+          "Biểu đồ doanh thu và lợi nhuận gộp": true,
+          "Biểu đồ doanh thu và lợi nhuận ròng": true,
+          "Doanh thu": true,
+          "Lợi nhuận gộp": true,
+          "Lợi nhuận sau thuế": true,
+          "Biên lợi nhuận": true,
+          "Cấu trúc lợi nhuận trước thuế": true,
+          "Cấu trúc chi phí": true,
+          "Chi phí sản xuất kinh doanh theo yếu tố": true,
+          "Lợi nhuận Tài chính": true
+        },
+        "Hiệu quả & dòng tiền": {
+          "Hiệu quả sử dụng vốn": true,
+          "Biểu đồ lưu chuyển dòng tiền": true,
+          "Khả năng thanh toán lãi vay": true,
+          "Tương quan dòng tiền HĐKD và nghĩa vụ lãi tích luỹ": true,
+          "Nghĩa vụ lãi tích luỹ": true
+        },
+        "Vốn lưu động": {
+          "Hàng tồn kho": true,
+          "Vòng quay hàng tồn kho": true,
+          "Phải thu ngắn hạn": true,
+          "Phải thu dài hạn": true,
+          "Tỷ trọng khoản phải thu": true,
+          "Người mua trả tiền trước": true,
+          "Doanh thu chưa thực hiện": true,
+          "Năng lực quản trị vốn lưu động": true
+        },
+        "Tài sản & nguồn vốn": {
+          "Cơ cấu tài sản ngắn hạn": true,
+          "Cơ cấu tài sản dài hạn": true,
+          "Tài sản cố định": true,
+          "Diễn biến hoạt động kinh doanh vốn": true,
+          "Đầu tư tài chính ngắn hạn và dài hạn": true,
+          "Tỷ lệ nợ/VCSH": true,
+          "Cơ cấu nguồn nợ vay": true
+        }
+      }
+    },
     "So sánh": {
       "Biểu đồ so sánh": true,
       "Bảng chỉ số kỳ gần nhất": true
     }
-  }
+  },
+  "_huong_dan": "true = hiện, false = ẩn. Chỉ số ẩn ở \"Chi tiết\" cũng tự ẩn ở \"So sánh\". Sửa xong lưu file rồi tải lại trang."
 }

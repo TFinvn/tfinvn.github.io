@@ -1,9 +1,9 @@
 // Trang quản trị TFin (bản GitHub Pages): bật/tắt biểu đồ, lưu thẳng config/display.json vào kho GitHub
-import { $, el } from './lib/dom.js?v=202612082132';
-import { initPosts, showList, isDirty } from './admin-posts.js?v=202612082132';
-import { initFormulas } from './admin-formulas.js?v=202612082132';
-import { initBctc } from './admin-bctc.js?v=202612082132';
-import { initKafi, loadKafi, kafiDirty } from './admin-kafi.js?v=202612082132';
+import { $, el } from './lib/dom.js?v=202612082138';
+import { initPosts, showList, isDirty } from './admin-posts.js?v=202612082138';
+import { initFormulas } from './admin-formulas.js?v=202612082138';
+import { initBctc } from './admin-bctc.js?v=202612082138';
+import { initKafi, loadKafi, kafiDirty } from './admin-kafi.js?v=202612082138';
 
 const SECTOR_LABEL = { 'ngan-hang': 'Ngân hàng', 'chung-khoan': 'Chứng khoán', 'bat-dong-san': 'Bất động sản', 'san-xuat': 'Sản xuất' };
 const FILE = 'config/display.json';
@@ -215,17 +215,42 @@ function countChanges() {
 function countOff(o) { let n = 0; for (const v of Object.values(o || {})) { if (v === false) n++; else if (typeof v === 'object' && v) n += countOff(v); } return n; }
 function updateBar() {
   const n = countChanges();
-  $('save-msg').textContent = n ? `${n} thay đổi chưa lưu` : `Đã lưu · ${countOff(CFG[curSector])} mục đang ẩn ở ngành này`;
+  $('save-msg').textContent = n ? `${n} thay đổi chưa lưu (tất cả các ngành)` : `Đã lưu · ${countOff(CFG[curSector])} mục đang ẩn ở ngành này`;
   $('save-msg').classList.toggle('dirty', !!n);
   $('btn-save').disabled = !n;
 }
+// Gộp thay đổi của mình (so với bản đã tải) vào bản mới nhất trên GitHub — khi file vừa được sửa ở nơi khác
+function mergeInto(latest, mine, base) {
+  const walk = (L, M, B) => {
+    for (const k of Object.keys(M)) {
+      const m = M[k], b = (B || {})[k];
+      if (k === 'Biểu đồ' && typeof m === 'object' && m && JSON.stringify(m) !== JSON.stringify(b)) {
+        // bố cục biểu đồ (kéo-thả): lấy theo bản của mình, giữ thêm biểu đồ mới chỉ có trên bản mới nhất
+        const all = new Set(Object.values(m).flatMap((o) => Object.keys(o || {})));
+        const out = JSON.parse(JSON.stringify(m));
+        for (const [g, o] of Object.entries(L[k] || {})) for (const [kk, v] of Object.entries(o || {})) if (!all.has(kk)) (out[g] = out[g] || {})[kk] = v;
+        L[k] = out; continue;
+      }
+      if (typeof m === 'object' && m) { if (typeof L[k] !== 'object' || !L[k]) L[k] = {}; walk(L[k], m, b); }
+      else if (m !== b) L[k] = m;
+    }
+  };
+  walk(latest, mine, base); return latest;
+}
 $('btn-save').onclick = async () => {
   $('btn-save').disabled = true; $('save-msg').textContent = 'Đang lưu lên GitHub…';
+  const put = () => gh('PUT', { message: 'TFin: cập nhật hiển thị biểu đồ', content: b64encode(JSON.stringify(CFG, null, 2) + '\n'), sha: SHA, branch: GH.branch });
   try {
-    const text = JSON.stringify(CFG, null, 2) + '\n';
-    const j = await gh('PUT', { message: 'TFin: cập nhật hiển thị biểu đồ', content: b64encode(text), sha: SHA, branch: GH.branch });
+    let j;
+    try { j = await put(); } catch (e) {
+      if (!/sửa ở nơi khác/.test(e.message)) throw e;
+      // file đã đổi ở nơi khác: lấy bản mới nhất, gộp thay đổi của mình vào rồi lưu lại
+      const g = await gh('GET');
+      CFG = mergeInto(JSON.parse(b64decode(g.content)), CFG, JSON.parse(SAVED)); SHA = g.sha;
+      j = await put();
+    }
     SHA = j.content.sha; SAVED = JSON.stringify(CFG); render(); updateBar();
-    toast('Đã lưu — web cập nhật sau khoảng 1–3 phút');
+    toast('Đã lưu tất cả thay đổi — web cập nhật sau khoảng 1–3 phút');
   } catch (e) { toast(e.message); updateBar(); }
 };
 $('btn-reset').onclick = () => {

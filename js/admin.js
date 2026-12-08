@@ -2,7 +2,7 @@
 import { $, el } from './lib/dom.js?v=202612082014';
 import { initPosts, showList, isDirty } from './admin-posts.js?v=202612082014';
 import { initFormulas } from './admin-formulas.js?v=202612082014';
-import { initBctc } from './admin-bctc.js?v=202612082014';
+import { initBctc } from './admin-bctc.js?v=202612082105';
 
 const SECTOR_LABEL = { 'ngan-hang': 'Ngân hàng', 'chung-khoan': 'Chứng khoán', 'bat-dong-san': 'Bất động sản', 'san-xuat': 'Sản xuất' };
 const FILE = 'config/display.json';

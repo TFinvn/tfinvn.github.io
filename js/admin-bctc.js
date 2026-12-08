@@ -19,7 +19,7 @@ const codeOf = (name) => (name.match(/^([A-Za-z0-9]{3})(?=[_\s.-])/) || [])[1]?.
 
 function readXlsx(file) {
   return file.arrayBuffer().then((buf) => {
-    const wb = window.XLSX.read(buf, { type: 'array' });
+    const wb = window.XLSX.read(buf, { type: 'array', cellText: false, cellHTML: false, cellFormula: false, cellStyles: false });
     const vc = {};
     for (const n of wb.SheetNames) {
       const ws = wb.Sheets[n];
@@ -73,10 +73,33 @@ function render() {
   $('bc-msg').textContent = RESULT ? `${okN} mã đã tính xong · ${Object.keys(RESULT.files).length} file dữ liệu sẽ cập nhật` : '';
 }
 
+// ngày trong tên file Vietcap (MÃ_BCTC_8_12_2026.xlsx) — cùng 1 mã thì giữ file mới nhất
+const dateOf = (name) => { const m = name.match(/_(\d{1,2})_(\d{1,2})_(\d{4})\.xlsx$/i); return m ? +m[3] * 10000 + +m[2] * 100 + +m[1] : 0; };
+
+// mở file .zip (nhiều file BCTC) thành danh sách file .xlsx
+async function unzip(file) {
+  const z = window.XLSX.CFB.read(new Uint8Array(await file.arrayBuffer()), { type: 'array' });
+  const out = [];
+  z.FullPaths.forEach((p, i) => {
+    const e = z.FileIndex[i], name = p.split('/').pop();
+    if (e && e.type === 2 && e.content && /\.xlsx$/i.test(name) && !name.startsWith('~$')) out.push(new File([e.content], name));
+  });
+  return out;
+}
+
 async function addFiles(list) {
   RESULT = null;
+  const all = [];
   for (const file of list) {
-    if (!/\.xlsx$/i.test(file.name)) continue;
+    if (/\.zip$/i.test(file.name)) {
+      $('bc-msg').textContent = 'Đang mở file zip…';
+      try { all.push(...await unzip(file)); } catch (e) { ctx.toast('Không mở được ' + file.name + ': ' + e.message); }
+    } else if (/\.xlsx$/i.test(file.name)) all.push(file);
+  }
+  all.sort((a, b) => dateOf(a.name) - dateOf(b.name));
+  let i = 0;
+  for (const file of all) {
+    if (++i % 10 === 0) { $('bc-msg').textContent = `Đang đọc file ${i}/${all.length}…`; await new Promise((r) => setTimeout(r, 0)); }
     const code = codeOf(file.name);
     const f = { file, code };
     FILES = FILES.filter((x) => x.code !== code); FILES.push(f);
@@ -84,6 +107,7 @@ async function addFiles(list) {
     catch (e) { f.err = e.message; }
   }
   FILES.sort((a, b) => (a.code || '').localeCompare(b.code || ''));
+  $('bc-msg').textContent = '';
   render();
 }
 

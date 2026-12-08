@@ -1,5 +1,5 @@
 // Cấu hình ngành Bất động sản
-import { el, tableCard } from '../lib/dom.js?v=202612082138';
+import { el, tableCard } from '../lib/dom.js?v=202612082208';
 
 const SAFE = (v) => (v > 0 ? '✓ Đạt' : v < 0 ? '✗ Chưa đạt' : '–');
 

@@ -7,7 +7,7 @@ export default {
   xl: 'bank_charts', excelTB: true, cmpAll: true,
   def: 'MBB', cmp: ['MBB', 'TCB', 'VPB'], cmpMetric: 'ROE (%)', rank: 'ROE (%)',
   lowerBetter: ['NPL (%)', 'CIR (%)', 'COF (%)', 'Nợ nhóm 2 (%)', 'Nợ xấu hình thành mới (%)', 'Chi phí dự phòng / TOI (%)',
-    'Nợ dưới tiêu chuẩn (%)', 'Nợ nghi ngờ (%)', 'Nợ có khả năng mất vốn (%)'],
+    'Nợ dưới tiêu chuẩn (%)', 'Nợ nghi ngờ (%)', 'Nợ có khả năng mất vốn (%)', 'Lãi dự thu / Tổng tài sản (%)', 'Lãi dự thu / VCSH (%)'],
   ovKpis: [], // bỏ ô số liệu toàn ngành (dữ liệu không đủ toàn ngành)
   rankList: ['ROE (%)', 'NIM (%)', 'CASA (%)', 'Lợi nhuận trước thuế (PBT)', 'Tăng trưởng tín dụng YTD (%)', 'Tăng trưởng tiền gửi YTD (%)', 'NPL (%)', 'Nợ nhóm 2 (%)', 'CIR (%)', 'COF (%)', 'LLR (%)'],
   cols: [

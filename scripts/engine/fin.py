@@ -92,6 +92,7 @@ def assemble(model, C, charts, D):
         [{'code': c, 'name': (model.get('entnames') or {}).get(c, c)} for c in codes if c not in names]
     charts['quarters'] = C['quarters']; charts['asOf'] = C['quarters'][-1]; charts['years'] = C['years']
     for r, row in charts['rows'].items():
+        if not str(r).isdigit(): continue  # dòng bổ sung (bank_extras) — tính riêng
         r = int(r)
         for key, fn, L in (('v', C['seriesQ'], len(C['quarters'])), ('y', C['seriesY'], len(C['years']))):
             d = {code: [r6(v) for v in fn(code, r)] for code in codes}
@@ -99,6 +100,7 @@ def assemble(model, C, charts, D):
             row[key] = d
     if model['kind'] == 'bank':
         for c in charts['nganh']:
+            if c.get('extra'): continue
             for key, dl in (('q', C['dq']), ('y', C['dy'])):
                 _, rows, tb = yearly.nganh_latest(dl, c['sub'])
                 tgt = c if key == 'q' else c.setdefault('y', {})
@@ -187,7 +189,102 @@ def assemble(model, C, charts, D):
                            'FVTPL': lastv('FVTPL', c), 'HTM': lastv('HTM', c), 'AFS': lastv('AFS', c)}
         D['snapshot'] = [snap[c] for c in codes if c in snap]
         D.pop('marketShare', None); charts.pop('portfolio', None); charts.pop('portfolioDate', None)
+    if model['kind'] == 'bank': bank_extras(model, codes, charts, D)
     return charts, D
+
+# ---------- Chỉ số bổ sung cho Ngân hàng (không có trong file Excel gốc) ----------
+X_PBT_YOY, X_AIR, X_AIR_TTS, X_AIR_VCSH = 'Tăng trưởng LNTT YoY (%)', 'Lãi dự thu', 'Lãi dự thu / Tổng tài sản (%)', 'Lãi dự thu / VCSH (%)'
+
+def _sheet_row(rows, label):
+    lab = label.strip().lower()
+    return next((i for i, r in enumerate(rows) if r and isinstance(r[0], str) and r[0].strip().lower() == lab), None)
+
+def _tb(d, L):
+    out = []
+    for i in range(L):
+        xs = [a[i] for a in d.values() if i < len(a) and isinstance(a[i], (int, float))]
+        out.append(sum(xs) / len(xs) if xs else None)
+    return out
+
+def bank_extras(model, codes, charts, D):
+    """Tăng trưởng LNTT YoY (kèm cột LNTT) và Lãi dự thu (số tuyệt đối, /Tổng tài sản, /VCSH): ghi vào D (So sánh, xếp hạng)
+    và charts (Chi tiết, Ngành). TB ngành = trung bình các ngân hàng trong danh sách (như macro file Excel)."""
+    qD, yD = D['quarters'], D['years']
+    def yoy(ser, lag):
+        return [(None if i < lag or ser[i] is None or not ser[i - lag] else r6(ser[i] / abs(ser[i - lag]) - 1)) for i in range(len(ser))]
+    pq, py = D['series'].get('Lợi nhuận trước thuế (PBT)', {}), D['seriesY'].get('Lợi nhuận trước thuế (PBT)', {})
+    S = {X_PBT_YOY: {}, X_AIR: {}, X_AIR_TTS: {}, X_AIR_VCSH: {}}; SY = {k: {} for k in S}
+    for c in codes:
+        S[X_PBT_YOY][c] = yoy(pq.get(c) or [None] * len(qD), 4); SY[X_PBT_YOY][c] = yoy(py.get(c) or [None] * len(yD), 1)
+        rows = model['sheets'][c]; h = rows[1]
+        col = {(str(int(x)) if isinstance(x, (int, float)) and not isinstance(x, bool) else str(x).strip()): j for j, x in enumerate(h) if x is not None}
+        ia, it, ie = _sheet_row(rows, 'Các khoản lãi và phí phải thu'), _sheet_row(rows, 'TỔNG TÀI SẢN'), _sheet_row(rows, 'VỐN CHỦ SỞ HỮU')
+        def g(i, per):
+            j = col.get(str(per))
+            if i is None or j is None or j >= len(rows[i]): return None
+            v = rows[i][j]; return v if isinstance(v, (int, float)) and not isinstance(v, bool) else None
+        for tgt, pers in ((S, qD), (SY, yD)):
+            air = [g(ia, p) for p in pers]; tts = [g(it, p) for p in pers]; eq = [g(ie, p) for p in pers]
+            tgt[X_AIR][c] = [r6(a) if a else None for a in air]
+            tgt[X_AIR_TTS][c] = [r6(a / t) if a and t else None for a, t in zip(air, tts)]
+            tgt[X_AIR_VCSH][c] = [r6(a / e) if a and e else None for a, e in zip(air, eq)]
+    def agg_yoy(src, lag, L):  # tăng trưởng của tổng LNTT các ngân hàng (trung bình tỷ lệ bị ngân hàng nhỏ làm méo)
+        out = []
+        for i in range(L):
+            pr = [(a[i], a[i - lag]) for a in src.values() if i >= lag and i < len(a) and a[i] is not None and a[i - lag] is not None]
+            den = sum(b for _, b in pr)
+            out.append(sum(a for a, _ in pr) / abs(den) - 1 if pr and den else None)
+        return out
+    for name in S:
+        S[name]['TB'] = [r6(x) for x in _tb(S[name], len(qD))]; SY[name]['TB'] = [r6(x) for x in _tb(SY[name], len(yD))]
+        if name == X_PBT_YOY:
+            S[name]['TB'] = [r6(x) for x in agg_yoy({c: pq.get(c) or [] for c in codes}, 4, len(qD))]
+            SY[name]['TB'] = [r6(x) for x in agg_yoy({c: py.get(c) or [] for c in codes}, 1, len(yD))]
+        D['series'][name] = S[name]; D['seriesY'][name] = SY[name]
+        D.setdefault('meta', {})[name] = {'unit': 'tỷ' if name == X_AIR else '%'}
+    cat = {c['name']: c for c in D['categories']}
+    for cname, items in (('Tăng trưởng', [X_PBT_YOY]), ('Chất lượng tài sản', [X_AIR, X_AIR_TTS, X_AIR_VCSH])):
+        if cname in cat:
+            for it in items:
+                if it not in cat[cname]['items']: cat[cname]['items'].append(it)
+    # ---- charts: dòng số liệu theo kỳ của biểu đồ (quý: Q1/2022.., năm) ----
+    qX = [q.replace('/', ' ') for q in charts['quarters']]; yX = [str(y) for y in charts['years']]
+    def align(src, srcp, dstp):
+        pos = {p: i for i, p in enumerate(srcp)}
+        return [src[pos[p]] if p in pos and pos[p] < len(src) else None for p in dstp]
+    RID = {X_PBT_YOY: 'x1', X_AIR: 'x2', X_AIR_TTS: 'x3', X_AIR_VCSH: 'x4'}
+    for name, rid in RID.items():
+        u = 'tỷ' if name == X_AIR else '%'
+        charts['rows'][rid] = {'unit': u, 'v': {c: align(S[name][c], qD, qX) for c in codes}, 'y': {c: align(SY[name][c], yD, yX) for c in codes}}
+        charts['rows'][rid + 'tb'] = {'unit': u, 'v': {'*': align(S[name]['TB'], qD, qX)}, 'y': {'*': align(SY[name]['TB'], yD, yX)}}
+    PBT_ROW = next((r for r, row in charts['rows'].items() if str(r).isdigit() and any(
+        x['name'] == 'Lợi nhuận trước thuế (PBT)' for d in charts['detail'] for p in d['parts'] for x in p['series'] if str(x['row']) == str(r))), None)
+    DET = [
+        {'key': 'Tăng trưởng LNTT', 'title': 'Lợi nhuận trước thuế và tăng trưởng YoY', 'group': 'Thu nhập & lợi nhuận', 'after': 'Lợi nhuận trước thuế',
+         'parts': [{'kind': 'bar', 'grouping': 'clustered', 'sec': True, 'series': [{'name': 'Lợi nhuận trước thuế (PBT)', 'row': PBT_ROW, 'tb': False}]},
+                   {'kind': 'line', 'grouping': 'standard', 'sec': False, 'series': [{'name': X_PBT_YOY, 'row': 'x1', 'tb': False}, {'name': X_PBT_YOY + ' TB Ngành', 'row': 'x1tb', 'tb': True}]}]},
+        {'key': 'Lãi dự thu', 'title': 'Lãi dự thu', 'group': 'Chất lượng tài sản', 'after': None,
+         'parts': [{'kind': 'bar', 'grouping': 'clustered', 'sec': True, 'series': [{'name': 'Lãi dự thu', 'row': 'x2', 'tb': False}]},
+                   {'kind': 'line', 'grouping': 'standard', 'sec': False, 'series': [{'name': X_AIR_TTS, 'row': 'x3', 'tb': False}, {'name': X_AIR_TTS + ' TB Ngành', 'row': 'x3tb', 'tb': True}, {'name': X_AIR_VCSH, 'row': 'x4', 'tb': False}]}]},
+    ]
+    charts['detail'] = [d for d in charts['detail'] if not d.get('extra')]
+    for d in DET:
+        if d['key'] == 'Tăng trưởng LNTT' and PBT_ROW is None: continue
+        d = {**{k: v for k, v in d.items() if k != 'after'}, 'extra': True}
+        idx = next((i for i, x in enumerate(charts['detail']) if x['key'] == (DET[0]['after'] if d['key'] == 'Tăng trưởng LNTT' else '__')), None)
+        if idx is None: idx = max((i for i, x in enumerate(charts['detail']) if x['group'] == d['group']), default=len(charts['detail']) - 1)
+        charts['detail'].insert(idx + 1, d)
+    # ---- Ngành: xếp hạng kỳ gần nhất ----
+    charts['nganh'] = [c for c in charts['nganh'] if not c.get('extra')]
+    def rank(ser, i):
+        rows = [(c, ser[c][i]) for c in codes if i < len(ser[c]) and isinstance(ser[c][i], (int, float))]
+        rows.sort(key=lambda x: -x[1]); return [c for c, _ in rows], [v for _, v in rows], (r6(sum(v for _, v in rows) / len(rows)) if rows else None)
+    for name in (X_PBT_YOY, X_AIR_TTS):
+        iq = len(qD) - 1; iy = len(yD) - 1
+        cq, vq, tq = rank({c: S[name][c] for c in codes}, iq); cy, vy, ty = rank({c: SY[name][c] for c in codes}, iy)
+        tq, ty = S[name]['TB'][iq], SY[name]['TB'][iy]
+        charts['nganh'].append({'title': name, 'sub': name, 'unit': '%', 'key': name, 'extra': True, 'cats': cq, 'v': vq, 'tb': tq,
+                                'y': {'cats': cy, 'v': vy, 'tb': ty}})
 
 def add_code(model, code, vc):
     """Thêm 1 mã mới (ngân hàng / CTCK) chưa có trong file Excel: dựng sheet theo khung sheet của mã đầu danh sách

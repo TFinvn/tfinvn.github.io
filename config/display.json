@@ -27,7 +27,9 @@
       "Dự phòng rủi ro": true,
       "Vay các TCTD khác": true,
       "Dư nợ đầu tư Trái phiếu": true,
-      "Tiền gửi của TCTD khác / Nợ phải trả": true
+      "Tiền gửi của TCTD khác / Nợ phải trả": true,
+      "Tăng trưởng LNTT YoY (%)": true,
+      "Lãi dự thu / Tổng tài sản (%)": true
     },
     "Cơ cấu": {
       "Cơ cấu thu nhập": true,
@@ -111,7 +113,8 @@
           "Thu nhập hoạt động": true,
           "Cơ cấu thu nhập hoạt động": true,
           "Thu nhập ngoài lãi": true,
-          "Lợi nhuận trước thuế": true
+          "Lợi nhuận trước thuế": true,
+          "Tăng trưởng LNTT": true
         },
         "Chất lượng tài sản": {
           "Nợ xấu - NPL": true,
@@ -120,7 +123,8 @@
           "Tỷ trọng nợ": true,
           "LLR": true,
           "NPL": true,
-          "Các khoản dự phòng": true
+          "Các khoản dự phòng": true,
+          "Lãi dự thu": true
         },
         "An toàn vốn": {
           "LDR": true,
@@ -168,7 +172,8 @@
           "LDR (%)": true,
           "Tăng trưởng NII YoY (%)": true,
           "Tăng trưởng NonII YoY (%)": true,
-          "Tăng trưởng TOI YoY (%)": true
+          "Tăng trưởng TOI YoY (%)": true,
+          "Tăng trưởng LNTT YoY (%)": true
         },
         "Thu nhập & lợi nhuận": {
           "Thu nhập lãi thuần (NII)": true,
@@ -188,7 +193,10 @@
           "Dự phòng / Cho vay (%)": true,
           "Nợ dưới tiêu chuẩn (%)": true,
           "Nợ nghi ngờ (%)": true,
-          "Nợ có khả năng mất vốn (%)": true
+          "Nợ có khả năng mất vốn (%)": true,
+          "Lãi dự thu": true,
+          "Lãi dự thu / Tổng tài sản (%)": true,
+          "Lãi dự thu / VCSH (%)": true
         },
         "Cơ cấu cho vay": {
           "Cho vay KHCN (%)": true,

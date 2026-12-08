@@ -54,7 +54,7 @@
     },
     "Mã hiển thị": {
       "Mã": {
-        "Tab Ngành & Cơ cấu": {
+        "Tab Ngành, Cơ cấu, So sánh": {
           "VCB": true,
           "BID": true,
           "CTG": true,
@@ -214,6 +214,30 @@
       "Xếp hạng theo chỉ số": true,
       "Bảng chỉ số": true
     },
+    "Mã hiển thị": {
+      "Mã": {
+        "Tab Tổng quan, So sánh": {
+          "SSI": true,
+          "VND": true,
+          "HCM": true,
+          "VCI": true,
+          "VIX": true,
+          "MBS": true,
+          "FTS": true,
+          "SHS": true,
+          "BSI": true,
+          "DSE": true,
+          "CTS": true,
+          "VDS": true,
+          "ORS": true,
+          "VCK": true,
+          "VPX": true,
+          "TCX": true,
+          "LPS": true,
+          "KAI": true
+        }
+      }
+    },
     "Chi tiết": {
       "Ô số liệu": true,
       "Lợi nhuận theo mảng": true,
@@ -331,6 +355,90 @@
     }
   },
   "san-xuat": {
+    "Mã hiển thị": {
+      "Mã": {
+        "Tab So sánh": {
+          "ACV": true,
+          "ANV": true,
+          "BAF": true,
+          "BFC": true,
+          "BMP": true,
+          "BSR": true,
+          "CII": true,
+          "CMG": true,
+          "CSV": true,
+          "CTD": true,
+          "CTR": true,
+          "DBC": true,
+          "DCM": true,
+          "DDV": true,
+          "DGC": true,
+          "DGW": true,
+          "DHC": true,
+          "DMX": true,
+          "DPG": true,
+          "DPM": true,
+          "DPR": true,
+          "DRI": true,
+          "ELC": true,
+          "FOX": true,
+          "FPT": true,
+          "FRT": true,
+          "GAS": true,
+          "GDA": true,
+          "GEE": true,
+          "GEX": true,
+          "GMD": true,
+          "GVR": true,
+          "HAG": true,
+          "HAH": true,
+          "HHV": true,
+          "HPG": true,
+          "HSG": true,
+          "HVN": true,
+          "KSB": true,
+          "LAS": true,
+          "MSN": true,
+          "MSR": true,
+          "MWG": true,
+          "NKG": true,
+          "NT2": true,
+          "NTP": true,
+          "OIL": true,
+          "PAN": true,
+          "PC1": true,
+          "PET": true,
+          "PHR": true,
+          "PLX": true,
+          "PNJ": true,
+          "POW": true,
+          "PTB": true,
+          "PVD": true,
+          "PVP": true,
+          "PVS": true,
+          "PVT": true,
+          "QNS": true,
+          "REE": true,
+          "SAB": true,
+          "SBT": true,
+          "SCS": true,
+          "SLS": true,
+          "VCG": true,
+          "VGI": true,
+          "VGS": true,
+          "VHC": true,
+          "VIC": true,
+          "VJC": true,
+          "VLB": true,
+          "VNM": true,
+          "VOS": true,
+          "VPL": true,
+          "VSC": true,
+          "VTK": true,
+          "VTP": true
+        }
+      }
+    },
     "Chi tiết": {
       "Ô số liệu": true,
       "Biểu đồ": {
@@ -465,6 +573,30 @@
       "Xếp hạng theo chỉ số": true,
       "Độ an toàn tài chính": true,
       "Bảng chỉ số": true
+    },
+    "Mã hiển thị": {
+      "Mã": {
+        "Tab Tổng quan, So sánh": {
+          "BCM": true,
+          "CEO": true,
+          "DIG": true,
+          "DXG": true,
+          "HDC": true,
+          "HDG": true,
+          "IDC": true,
+          "KBC": true,
+          "KDH": true,
+          "NLG": true,
+          "NTL": true,
+          "NVL": true,
+          "PDR": true,
+          "SIP": true,
+          "SZC": true,
+          "TCH": true,
+          "VGC": true,
+          "VHM": true
+        }
+      }
     },
     "Chi tiết": {
       "Ô số liệu": true,

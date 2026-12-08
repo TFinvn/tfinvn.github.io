@@ -1,10 +1,10 @@
 // Mục SỐ LIỆU: /so-lieu/<ngành>/<tong-quan|chi-tiet|so-sanh>
-import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612082127';
-import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612082127';
-import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612082127';
-import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612082127';
-import { navigate, setUrl, link } from '../router.js?v=202612082127';
-import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612082127';
+import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612082132';
+import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612082132';
+import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612082132';
+import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612082132';
+import { navigate, setUrl, link } from '../router.js?v=202612082132';
+import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612082132';
 
 export const TABS = [['tong-quan', 'Tổng quan'], ['chi-tiet', 'Chi tiết'], ['so-sanh', 'So sánh']];
 const cache = {}, ST = {};
@@ -203,7 +203,7 @@ function renderComingSoon(root, sc) {
 /* ================= TỔNG QUAN ================= */
 function renderOverview() {
   $('ov-title').textContent = SC.title;
-  $('ov-sub').textContent = `${D.entities.length} ${SC.ent} · dữ liệu ${lastQ()}`;
+  $('ov-sub').textContent = `${D.entities.filter((e) => showCode(e.code)).length} ${SC.ent} · dữ liệu ${lastQ()}`;
   $('rank-legend').innerHTML = legendItem(C.s[0], SC.ent[0].toUpperCase() + SC.ent.slice(1), 'box') + (SC.excelTB ? legendItem(C.ref, SC.refLabel, 'dash') : '');
   const lb = LB();
   $('ov-kpis').classList.toggle('hidden', !SC.ovKpis.length || !show('Tổng quan', 'Ô số liệu'));
@@ -245,9 +245,9 @@ function renderOverview() {
   }, seriesTable(tr.labels, [{ label: 'Tỷ đồng', data: tr.sets[0] }], 'tỷ'));
   }
 
-  if (SC.overviewExtras) { SC.overviewExtras($('ov-extras'), D); applyHidden($('ov-extras'), 'Tổng quan'); }
+  if (SC.overviewExtras) { SC.overviewExtras($('ov-extras'), D, showCode); applyHidden($('ov-extras'), 'Tổng quan'); }
 
-  $('ov-table-title').textContent = `Bảng chỉ số ${D.entities.length} ${SC.ent}`;
+  $('ov-table-title').textContent = `Bảng chỉ số ${D.entities.filter((e) => showCode(e.code)).length} ${SC.ent}`;
   const segs = [...new Set(D.entities.map((b) => b.segment).filter(Boolean))];
   $('seg-row').classList.toggle('hidden', !segs.length);
   if (!['Tất cả', ...segs].includes(st.seg)) st.seg = 'Tất cả';
@@ -258,7 +258,7 @@ function renderOverview() {
 
 function renderRank() {
   const n = st.rank, unit = unitOf(n), lb = LB().has(n);
-  const rows = D.entities.map((b) => ({ code: b.code, v: last(n, b.code) })).filter((r) => r.v != null).sort((a, b) => (lb ? a.v - b.v : b.v - a.v));
+  const rows = D.entities.filter((b) => showCode(b.code)).map((b) => ({ code: b.code, v: last(n, b.code) })).filter((r) => r.v != null).sort((a, b) => (lb ? a.v - b.v : b.v - a.v));
   const tb = last(n, 'TB');
   $('rank-sub').textContent = `${lastQ()} · ${lb ? 'thấp hơn là tốt hơn, xếp từ tốt nhất' : 'xếp từ cao xuống thấp'}`;
   draw('rank-chart', {
@@ -282,7 +282,7 @@ function renderOvTable() {
       else if (c.k !== 'code' && c.k !== 'seg') r[c.k] = last(c.k, e.code);
     });
     return r;
-  }).filter((r) => st.seg === 'Tất cả' || r.seg === st.seg);
+  }).filter((r) => (st.seg === 'Tất cả' || r.seg === st.seg) && showCode(r.code));
   const k = st.sortKey, dir = st.sortDir;
   rows.sort((a, b) => (typeof a[k] === 'string' ? a[k].localeCompare(b[k]) : ((a[k] ?? -1e18) - (b[k] ?? -1e18))) * dir);
   const thead = el('thead'), tr = el('tr');
@@ -324,8 +324,8 @@ function xlLayout(tab, detail) {
 }
 
 // Mã hiển thị ở tab Ngành / Cơ cấu (chọn trên trang quản trị) — TB ngành vẫn tính trên đủ danh sách
-const MA = 'Mã hiển thị', MA_GRP = 'Tab Ngành & Cơ cấu';
-const showCode = (c) => (((VIEW[MA] || {})['Mã'] || {})[MA_GRP] || {})[c] !== false;
+const MA = 'Mã hiển thị';
+const showCode = (c) => { const g = (VIEW[MA] || {})['Mã'] || {}; const o = g[Object.keys(g)[0]] || {}; return o[c] !== false; };
 function pickCodes(cats, arrs) {
   const keep = cats.map((c, i) => (showCode(c) ? i : -1)).filter((i) => i >= 0);
   return { cats: keep.map((i) => cats[i]), arrs: arrs.map((a) => keep.map((i) => a[i])) };
@@ -511,7 +511,12 @@ function renderDetail() {
 const colOf = (code) => (SC.cmpAll ? PAL[D.entities.findIndex((e) => e.code === code) % PAL.length] : C.s[st.cmpColor[code]]);
 function renderCompare() {
   $('cmp-h').textContent = `So sánh ${SC.ent}`;
-  $('cmp-chips').replaceChildren(...D.entities.map((x) => {
+  const ENT = D.entities.filter((e) => showCode(e.code));
+  if (ENT.length) {
+    st.cmp = st.cmp.filter((c) => ENT.some((e) => e.code === c));
+    if (!st.cmp.length) { st.cmp = [ENT[0].code]; st.cmpColor = { [ENT[0].code]: 0 }; }
+  }
+  $('cmp-chips').replaceChildren(...(ENT.length ? ENT : D.entities).map((x) => {
     const on = st.cmp.includes(x.code);
     const c = el('button', { class: 'chip', 'aria-pressed': String(on) });
     if (on) { const d = el('span', { class: 'dot' }); d.style.background = colOf(x.code); c.appendChild(d); }
@@ -530,9 +535,9 @@ function renderCompare() {
   }));
   $('cmp-hint').textContent = SC.cmpAll ? 'Chọn một hoặc nhiều mã và một chỉ số.' : 'Chọn tối đa 3 mã và một chỉ số.';
   if (SC.cmpAll) {
-    const allOn = st.cmp.length === D.entities.length;
+    const L = ENT.length ? ENT : D.entities, allOn = st.cmp.length === L.length;
     const b = el('button', { class: 'chip chip-all', type: 'button', 'aria-pressed': String(allOn) }, allOn ? 'Bỏ chọn tất cả' : 'Chọn tất cả');
-    b.onclick = () => { st.cmp = allOn ? [st.cmp[0] || D.entities[0].code] : D.entities.map((e) => e.code); renderCompare(); };
+    b.onclick = () => { st.cmp = allOn ? [st.cmp[0] || L[0].code] : L.map((e) => e.code); renderCompare(); };
     $('cmp-chips').prepend(b);
   }
   $('card-cmp').classList.toggle('hidden', !show('So sánh', 'Biểu đồ so sánh'));

@@ -1,5 +1,5 @@
 // Cấu hình ngành Bất động sản
-import { el, tableCard } from '../lib/dom.js?v=202612082127';
+import { el, tableCard } from '../lib/dom.js?v=202612082132';
 
 const SAFE = (v) => (v > 0 ? '✓ Đạt' : v < 0 ? '✗ Chưa đạt' : '–');
 
@@ -31,10 +31,10 @@ export default {
   overviewExtras, detailExtras,
 };
 
-function overviewExtras(box, D) {
+function overviewExtras(box, D, show = () => true) {
   if (!D.safety || !Object.keys(D.safety.rows).length) return;
   const cr = D.safety.criteria;
-  const rows = Object.entries(D.safety.rows).sort((a, b) => (b[1][4] ?? -9) - (a[1][4] ?? -9))
+  const rows = Object.entries(D.safety.rows).filter(([c]) => show(c)).sort((a, b) => (b[1][4] ?? -9) - (a[1][4] ?? -9))
     .map(([c, v]) => [c, ...v.slice(0, 4).map(SAFE), v[4] == null ? '–' : (v[4] > 0 ? '+' : '') + v[4]]);
   box.appendChild(el('div', { class: 'section-t' }, 'Độ an toàn tài chính'));
   tableCard(box, `Chấm điểm theo 4 tiêu chí — ${D.safety.quarter ? D.safety.quarter.replace(' ', '/') : ''}`, 'Mỗi tiêu chí: đạt +1, chưa đạt −1 · tổng điểm cao hơn là an toàn hơn · quỹ đất: hàng tồn kho/tổng tài sản cao hơn trung bình các DN quý trước',

@@ -1,10 +1,10 @@
 // Mục SỐ LIỆU: /so-lieu/<ngành>/<tong-quan|chi-tiet|so-sanh>
-import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612082118';
-import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612082118';
-import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612082118';
-import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612082118';
-import { navigate, setUrl, link } from '../router.js?v=202612082118';
-import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612082118';
+import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612082123';
+import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612082123';
+import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612082123';
+import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612082123';
+import { navigate, setUrl, link } from '../router.js?v=202612082123';
+import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612082123';
 
 export const TABS = [['tong-quan', 'Tổng quan'], ['chi-tiet', 'Chi tiết'], ['so-sanh', 'So sánh']];
 const cache = {}, ST = {};

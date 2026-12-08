@@ -1,8 +1,9 @@
 // Trang quản trị TFin (bản GitHub Pages): bật/tắt biểu đồ, lưu thẳng config/display.json vào kho GitHub
-import { $, el } from './lib/dom.js?v=202612082118';
-import { initPosts, showList, isDirty } from './admin-posts.js?v=202612082118';
-import { initFormulas } from './admin-formulas.js?v=202612082118';
-import { initBctc } from './admin-bctc.js?v=202612082118';
+import { $, el } from './lib/dom.js?v=202612082123';
+import { initPosts, showList, isDirty } from './admin-posts.js?v=202612082123';
+import { initFormulas } from './admin-formulas.js?v=202612082123';
+import { initBctc } from './admin-bctc.js?v=202612082123';
+import { initKafi, loadKafi, kafiDirty } from './admin-kafi.js?v=202612082123';
 
 const SECTOR_LABEL = { 'ngan-hang': 'Ngân hàng', 'chung-khoan': 'Chứng khoán', 'bat-dong-san': 'Bất động sản', 'san-xuat': 'Sản xuất' };
 const FILE = 'config/display.json';
@@ -231,7 +232,7 @@ $('btn-reset').onclick = () => {
   const walk = (o) => { for (const k of Object.keys(o)) { if (o[k] === false) o[k] = true; else if (typeof o[k] === 'object' && o[k]) walk(o[k]); } };
   walk(CFG[curSector] || {}); render(); updateBar();
 };
-window.addEventListener('beforeunload', (e) => { if ((SAVED && countChanges()) || isDirty()) { e.preventDefault(); e.returnValue = ''; } });
+window.addEventListener('beforeunload', (e) => { if ((SAVED && countChanges()) || isDirty() || kafiDirty()) { e.preventDefault(); e.returnValue = ''; } });
 
 /* ================= Chuyển mục: Hiển thị biểu đồ / Bài viết / Đầu tư ================= */
 let curPane = sessionStorage.getItem('tfin_admin_pane') || 'display';
@@ -241,17 +242,21 @@ function showPane(p) {
   $('pane-display').classList.toggle('hidden', p !== 'display');
   $('pane-bctc').classList.toggle('hidden', p !== 'bctc');
   $('pane-fx').classList.toggle('hidden', p !== 'fx');
-  if (p === 'display' || p === 'bctc' || p === 'fx') { $('pane-posts').classList.add('hidden'); $('pane-editor').classList.add('hidden'); }
+  $('pane-kafi').classList.toggle('hidden', p !== 'kafi');
+  if (p === 'kafi') loadKafi().catch((e) => toast(e.message));
+  if (p === 'display' || p === 'bctc' || p === 'fx' || p === 'kafi') { $('pane-posts').classList.add('hidden'); $('pane-editor').classList.add('hidden'); }
   else showList(p);
 }
 $('adm-tabs').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-pane]'); if (!b || b.dataset.pane === curPane && b.dataset.pane === 'display') return;
   if (curPane === 'display' && countChanges()) { toast('Bạn còn thay đổi biểu đồ chưa lưu — bấm “Lưu thay đổi” trước.'); return; }
+  if (curPane === 'kafi' && kafiDirty()) { toast('Bạn còn thay đổi trang KAFI chưa lưu — bấm “Lưu thay đổi” trước.'); return; }
   showPane(b.dataset.pane);
 });
 initPosts({ api, toast });
 initBctc({ api, toast, commitFiles });
 initFormulas();
+initKafi({ api, toast });
 
 /* ================= Khởi động ================= */
 if (loadGH()) load().catch((e) => showSetup(e.message)); else showSetup();

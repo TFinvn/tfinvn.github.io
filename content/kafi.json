@@ -15,6 +15,30 @@
       ]
     },
     {
+      "name": "Margin Plus",
+      "rate": "10% – 10,5%/năm",
+      "fit": [
+        "Nhà đầu tư dư nợ lớn, từ 2 đến 20 tỷ đồng",
+        "Danh mục tập trung cổ phiếu vốn hoá lớn, thanh khoản tốt"
+      ],
+      "details": [
+        "Danh mục Plus 1 chiếm từ 70% trở lên: 10%/năm",
+        "Plus 1 + Plus 2 chiếm từ 70% trở lên: 10,5%/năm",
+        "Xét tỷ trọng cuối mỗi ngày, đạt nhiều mức thì áp dụng mức thấp nhất"
+      ],
+      "lists": [
+        {
+          "name": "Plus 1",
+          "codes": "BID, CTG, DPM, FPT, GAS, GVR, HCM, HPG, MBB, MWG, PLX, POW, PVS, SHB, SSI, TCB, VCB, VCI, VIB, VNM"
+        },
+        {
+          "name": "Plus 2",
+          "codes": "ACB, BCM, BFC, BSR, BVH, CTD, CTR, DBC, DCM, DGW, EIB, FRT, GEX, GMD, HAH, HDB, HDG, HSG, IDC, KDH, MBS, MSB, MSN, NKG, NLG, PNJ, PVD, PVT, REE, SAB, SHS, STB, TCX, TPB, VGC, VHC, VND, VPB, VSC, VTP"
+        }
+      ],
+      "link": "https://kafi.vn/margin-plus"
+    },
+    {
       "name": "Margin VIP",
       "rate": "Liên hệ",
       "fit": [
@@ -54,30 +78,6 @@
         "Kỳ hạn 90 ngày, tự gia hạn nếu vẫn đủ điều kiện"
       ],
       "link": "https://kafi.vn/margin-cashback"
-    },
-    {
-      "name": "Margin Plus",
-      "rate": "10% – 10,5%/năm",
-      "fit": [
-        "Nhà đầu tư dư nợ lớn, từ 2 đến 20 tỷ đồng",
-        "Danh mục tập trung cổ phiếu vốn hoá lớn, thanh khoản tốt"
-      ],
-      "details": [
-        "Danh mục Plus 1 chiếm từ 70% trở lên: 10%/năm",
-        "Plus 1 + Plus 2 chiếm từ 70% trở lên: 10,5%/năm",
-        "Xét tỷ trọng cuối mỗi ngày, đạt nhiều mức thì áp dụng mức thấp nhất"
-      ],
-      "lists": [
-        {
-          "name": "Plus 1",
-          "codes": "BID, CTG, DPM, FPT, GAS, GVR, HCM, HPG, MBB, MWG, PLX, POW, PVS, SHB, SSI, TCB, VCB, VCI, VIB, VNM"
-        },
-        {
-          "name": "Plus 2",
-          "codes": "ACB, BCM, BFC, BSR, BVH, CTD, CTR, DBC, DCM, DGW, EIB, FRT, GEX, GMD, HAH, HDB, HDG, HSG, IDC, KDH, MBS, MSB, MSN, NKG, NLG, PNJ, PVD, PVT, REE, SAB, SHS, STB, TCX, TPB, VGC, VHC, VND, VPB, VSC, VTP"
-        }
-      ],
-      "link": "https://kafi.vn/margin-plus"
     }
   ],
   "recruit": {

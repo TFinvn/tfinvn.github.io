@@ -95,3 +95,19 @@ label { display: grid; gap: 6px; font-size: 13px; font-weight: 600; color: var(-
 .chk.drag.dragging { opacity: .45; }
 .chk.drop-before { box-shadow: inset 3px 0 0 var(--navy-900, #0C1F3D); }
 .chk-grid.drop-over { outline: 2px dashed var(--navy-900, #0C1F3D); outline-offset: 4px; border-radius: 10px; }
+
+/* trang KAFI */
+.kf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+.kf-grid .kf-wide { grid-column: 1 / -1; }
+.kf-prod { margin-bottom: 12px; }
+.kf-h { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.kf-h b { font-size: 15px; color: var(--navy-900, #0C1F3D); }
+.kf-del { color: var(--down); }
+.kf-lists { border-top: 1px solid var(--grid); padding-top: 8px; }
+.kf-list { align-items: end; }
+.kf-block { border-top: 1px solid var(--grid); padding-top: 10px; }
+.kf-sec { margin: 18px 0 10px; }
+.kf-add { margin: 4px 0 18px; }
+.mini[disabled] { opacity: .35; cursor: default; }
+textarea { resize: vertical; }
+@media (max-width: 720px) { .kf-grid { grid-template-columns: 1fr; } }

@@ -1,10 +1,10 @@
 // Mục SỐ LIỆU: /so-lieu/<ngành>/<tong-quan|chi-tiet|so-sanh>
-import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612092159';
-import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612092159';
-import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612092159';
-import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612092159';
-import { navigate, setUrl, link } from '../router.js?v=202612092159';
-import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612092159';
+import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612092208';
+import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612092208';
+import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612092208';
+import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612092208';
+import { navigate, setUrl, link } from '../router.js?v=202612092208';
+import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612092208';
 
 export const TABS = [['tong-quan', 'Tổng quan'], ['chi-tiet', 'Chi tiết'], ['so-sanh', 'So sánh']];
 const cache = {}, ST = {};
@@ -362,6 +362,15 @@ function renderCoCau() {
 
 // Chi tiết theo Excel: đủ các biểu đồ của sheet "Chi tiết" cho từng mã
 // KPI riêng từng mã (số cửa hàng, doanh thu theo mảng…): data/kpi/<MÃ>.json, theo tháng/quý
+// logo công ty thay cho mã (Simplize -> Vietstock -> chữ mã nếu không tải được)
+const LOGO = [(c) => `https://cdn.simplize.vn/simplizevn/logo/${c}.jpeg`, (c) => `https://finance.vietstock.vn/image/${c}`];
+function nameWithLogo(code, name) {
+  const txt = el('span', { class: 'ent-code' }, `${code} · `), img = el('img', { class: 'ent-logo', alt: code, title: code, hidden: '' });
+  let k = 0; const next = () => { if (k < LOGO.length) img.src = LOGO[k++](code); else img.remove(); };
+  img.onload = () => { if (img.naturalWidth < 20) return next(); img.hidden = false; txt.remove(); }; // ảnh 1x1 = không có logo
+  img.onerror = next; next();
+  return [img, txt, name || ''];
+}
 let KPIIDX = null; const KPID = {};
 async function ensureKpi(code) {
   if (!KPIIDX) KPIIDX = await getJSON('data/kpi/index.json').catch(() => ({ codes: [] }));
@@ -473,7 +482,7 @@ async function renderBCTC() {
   segControl($('bc2-freq'), st.bc2Freq, (v) => { st.bc2Freq = v; renderBCTC(); });
   segControl($('bc2-range'), st.bc2Range, (v) => { st.bc2Range = +v; renderBCTC(); });
   const nm = (D.entities.find((e) => e.code === code) || {}).name || X.names?.[code] || '';
-  $('bc2-name').textContent = nm ? `${code} · ${nm}` : code;
+  $('bc2-name').replaceChildren(...(nm ? nameWithLogo(code, nm) : [code]));
   const BT = 'Báo cáo tài chính';
   const DET = xlLayout(BT, X.detail), g0 = [...new Set(X.detail.map((c) => c.group))];
   const groups = g0.filter((g) => DET.some((c) => c.group === g && xlShow(BT, c.key, c.group)));
@@ -528,7 +537,7 @@ function renderDetail() {
   $('freq-seg').classList.toggle('hidden', !!xlQ); $('freq-seg').previousElementSibling.classList.toggle('hidden', !!xlQ);
   segControl($('freq-seg'), st.freq, (v) => { st.freq = v; renderDetail(); });
   segControl($('range-seg'), st.range, (v) => { st.range = +v; renderDetail(); });
-  $('ent-name').textContent = `${b.code} · ${b.name}`;
+  $('ent-name').replaceChildren(...nameWithLogo(b.code, b.name));
 
   $('ent-kpis').classList.toggle('hidden', !show('Chi tiết', 'Ô số liệu'));
   $('ent-kpis').replaceChildren(...SC.kpis.filter((n) => D.series[n]).map((n) => {

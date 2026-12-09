@@ -89,7 +89,7 @@
       }
     },
     "Chi tiết": {
-      "Ô số liệu": true,
+      "Ô số liệu": false,
       "Biểu đồ": {
         "Tăng trưởng": {
           "Tăng trưởng huy động": true,
@@ -247,7 +247,7 @@
       }
     },
     "Chi tiết": {
-      "Ô số liệu": true,
+      "Ô số liệu": false,
       "Lợi nhuận theo mảng": true,
       "Quy mô quý gần nhất": true,
       "Biểu đồ": {
@@ -448,7 +448,7 @@
       }
     },
     "Chi tiết": {
-      "Ô số liệu": true,
+      "Ô số liệu": false,
       "Biểu đồ": {
         "Kết quả kinh doanh": {
           "Biểu đồ doanh thu và lợi nhuận": true,
@@ -615,7 +615,7 @@
       }
     },
     "Chi tiết": {
-      "Ô số liệu": true,
+      "Ô số liệu": false,
       "Biểu đồ chỉ số": {
         "Kết quả kinh doanh": {
           "Doanh thu thuần": true,

@@ -1,6 +1,6 @@
 // Mục "Cập nhật BCTC": thả file *_BCTC_*.xlsx tải từ Vietcap -> tính lại trên trình duyệt (Pyodide + công thức file Excel)
 // -> xem trước -> đẩy tất cả file dữ liệu lên GitHub trong 1 lần commit.
-import { $, el } from './lib/dom.js?v=202612091722';
+import { $, el } from './lib/dom.js?v=202612092159';
 
 const ENGINE = ['xleval.py', 'xlcalc.py', 'dlc_calc.py', 'yearly.py', 'vietcap_fill.py', 'production.py', 'update.py', 'realestate.py', 'fin.py', 'admin_api.py'];
 const DATA = ['data/engine/production_model.json', 'data/engine/bank_model.json', 'data/engine/securities_model.json',
@@ -79,7 +79,7 @@ function parseRows(rows) {
     const lab = r[0] != null ? String(r[0]).trim() : '';
     const vals = cols.map(([j, p]) => [p, num(r[j])]);
     if (!lab) { if (vals.every(([, v]) => v == null)) sec = null; continue; }
-    if (vals.every(([, v]) => v == null)) { sec = lab; continue; }
+    if (vals.every(([, v]) => v == null) && !r.slice(1).some((x) => x != null && x !== '')) { sec = lab; continue; } // dòng có ghi đơn vị vẫn là dòng số liệu dù chưa có số
     const key = sec ? `${sec} · ${lab}` : lab;
     if (!(key in cells)) cells[key] = Object.fromEntries(vals);
   }
@@ -92,17 +92,19 @@ function parseRows(rows) {
 }
 function parseKpi(vc) {
   const all = Object.keys(vc), low = (n) => n.trim().toLowerCase();
-  let pick = all.filter((n) => low(n) === 'data' || low(n).startsWith('số liệu'));
-  if (!pick.length) pick = all.filter((n, i) => !i || low(n).includes('năm')); // sheet đầu + sheet tên có 'năm'
+  // ưu tiên sheet 'Theo tháng' / 'Theo quý'; rồi 'Data' / 'Số liệu…'; không có thì sheet đầu + sheet tên có 'năm'
+  let pick = all.filter((n) => ['theo tháng', 'theo quý'].includes(low(n)));
+  if (!pick.length) pick = all.filter((n) => low(n) === 'data' || low(n).startsWith('số liệu'));
+  if (!pick.length) pick = all.filter((n, i) => !i || low(n).includes('năm'));
+  const by = {};
+  for (const n of pick) { const r = parseRows(vc[n] || []); if (r && !by[r.kind]) by[r.kind] = r; }
   const K = {};
-  for (const n of pick) {
-    const r = parseRows(vc[n] || []); if (!r) continue;
-    if (r.kind === 'Y') { if (!K.periodsY) { K.periodsY = r.periods; K.rowsY = r.rows; } }
-    else if (!K.periods) { K.periods = r.periods; K.rows = r.rows; }
-  }
+  if (by.Q && by.M) { K.periods = by.Q.periods; K.rows = by.Q.rows; K.periodsM = by.M.periods; K.rowsM = by.M.rows; } // có cả tháng lẫn quý
+  else if (by.Q || by.M) { const r = by.Q || by.M; K.periods = r.periods; K.rows = r.rows; }
+  if (by.Y) { K.periodsY = by.Y.periods; K.rowsY = by.Y.rows; }
   if (!K.periods && !K.periodsY) return null;
-  const P = K.periods || K.periodsY, R = K.rows || K.rowsY;
-  return { ...K, asOf: P[P.length - 1], n: Object.keys(R).length, np: P.length };
+  const P = K.periodsM || K.periods || K.periodsY, R = K.rows || K.rowsY;
+  return { ...K, asOf: P[P.length - 1], n: Object.keys(R).length, np: (K.periods || K.periodsY).length };
 }
 
 function render() {

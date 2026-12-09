@@ -1,10 +1,10 @@
 // Mục SỐ LIỆU: /so-lieu/<ngành>/<tong-quan|chi-tiet|so-sanh>
-import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612091722';
-import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612091722';
-import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612091722';
-import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612091722';
-import { navigate, setUrl, link } from '../router.js?v=202612091722';
-import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612091722';
+import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612092159';
+import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612092159';
+import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612092159';
+import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612092159';
+import { navigate, setUrl, link } from '../router.js?v=202612092159';
+import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612092159';
 
 export const TABS = [['tong-quan', 'Tổng quan'], ['chi-tiet', 'Chi tiết'], ['so-sanh', 'So sánh']];
 const cache = {}, ST = {};
@@ -376,7 +376,7 @@ function kpiSeries(R, P, x, B) {
     const base = x.fn === 'yoy' && B ? B[x.row] || [] : null; // năm tự cộng: năm dở so với cùng số quý/tháng năm trước
     return a.map((v, i) => { const b = base ? base[i] : a[i - lag]; return (!base && i < lag) || v == null || !b ? null : v / Math.abs(b) - 1; });
   }
-  return a.map((v) => (v === 0 && x.unit === 'cửa hàng' ? null : v));
+  return a.map((v) => (v === 0 && x.unit === 'cửa hàng' ? null : v == null || !x.k ? v : v * x.k)); // k: đổi đơn vị (vd. tấn -> nghìn tấn)
 }
 /* Không có sheet năm: tự cộng từ quý/tháng. Số tiền -> cộng; số cửa hàng và tỷ lệ (|giá trị| ≤ 1,5) -> lấy kỳ cuối năm.
    Năm chưa đủ kỳ ghi '2026 (9T)' và tăng trưởng so với cùng số kỳ năm trước. */
@@ -411,12 +411,14 @@ function drawKpi(grid, code, group) {
   const n = yr ? 1 : /^Q/.test(P[0] || '') ? 4 : 12, k = Math.min(P.length, st.range * n);
   // biểu đồ gộp có thể tách riêng (TFin Admin › Hiển thị biểu đồ › Tách biểu đồ KPI)
   const merged = (c) => ((((VIEW['Tách biểu đồ KPI'] || {})['Mã'] || {})[code] || {})[c.toggle]) !== false;
+  // biểu đồ theo tháng (c.m): dùng periodsM/rowsM; ẩn khi xem theo năm
   K.charts.flatMap((c) => (c.split && !merged(c) ? c.split : [c]))
-    .filter((c) => c.group === group && xlShow('Chi tiết', c.key, c.group)).forEach((c, i) => {
+    .filter((c) => c.group === group && xlShow('Chi tiết', c.key, c.group) && !(c.m && (yr || !(K.periodsM || []).length))).forEach((c, i) => {
+    const PP = c.m ? K.periodsM : P, RR = c.m ? K.rowsM : R, kk = c.m ? Math.min(PP.length, st.range * 12) : k;
     const parts = c.parts.map((p) => ({ kind: p.kind, grouping: p.grouping, sec: p.sec,
-      series: p.series.filter((x) => !(yr && x.fn === 'qoq')).map((x) => ({ name: yr ? x.name.replace(' QoQ', ' QoQ') : x.name, data: kpiSeries(R, P, x, B).slice(-k), unit: x.unit })) }))
+      series: p.series.filter((x) => !(yr && x.fn === 'qoq')).map((x) => ({ name: x.name, data: kpiSeries(RR, PP, x, c.m ? null : B).slice(-kk), unit: x.unit })) }))
       .filter((p) => p.series.length);
-    const L = P.slice(-k), s0 = trimLabels(L, parts.flatMap((p) => p.series.map((x) => x.data)));
+    const L = PP.slice(-kk), s0 = trimLabels(L, parts.flatMap((p) => p.series.map((x) => x.data)));
     parts.forEach((p) => p.series.forEach((x) => { x.data = x.data.slice(s0); }));
     xlDraw(grid, 'bc-k' + i, { title: c.title, labels: L.slice(s0), parts });
   });

@@ -66,7 +66,8 @@ def parse_rows(rows):
             if all(v is None for _, v in vals): sec = None
             continue
         lab = str(lab).strip()
-        if all(v is None for _, v in vals): sec = lab; continue
+        # dòng chỉ có tên (không số, không đơn vị…) = tiêu đề nhóm; dòng có ghi đơn vị ở cột khác vẫn là dòng số liệu dù chưa có số
+        if all(v is None for _, v in vals) and not any(x not in (None, '') for x in r[1:]): sec = lab; continue
         key = f'{sec} · {lab}' if sec else lab
         if key in cells: continue
         cells[key] = {p: v for p, v in vals}
@@ -77,16 +78,23 @@ def parse_rows(rows):
     return kind, periods[:last + 1], {k: v[:last + 1] for k, v in out.items()}
 
 def parse_book(sheets):
-    """sheets: {tên sheet: hàng}. Chỉ đọc sheet 'Data' / 'Số liệu…' nếu có. Trả {periods, rows, periodsY?, rowsY?}."""
+    """sheets: {tên sheet: hàng}. Đọc sheet 'Theo tháng'/'Theo quý' nếu có, không thì 'Data' / 'Số liệu…',
+    không nữa thì sheet đầu + sheet tên có 'năm'. Có cả tháng lẫn quý: periods = quý, periodsM = tháng.
+    Trả {periods, rows, periodsM?, rowsM?, periodsY?, rowsY?}."""
     low = {n: n.strip().lower() for n in sheets}
-    names = [n for n in sheets if low[n] == 'data' or low[n].startswith('số liệu')] \
+    names = [n for n in sheets if low[n] in ('theo tháng', 'theo quý')] \
+        or [n for n in sheets if low[n] == 'data' or low[n].startswith('số liệu')] \
         or [n for i, n in enumerate(sheets) if i == 0 or 'năm' in low[n]]  # không có sheet Data/Số liệu: sheet đầu + sheet tên có 'năm'
-    K = {}
+    by = {}
     for n in names:
         kind, per, rows = parse_rows(sheets[n])
-        if not per: continue
-        if kind == 'Y': K.setdefault('periodsY', per); K.setdefault('rowsY', rows)
-        else: K.setdefault('periods', per); K.setdefault('rows', rows)
+        if per and kind not in by: by[kind] = (per, rows)
+    K = {}
+    if 'Q' in by and 'M' in by:
+        K['periods'], K['rows'] = by['Q']; K['periodsM'], K['rowsM'] = by['M']
+    elif 'Q' in by or 'M' in by:
+        K['periods'], K['rows'] = by.get('Q') or by['M']
+    if 'Y' in by: K['periodsY'], K['rowsY'] = by['Y']
     return K
 
 def build(code, path, root):
@@ -94,7 +102,7 @@ def build(code, path, root):
     P = parse_book({ws.title: [list(r) for r in ws.iter_rows(values_only=True)] for ws in wb.worksheets})
     fp = os.path.join(root, 'data/kpi', code + '.json')
     old = json.load(open(fp)) if os.path.exists(fp) else {}
-    per = P.get('periods') or P.get('periodsY') or []
+    per = P.get('periodsM') or P.get('periods') or P.get('periodsY') or []
     K = {'code': code, 'asOf': per[-1] if per else None, **P, 'charts': old.get('charts', [])}
     open(fp, 'w').write(json.dumps(K, ensure_ascii=False, separators=(',', ':')))
     ip = os.path.join(root, 'data/kpi/index.json')

@@ -1,6 +1,6 @@
 // Mục "Cập nhật BCTC": thả file *_BCTC_*.xlsx tải từ Vietcap -> tính lại trên trình duyệt (Pyodide + công thức file Excel)
 // -> xem trước -> đẩy tất cả file dữ liệu lên GitHub trong 1 lần commit.
-import { $, el } from './lib/dom.js?v=202612082208';
+import { $, el } from './lib/dom.js?v=202612091722';
 
 const ENGINE = ['xleval.py', 'xlcalc.py', 'dlc_calc.py', 'yearly.py', 'vietcap_fill.py', 'production.py', 'update.py', 'realestate.py', 'fin.py', 'admin_api.py'];
 const DATA = ['data/engine/production_model.json', 'data/engine/bank_model.json', 'data/engine/securities_model.json',
@@ -24,13 +24,85 @@ function readXlsx(file) {
     for (const n of wb.SheetNames) {
       const ws = wb.Sheets[n];
       if (!ws['!ref']) { vc[n] = []; continue; }
+      for (const k of Object.keys(ws)) if (k[0] !== '!' && ws[k].t === 'e') delete ws[k]; // ô lỗi (#DIV/0!…) -> trống
       const rg = window.XLSX.utils.decode_range(ws['!ref']);
       const rows = window.XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: null, blankrows: true });
       vc[n] = Array.from({ length: rg.s.r }, () => []).concat(rows.map((r) => Array(rg.s.c).fill(null).concat(r)));
     }
-    if (!vc['Balance Sheet'] || !vc['Income Statement']) throw new Error('Không phải file BCTC xuất từ Vietcap (thiếu sheet Balance Sheet / Income Statement)');
     return vc;
   });
+}
+const isBctc = (vc) => vc['Balance Sheet'] && vc['Income Statement'];
+
+/* KPI riêng (số cửa hàng, doanh thu theo mảng…) — giống scripts/kpi_build.py.
+   Đọc sheet 'Data' / 'Số liệu…' (nếu có). Kiểu A: hàng 1 năm (ô gộp), hàng 2 tháng/quý. Kiểu B: hàng 1 = kỳ 'Q1/2018', 'T1/2024' hoặc năm.
+   Cột A = tên chỉ tiêu; dòng chỉ có tên = tiêu đề nhóm ('Nhóm · Chỉ tiêu'); dòng trống = hết nhóm. */
+const num = (x) => (typeof x === 'number' && isFinite(x) ? x : null);
+const tok = (x) => (num(x) != null ? String(Math.trunc(x)) : x != null ? String(x).trim() : '');
+const PER = /^([QqTt])(\d{1,2})[/ ](\d{4})$/;
+const isYr = (v) => num(v) != null && Number.isInteger(v) && v > 1990 && v < 2100;
+// (r0, r1) là đầu khối? -> { cols: [[cột, kỳ]], n: số hàng tiêu đề }
+function hdr(r0, r1) {
+  if (!r0) return null; r1 = r1 || [];
+  if (r0.slice(1).some((v) => PER.test(tok(v)))) {
+    const cols = []; r0.forEach((v, j) => { if (!j) return; const m = tok(v).match(PER); if (m) cols.push([j, `${m[1].toUpperCase()}${+m[2]}/${m[3]}`]); });
+    return { cols, n: 1 };
+  }
+  const nums = r0.slice(1).filter((v) => num(v) != null);
+  if (!nums.length || !nums.every(isYr) || r0.slice(1).some((v) => typeof v === 'string' && v.trim())) return null;
+  const toks = r1.slice(1).filter((v) => v != null && tok(v)).map(tok);
+  const okA = toks.length >= 2 && toks.every((t) => /^([Qq]\d|[Tt]?\d{1,2})$/.test(t) && !(/^\d+$/.test(t) && !(+t >= 1 && +t <= 12)))
+    && r1.slice(1).every((v) => num(v) == null || Number.isInteger(v));
+  if (okA) {
+    const cols = []; let y = null;
+    for (let j = 1; j < Math.max(r0.length, r1.length); j++) {
+      if (num(r0[j]) != null) y = Math.trunc(r0[j]);
+      const mv = r1[j]; if (y == null || mv == null) continue;
+      const t = tok(mv), q = t.match(/^[Qq](\d)$/), m = t.match(/^[Tt]?(\d{1,2})$/);
+      if (q) cols.push([j, `Q${q[1]}/${y}`]); else if (m) cols.push([j, `T${+m[1]}/${y}`]);
+    }
+    if (cols.length) return { cols, n: 2 };
+  }
+  const yrs = []; r0.forEach((v, j) => { if (j && isYr(v)) yrs.push([j, String(v)]); });
+  return yrs.length >= 2 && yrs.every((x, k) => !k || +x[1] === +yrs[k - 1][1] + 1) ? { cols: yrs, n: 1 } : null;
+}
+function parseRows(rows) {
+  const periods = [], cells = {}; let cols = null, sec = null, i = 0;
+  while (i < rows.length) {
+    const r = rows[i] || [], h = hdr(r, rows[i + 1]);
+    if (h) {
+      cols = h.cols; cols.forEach(([, p]) => { if (!periods.includes(p)) periods.push(p); });
+      sec = typeof r[0] === 'string' && r[0].trim() ? r[0].trim() : null; i += h.n; continue;
+    }
+    i++;
+    if (!cols) continue;
+    const lab = r[0] != null ? String(r[0]).trim() : '';
+    const vals = cols.map(([j, p]) => [p, num(r[j])]);
+    if (!lab) { if (vals.every(([, v]) => v == null)) sec = null; continue; }
+    if (vals.every(([, v]) => v == null)) { sec = lab; continue; }
+    const key = sec ? `${sec} · ${lab}` : lab;
+    if (!(key in cells)) cells[key] = Object.fromEntries(vals);
+  }
+  if (!periods.length) return null;
+  const kind = /^\d+$/.test(periods[0]) ? 'Y' : periods[0][0] === 'T' ? 'M' : 'Q';
+  const out = Object.fromEntries(Object.entries(cells).map(([k, d]) => [k, periods.map((p) => (d[p] == null ? null : +d[p].toPrecision(6)))]));
+  let last = -1; periods.forEach((_, i) => { if (Object.values(out).some((a) => a[i] != null && a[i] !== 0)) last = i; });
+  if (last < 0) return null;
+  return { kind, periods: periods.slice(0, last + 1), rows: Object.fromEntries(Object.entries(out).map(([k, a]) => [k, a.slice(0, last + 1)])) };
+}
+function parseKpi(vc) {
+  const all = Object.keys(vc), low = (n) => n.trim().toLowerCase();
+  let pick = all.filter((n) => low(n) === 'data' || low(n).startsWith('số liệu'));
+  if (!pick.length) pick = all.filter((n, i) => !i || low(n).includes('năm')); // sheet đầu + sheet tên có 'năm'
+  const K = {};
+  for (const n of pick) {
+    const r = parseRows(vc[n] || []); if (!r) continue;
+    if (r.kind === 'Y') { if (!K.periodsY) { K.periodsY = r.periods; K.rowsY = r.rows; } }
+    else if (!K.periods) { K.periods = r.periods; K.rows = r.rows; }
+  }
+  if (!K.periods && !K.periodsY) return null;
+  const P = K.periods || K.periodsY, R = K.rows || K.rowsY;
+  return { ...K, asOf: P[P.length - 1], n: Object.keys(R).length, np: P.length };
 }
 
 function render() {
@@ -46,6 +118,13 @@ function render() {
     tr.appendChild(el('td', { class: 'b' }, f.code || '?'));
     tr.appendChild(el('td', { class: 'muted' }, f.file.name));
     const tdS = el('td');
+    if (f.kpi) {
+      tdS.textContent = 'KPI riêng';
+      tr.appendChild(tdS);
+      tr.appendChild(el('td', {}, `${f.kpi.n} chỉ tiêu · ${f.kpi.np} kỳ · đến ${f.kpi.asOf}${f.kpi.periodsY ? ` · có số năm (${f.kpi.periodsY.length} năm)` : ''}`));
+      const x = el('button', { class: 'mini', type: 'button' }, 'Bỏ'); x.onclick = () => { FILES.splice(i, 1); RESULT = null; render(); };
+      tr.appendChild(el('td', {}, '')).appendChild(x); t.appendChild(tr); return;
+    }
     if (r?.status === 'new' || f.needInfo) {
       f.needInfo = true;
       const sel = el('select', {}); [['', '— chọn ngành —'], ['bank', 'Ngân hàng'], ['securities', 'Chứng khoán'], ['production', 'Sản xuất'], ['realestate', 'Bất động sản']].forEach(([v, n]) => {
@@ -67,10 +146,12 @@ function render() {
     t.appendChild(tr);
   });
   if (FILES.length) box.appendChild(t);
-  $('bc-calc').disabled = !FILES.some((f) => !f.err);
+  const nB = FILES.filter((f) => !f.err && f.vc).length, nK = FILES.filter((f) => !f.err && f.kpi).length;
+  $('bc-calc').disabled = !nB;
   const okN = (RESULT?.report || []).filter((r) => r.status === 'ok').length;
-  $('bc-push').disabled = !(RESULT && okN && Object.keys(RESULT.files).length);
-  $('bc-msg').textContent = RESULT ? `${okN} mã đã tính xong · ${Object.keys(RESULT.files).length} file dữ liệu sẽ cập nhật` : '';
+  $('bc-push').disabled = !((RESULT && okN && Object.keys(RESULT.files).length) || (nK && !nB));
+  $('bc-msg').textContent = RESULT ? `${okN} mã đã tính xong · ${Object.keys(RESULT.files).length} file dữ liệu sẽ cập nhật${nK ? ` · ${nK} file KPI riêng` : ''}`
+    : (nK && !nB ? `${nK} file KPI riêng — bấm Cập nhật lên web` : '');
 }
 
 // ngày trong tên file Vietcap (MÃ_BCTC_8_12_2026.xlsx) — cùng 1 mã thì giữ file mới nhất
@@ -102,9 +183,14 @@ async function addFiles(list) {
     if (++i % 10 === 0) { $('bc-msg').textContent = `Đang đọc file ${i}/${all.length}…`; await new Promise((r) => setTimeout(r, 0)); }
     const code = codeOf(file.name);
     const f = { file, code };
-    FILES = FILES.filter((x) => x.code !== code); FILES.push(f);
-    try { f.vc = await readXlsx(file); if (!code) f.err = 'Không đọc được mã từ tên file (cần dạng MÃ_BCTC_….xlsx)'; }
-    catch (e) { f.err = e.message; }
+    try {
+      const vc = await readXlsx(file);
+      if (isBctc(vc)) f.vc = vc;
+      else if ((f.kpi = parseKpi(vc))) { /* file KPI riêng */ }
+      else f.err = 'Không phải file BCTC Vietcap, cũng không phải file KPI riêng (sheet Data: hàng 1 năm, hàng 2 tháng/quý)';
+      if (!code) f.err = 'Không đọc được mã từ tên file (cần bắt đầu bằng mã, vd. MWG_….xlsx)';
+    } catch (e) { f.err = e.message; }
+    FILES = FILES.filter((x) => !(x.code === code && !!x.kpi === !!f.kpi)); FILES.push(f);
   }
   FILES.sort((a, b) => (a.code || '').localeCompare(b.code || ''));
   $('bc-msg').textContent = '';
@@ -142,12 +228,33 @@ json.dumps(admin_api.run(json.loads(JOBS), lambda p: _d[p]), ensure_ascii=False)
   render();
 }
 
+// file KPI riêng -> data/kpi/<MÃ>.json (giữ phần biểu đồ đã dựng) + data/kpi/index.json
+async function kpiFiles() {
+  const K = FILES.filter((f) => !f.err && f.kpi); if (!K.length) return {};
+  const out = {}, g = await ctx.api.get('data/kpi/index.json'), idx = g ? JSON.parse(g.text) : { codes: [] };
+  for (const f of K) {
+    const p = `data/kpi/${f.code}.json`, old = await ctx.api.get(p), o = old ? JSON.parse(old.text) : {};
+    const { n, np, ...data } = f.kpi;
+    out[p] = JSON.stringify({ code: f.code, ...data, charts: o.charts || [] });
+    if (!idx.codes.includes(f.code)) { idx.codes.push(f.code); idx.codes.sort(); }
+    f.noCharts = !(o.charts || []).length;
+  }
+  out['data/kpi/index.json'] = JSON.stringify(idx);
+  return out;
+}
+
 async function push() {
-  const paths = Object.keys(RESULT.files);
-  const codes = RESULT.report.filter((r) => r.status === 'ok').map((r) => r.code);
+  const files = { ...(RESULT?.files || {}) };
+  const codes = (RESULT?.report || []).filter((r) => r.status === 'ok').map((r) => r.code);
   $('bc-push').disabled = true; $('bc-msg').textContent = 'Đang đẩy lên GitHub…';
   try {
-    await ctx.commitFiles(paths.map((p) => ({ path: p, text: RESULT.files[p] })), `TFin: cập nhật BCTC ${codes.join(', ')}`);
+    const kf = await kpiFiles(); Object.assign(files, kf);
+    const kc = FILES.filter((f) => !f.err && f.kpi).map((f) => f.code), noCh = FILES.filter((f) => f.kpi && f.noCharts).map((f) => f.code);
+    if (noCh.length) ctx.toast(`Đã lưu số liệu ${noCh.join(', ')} — mã này chưa có biểu đồ KPI, nhờ dựng biểu đồ để hiện lên web`);
+    const paths = Object.keys(files);
+    const label = [codes.length ? 'BCTC ' + codes.join(', ') : '', kc.length ? 'KPI ' + kc.join(', ') : ''].filter(Boolean).join(' · ');
+    await ctx.commitFiles(paths.map((p) => ({ path: p, text: files[p] })), `TFin: cập nhật ${label}`);
+    codes.push(...kc);
     ctx.toast('Đã cập nhật — web đổi số sau khoảng 1–3 phút');
     $('bc-msg').textContent = `Đã cập nhật ${codes.length} mã lên web.`;
     FILES = []; RESULT = null; render(); $('bc-msg').textContent = `Đã cập nhật ${codes.join(', ')} — web đổi số sau khoảng 1–3 phút.`;

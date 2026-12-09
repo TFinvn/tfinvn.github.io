@@ -1,6 +1,9 @@
 """Ghép kết quả tính của 1 mã vào các file JSON của web (dùng chung cho build trên máy và trang admin)."""
 import json
-from production import chiso
+from production import chiso, SGA
+
+# dòng biểu đồ bổ sung (không có trong file Excel): id dòng trong *_charts.json → tên chỉ số
+EXTRA_ROWS = {'x1': SGA}
 
 def _align(head, vals, target):
     """Đưa chuỗi theo tiêu đề 'head' về đúng thứ tự 'target' (thiếu -> None)."""
@@ -22,8 +25,8 @@ def _qkey(q): return str(q).replace('/', ' ')
 def production_code(model, vc, code, X, D=None, name=None):
     """Cập nhật 1 mã Sản xuất/BĐS: X = production_charts.json hoặc realestate_bctc.json (dict), D = production.json (hoặc None).
     Trả thống kê thay đổi."""
-    rowlab = model['rowlabels']
-    want = set(rowlab.values())
+    rowlab = {**model['rowlabels'], **EXTRA_ROWS}
+    want = set(rowlab.values()) | (set(D['series']) if D is not None else set())
     hq, q = chiso(model, vc, code, 'Q', want)
     hy, y = chiso(model, vc, code, 'Y', want)
     # kỳ mới

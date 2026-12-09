@@ -1,19 +1,32 @@
 // Vẽ biểu đồ theo định nghĩa lấy từ file Excel: cột / đường / vùng; cụm, chồng, chồng 100%; 2 trục khi khác đơn vị.
-import { fmt } from './format.js?v=202612082208';
-import { C, draw, chartCard, axisOpts, xCat, legendItem } from './charts.js?v=202612082208';
+import { fmt } from './format.js?v=202612091722';
+import { C, draw, chartCard, axisOpts, xCat, legendItem } from './charts.js?v=202612091722';
 
 // Bảng màu cố định (đủ cho 16 mã) — mã nào cũng giữ một màu
 export const PAL = [...C.s, '#5B6B82', '#D4A017', '#2E7D5B', '#B03A6F', '#6C8EBF', '#8C6D46', '#3B3F8F', '#7FA36B', '#C0504D', '#4BACC6'];
 const alpha = (hex, a) => hex + Math.round(a * 255).toString(16).padStart(2, '0');
 const UNIT_TXT = { '%': 'tỷ lệ', 'tỷ': 'tỷ đồng', x: 'lần', 'đ': 'đồng' };
 
+// Đảo thứ tự các phần chồng nhau (nút ⇅ trên biểu đồ) — nhớ theo tên biểu đồ trên trình duyệt này
+const REV_KEY = 'tfin-stack-rev';
+let REV = new Set();
+try { REV = new Set(JSON.parse(localStorage.getItem(REV_KEY) || '[]')); } catch (e) { /* trình duyệt chặn lưu trữ */ }
+const saveRev = () => { try { localStorage.setItem(REV_KEY, JSON.stringify([...REV])); } catch (e) { /* bỏ qua */ } };
+const isStack = (p) => p.kind !== 'line' && (p.grouping === 'stacked' || p.grouping === 'percentStacked');
+
 /* spec: { title, sub, labels, tall, parts: [{ kind: 'bar'|'line'|'area', grouping, series: [{ name, data, unit, tb }] }] } */
 export function xlDraw(grid, id, spec) {
-  const parts = spec.parts.map((p) => {
+  // màu theo thứ tự gốc (đảo thứ tự vẫn giữ màu từng chỉ tiêu)
+  let c0 = 0;
+  const colored = spec.parts.map((p) => ({ ...p, series: p.series.map((s) => ({ ...s, color: s.tb ? C.ref : PAL[c0++ % PAL.length] })) }));
+  const canRev = colored.some((p) => isStack(p) && p.series.length > 1);
+  const rev = canRev && REV.has(spec.title);
+  const parts = colored.map((p) => (rev && isStack(p) ? { ...p, series: [...p.series].reverse() } : p)).map((p) => {
     if (p.grouping !== 'percentStacked') return p;
     const tot = spec.labels.map((_, i) => p.series.reduce((a, s) => a + Math.abs(s.data[i] ?? 0), 0));
     return { ...p, series: p.series.map((s) => ({ ...s, unit: '%', raw: s.data, rawUnit: s.unit,
-      data: s.data.map((v, i) => (v == null || !tot[i] ? null : Math.abs(v) / tot[i])) })) };
+      // vùng chồng: kỳ có tổng mà chỉ tiêu này trống -> 0 (tránh vùng bị nhảy/vỡ)
+      data: s.data.map((v, i) => (!tot[i] ? null : v == null ? (p.kind === 'area' ? 0 : null) : Math.abs(v) / tot[i])) })) };
   });
   const all = parts.flatMap((p) => p.series);
   if (!all.length || all.every((s) => s.data.every((v) => v == null || v === 0))) return null; // không có số liệu -> không vẽ
@@ -25,12 +38,11 @@ export function xlDraw(grid, id, spec) {
   const u1 = p1.series[0].unit;
   const right = parts.flatMap((p) => p.series.filter((s) => !onLeft(p, s)));
   const u2 = right.length ? right[0].unit : undefined;
-  let ci = 0;
   const sets = [];
   parts.forEach((p, pi) => {
     const stacked = p.grouping === 'stacked' || p.grouping === 'percentStacked';
     p.series.forEach((s, si) => {
-      const color = s.tb ? C.ref : PAL[ci++ % PAL.length];
+      const color = s.color;
       const yAxisID = onLeft(p, s) ? 'y' : 'y1';
       const base = { label: s.name, data: s.data, unit: s.unit, raw: s.raw, rawUnit: s.rawUnit, yAxisID };
       if (p.kind === 'bar') {
@@ -54,8 +66,24 @@ export function xlDraw(grid, id, spec) {
   const sub = spec.sub ?? (u2 ? (u1 === u2 ? `${unitTxt(u1)} · cột: trục trái, đường: trục phải` : `${unitTxt(u1)} (trục trái) · ${unitTxt(u2)} (trục phải)`) : (pct100 ? 'tỷ trọng %' : unitTxt(u1)));
   const legend = sets.map((d) => legendItem(d.type === 'bar' || d.fill ? d.backgroundColor.slice(0, 7) : d.borderColor,
     d.label, d.type === 'bar' || d.fill ? 'box' : d.borderDash.length ? 'dash' : 'line')).join('');
-  chartCard(grid, id, spec.title, sub, legend, spec.tall);
-  const scales = { x: { ...xCat, stacked: anyStack, ...(spec.allLabels ? { ticks: { ...xCat.ticks, autoSkip: false, font: { size: 10 }, ...(spec.labels.length > 18 ? { maxRotation: 90, minRotation: 90 } : {}) } } : {}) }, y: { ...axisOpts(u1), stacked: anyStack, ...(pct100 && u1 === '%' ? { max: 1, min: 0 } : {}) } };
+  const card = chartCard(grid, id, spec.title, sub, legend, spec.tall);
+  if (canRev) {
+    const b = document.createElement('button');
+    b.className = 'linkbtn stack-rev'; b.type = 'button'; b.textContent = '⇅ Đảo thứ tự';
+    b.title = 'Đổi chỗ trên/dưới các phần chồng lên nhau'; b.setAttribute('aria-pressed', String(rev));
+    b.onclick = () => {
+      if (REV.has(spec.title)) REV.delete(spec.title); else REV.add(spec.title);
+      saveRev();
+      const tmp = document.createElement('div');
+      card.replaceWith(tmp); // vẽ lại đúng chỗ cũ (canvas phải nằm trong trang mới vẽ được)
+      xlDraw(tmp, id, spec);
+      tmp.replaceWith(...tmp.childNodes);
+    };
+    const tb = card.querySelector('.card-h [data-table-for]');
+    const wrap = document.createElement('div'); wrap.className = 'card-acts';
+    tb.replaceWith(wrap); wrap.append(b, tb);
+  }
+  const scales = { x: { ...xCat, stacked: anyStack, ...(spec.allLabels || spec.labels.length <= 6 ? { ticks: { ...xCat.ticks, autoSkip: false, font: { size: 10 }, ...(spec.labels.length > 18 ? { maxRotation: 90, minRotation: 90 } : {}) } } : {}) }, y: { ...axisOpts(u1), stacked: anyStack, ...(pct100 && u1 === '%' ? { max: 1, min: 0 } : {}) } };
   if (u2) scales.y1 = { ...axisOpts(u2), position: 'right', grid: { drawOnChartArea: false }, stacked: false };
   const head = ['Kỳ', ...sets.map((d) => d.label)];
   const rows = spec.labels.map((l, i) => [l, ...sets.map((d) => fmt(d.raw ? d.raw[i] : d.data[i], d.raw ? d.rawUnit : d.unit))]);

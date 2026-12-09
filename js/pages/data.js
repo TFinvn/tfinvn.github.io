@@ -1,10 +1,10 @@
 // Mục SỐ LIỆU: /so-lieu/<ngành>/<tong-quan|chi-tiet|so-sanh>
-import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612082208';
-import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612082208';
-import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612082208';
-import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612082208';
-import { navigate, setUrl, link } from '../router.js?v=202612082208';
-import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612082208';
+import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612091722';
+import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612091722';
+import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612091722';
+import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612091722';
+import { navigate, setUrl, link } from '../router.js?v=202612091722';
+import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612091722';
 
 export const TABS = [['tong-quan', 'Tổng quan'], ['chi-tiet', 'Chi tiết'], ['so-sanh', 'So sánh']];
 const cache = {}, ST = {};
@@ -361,11 +361,74 @@ function renderCoCau() {
 }
 
 // Chi tiết theo Excel: đủ các biểu đồ của sheet "Chi tiết" cho từng mã
+// KPI riêng từng mã (số cửa hàng, doanh thu theo mảng…): data/kpi/<MÃ>.json, theo tháng/quý
+let KPIIDX = null; const KPID = {};
+async function ensureKpi(code) {
+  if (!KPIIDX) KPIIDX = await getJSON('data/kpi/index.json').catch(() => ({ codes: [] }));
+  if (KPIIDX.codes.includes(code) && !KPID[code]) KPID[code] = await getJSON(`data/kpi/${code}.json`).catch(() => ({ charts: [] }));
+}
+const kpiNeedsLoad = (code) => !KPIIDX || (KPIIDX.codes.includes(code) && !KPID[code]);
+function kpiSeries(R, P, x, B) {
+  const a = (R[x.row] || []).slice();
+  const lag = x.fn === 'qoq' ? 1 : /^Q/.test(P[0] || '') ? 4 : /^T/.test(P[0] || '') ? 12 : 1;
+  if (x.fn === 'div') { const d = R[x.den] || []; return a.map((v, i) => (v == null || !d[i] ? null : (v / d[i]) * (x.k || 1))); }
+  if (x.fn === 'yoy' || x.fn === 'qoq') {
+    const base = x.fn === 'yoy' && B ? B[x.row] || [] : null; // năm tự cộng: năm dở so với cùng số quý/tháng năm trước
+    return a.map((v, i) => { const b = base ? base[i] : a[i - lag]; return (!base && i < lag) || v == null || !b ? null : v / Math.abs(b) - 1; });
+  }
+  return a.map((v) => (v === 0 && x.unit === 'cửa hàng' ? null : v));
+}
+/* Không có sheet năm: tự cộng từ quý/tháng. Số tiền -> cộng; số cửa hàng và tỷ lệ (|giá trị| ≤ 1,5) -> lấy kỳ cuối năm.
+   Năm chưa đủ kỳ ghi '2026 (9T)' và tăng trưởng so với cùng số kỳ năm trước. */
+function kpiYearly(K) {
+  if (K._Y) return K._Y;
+  const P = K.periods || [], per = /^Q/.test(P[0] || '') ? 3 : 1, full = per === 3 ? 4 : 12;
+  const yOf = (p) => +p.split('/')[1], sub = (p) => +p.slice(1).split('/')[0];
+  const years = [...new Set(P.map(yOf))];
+  const idx = Object.fromEntries(years.map((y) => [y, P.map((p, i) => (yOf(p) === y ? i : -1)).filter((i) => i >= 0)]));
+  const label = (y) => (idx[y].length >= full ? String(y) : `${y} (${Math.max(...idx[y].map((i) => sub(P[i]))) * per}T)`);
+  const ratio = (a) => a.every((v) => v == null || Math.abs(v) <= 1.5);
+  // cách gộp: 'sum' số tiền · 'last' số cửa hàng, lũy kế, tỷ lệ · 'avg' doanh thu/cửa hàng (bình quân 1 kỳ)
+  const agg = (a, ii, how) => { const xs = ii.map((i) => a[i]).filter((v) => v != null); if (!xs.length) return null;
+    const sum = xs.reduce((s, v) => s + v, 0); return how === 'last' ? xs[xs.length - 1] : how === 'avg' ? sum / xs.length : sum; };
+  const R = {}, B = {};
+  for (const [k, a] of Object.entries(K.rows)) {
+    const last = /\/\s*cửa hàng/i.test(k) ? 'avg' : ratio(a) || /cửa hàng|lu[ỹỹ] kế/i.test(k) ? 'last' : 'sum';
+    R[k] = years.map((y) => agg(a, idx[y], last));
+    B[k] = years.map((y, j) => { // gốc so sánh: năm trước, cùng các kỳ đã có của năm này
+      if (!j) return null; const subs = new Set(idx[y].map((i) => sub(P[i])));
+      return agg(a, idx[years[j - 1]].filter((i) => subs.has(sub(P[i]))), last);
+    });
+  }
+  return (K._Y = { P: years.map(label), R, B });
+}
+function drawKpi(grid, code, group) {
+  const K = KPID[code]; if (!K) return;
+  const hasY = (K.periodsY || []).length, auto = st.freq === 'Y' && !hasY && (K.periods || []).length;
+  const yr = auto || (st.freq === 'Y' && hasY) || !(K.periods || []).length;
+  const AY = auto ? kpiYearly(K) : null;
+  const P = AY ? AY.P : yr ? K.periodsY : K.periods, R = AY ? AY.R : yr ? K.rowsY : K.rows, B = AY ? AY.B : null;
+  const n = yr ? 1 : /^Q/.test(P[0] || '') ? 4 : 12, k = Math.min(P.length, st.range * n);
+  // biểu đồ gộp có thể tách riêng (TFin Admin › Hiển thị biểu đồ › Tách biểu đồ KPI)
+  const merged = (c) => ((((VIEW['Tách biểu đồ KPI'] || {})['Mã'] || {})[code] || {})[c.toggle]) !== false;
+  K.charts.flatMap((c) => (c.split && !merged(c) ? c.split : [c]))
+    .filter((c) => c.group === group && xlShow('Chi tiết', c.key, c.group)).forEach((c, i) => {
+    const parts = c.parts.map((p) => ({ kind: p.kind, grouping: p.grouping, sec: p.sec,
+      series: p.series.filter((x) => !(yr && x.fn === 'qoq')).map((x) => ({ name: yr ? x.name.replace(' QoQ', ' QoQ') : x.name, data: kpiSeries(R, P, x, B).slice(-k), unit: x.unit })) }))
+      .filter((p) => p.series.length);
+    const L = P.slice(-k), s0 = trimLabels(L, parts.flatMap((p) => p.series.map((x) => x.data)));
+    parts.forEach((p) => p.series.forEach((x) => { x.data = x.data.slice(s0); }));
+    xlDraw(grid, 'bc-k' + i, { title: c.title, labels: L.slice(s0), parts });
+  });
+}
+
 function renderDetailXL(code) {
+  if (kpiNeedsLoad(code)) { ensureKpi(code).then(() => { if (st.ent === code) renderDetail(); }); }
   const order = D.categories.map((c) => c.name);
   const DET = xlLayout('Chi tiết', XL.detail);
+  const KG = KPID[code] ? [...new Set(KPID[code].charts.map((c) => c.group))] : [];
   const groups = [...new Set(DET.map((c) => c.group))].sort((a, b) => order.indexOf(a) - order.indexOf(b))
-    .filter((g) => DET.some((c) => c.group === g && xlShow('Chi tiết', c.key, g)));
+    .filter((g) => DET.some((c) => c.group === g && xlShow('Chi tiết', c.key, g))).concat(KG);
   if (!groups.includes(st.cat)) st.cat = groups[0];
   $('cat-chips').replaceChildren(...groups.map((g) => {
     const x = el('button', { class: 'chip', 'aria-pressed': String(g === st.cat) }, g);
@@ -373,6 +436,7 @@ function renderDetailXL(code) {
   }));
   dropCharts('bc-');
   const grid = $('ent-charts'); grid.replaceChildren();
+  if (KG.includes(st.cat)) { drawKpi(grid, code, st.cat); $('grp-extras').replaceChildren(); return; }
   const yr = st.freq === 'Y' && XL.years;
   const Q = yr ? XL.years.map(String) : XL.quarters.map((q) => q.replace('/', ' ')), k = Math.min(Q.length, st.range * (yr ? 1 : 4));
   // biểu đồ kết hợp đã có (vd. dư nợ margin & tỷ lệ margin) giữ ở đầu nhóm của chỉ số cột

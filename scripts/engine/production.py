@@ -49,8 +49,33 @@ def build_book(model, vc, code, mode='Q'):
     sheets['Dữ liệu chỉ số'] = {'v': v, 'f': f}
     return Book(sheets, model['names'])
 
+# Chỉ số bổ sung (không có trong file Excel gốc)
+SGA = 'CP bán hàng & QLDN / Doanh thu'
+SGA_PARTS = ('Chi phí bán hàng', 'Chi phí quản lý doanh nghiệp', 'Doanh thu thuần')
+# File Excel tính số ngày theo quý bằng ×365 trên doanh thu/giá vốn CỦA 1 QUÝ → gấp ~4 lần thực tế. Theo quý dùng 365/4 ngày.
+DAYS = ('Số ngày phải thu (DSO)', 'Số ngày phải trả (DPO)', 'Số ngày tồn kho (DIO)', 'Kỳ lưu chuyển tiền mặt (CCC)')
+
 def chiso(model, vc, code, mode='Q', want=None):
-    """Trả (tiêu đề cột, {tên chỉ số: [giá trị]}) giống đọc sheet 'Dữ liệu chỉ số' sau khi Excel tính."""
+    """Trả (tiêu đề cột, {tên chỉ số: [giá trị]}) giống đọc sheet 'Dữ liệu chỉ số' sau khi Excel tính
+    (+ chỉ số bổ sung SGA; số ngày theo quý đã quy về 1 quý)."""
+    head, out = _chiso(model, vc, code, mode, None if want is None else set(want) | set(SGA_PARTS))
+    if mode == 'Q':
+        for k in DAYS:
+            if k in out: out[k] = [clean(x / 4) if x is not None else None for x in out[k]]
+    # File Excel: DPO bị âm (dấu trừ thừa) nên CCC = DSO − DPO + DIO thành cộng thêm DPO. Sửa: DPO dương, CCC = DSO + DIO − DPO
+    dso, dpo, dio, ccc = DAYS
+    if dpo in out:
+        out[dpo] = [clean(abs(x)) if x is not None else None for x in out[dpo]]
+        if ccc in out and dso in out and dio in out:
+            out[ccc] = [clean(a + c - b) if None not in (a, b, c) else None for a, b, c in zip(out[dso], out[dpo], out[dio])]
+    if want is None or SGA in want:
+        a, b, d = (out.get(k) or [] for k in SGA_PARTS)
+        out[SGA] = [clean((abs(x or 0) + abs(y or 0)) / z) if z and (x is not None or y is not None) else None
+                    for x, y, z in zip(a, b, d)]
+    if want is not None: out = {k: v for k, v in out.items() if k in want}
+    return head, out
+
+def _chiso(model, vc, code, mode='Q', want=None):
     bk = build_book(model, vc, code, mode)
     m = model['sheets']['Dữ liệu chỉ số']
     head = [bk.get('Dữ liệu chỉ số', 1, c) for c in range(2, m['ncols'] + 1)]

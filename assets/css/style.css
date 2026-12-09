@@ -349,3 +349,7 @@ body.no-scroll { overflow: hidden; }
 .zoom-x { background: none; border: 0; font-size: 28px; line-height: 1; color: #5b6678; cursor: pointer; padding: 0 4px; }
 .zoom-chart { position: relative; flex: 1; min-height: 0; border: 1.5px solid var(--navy-900); border-radius: 14px; padding: 10px; overflow: hidden; }
 @media (max-width: 700px) { .zoom-ov { padding: 8px; } .zoom-box { height: 80vh; padding: 10px; } }
+
+/* nút đảo thứ tự phần chồng nhau */
+.card-acts { display: flex; gap: 12px; align-items: center; flex-shrink: 0; }
+.stack-rev[aria-pressed="true"] { text-decoration: underline; }

@@ -460,6 +460,7 @@
           "Biên lợi nhuận": true,
           "Cấu trúc lợi nhuận trước thuế": true,
           "Cấu trúc chi phí": true,
+          "CP bán hàng & QLDN / Doanh thu": true,
           "Chi phí sản xuất kinh doanh theo yếu tố": true,
           "Lợi nhuận Tài chính": true
         },
@@ -517,7 +518,8 @@
           "Chi phí bằng tiền khác": true,
           "Chi phí nhân công": true,
           "Chi phí dịch vụ mua ngoài": true,
-          "Doanh thu tài chính": true
+          "Doanh thu tài chính": true,
+          "CP bán hàng & QLDN / Doanh thu": true
         },
         "Hiệu quả & dòng tiền": {
           "ROA": true,
@@ -574,12 +576,18 @@
           "(Vay NH + DH)/VCSH": true
         }
       }
+    },
+    "Tách biểu đồ KPI": {
+      "Mã": {
+        "MWG": {
+          "Gộp An Khang, AVA Kids, Era Blue thành 1 biểu đồ": true
+        }
+      }
     }
   },
   "bat-dong-san": {
     "Tổng quan": {
       "Xếp hạng theo chỉ số": true,
-      "Độ an toàn tài chính": true,
       "Bảng chỉ số": true
     },
     "Mã hiển thị": {
@@ -646,8 +654,7 @@
           "Vay ngắn hạn": true,
           "Vay dài hạn": true
         }
-      },
-      "Độ an toàn tài chính": true
+      }
     },
     "Báo cáo tài chính": {
       "Biểu đồ": {

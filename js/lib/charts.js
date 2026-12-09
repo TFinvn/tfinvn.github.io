@@ -1,6 +1,6 @@
 // Nền tảng biểu đồ dùng chung: màu, plugin (crosshair, đường TB, watermark), thẻ biểu đồ, xem bảng
-import { el, $, buildTable } from './dom.js?v=202612082208';
-import { fmt, fmtAxis } from './format.js?v=202612082208';
+import { el, $, buildTable } from './dom.js?v=202612091722';
+import { fmt, fmtAxis } from './format.js?v=202612091722';
 
 const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 export const C = {
@@ -64,6 +64,8 @@ Chart.register(crosshair, refLine, watermark);
 
 export function draw(id, cfg, tableData) {
   if (charts[id]) charts[id].destroy();
+  // vẽ tối thiểu 2x: màn hình Windows tỷ lệ 100% làm chữ xoay dọc bị tách (vd. "OC B")
+  cfg.options = { ...(cfg.options || {}), devicePixelRatio: Math.max(2, window.devicePixelRatio || 1) };
   charts[id] = new Chart($(id), cfg);
   if (tableData) { tables[id] = tableData; renderTable(id); }
 }

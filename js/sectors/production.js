@@ -5,7 +5,7 @@ export default {
   tabs: [['chi-tiet', 'Chi tiết'], ['so-sanh', 'So sánh']],
   xl: 'production_charts', cmpAll: true,
   def: 'HPG', cmp: ['HPG', 'FPT', 'VNM'], cmpMetric: 'Doanh thu thuần', rank: 'Doanh thu thuần',
-  lowerBetter: ['NỢ/VỐN CHỦ (D/E)', '(Vay NH + DH)/VCSH', 'Số ngày phải thu (DSO)', 'Số ngày tồn kho (DIO)', 'Kỳ lưu chuyển tiền mặt (CCC)'],
+  lowerBetter: ['NỢ/VỐN CHỦ (D/E)', '(Vay NH + DH)/VCSH', 'Số ngày phải thu (DSO)', 'Số ngày tồn kho (DIO)', 'Kỳ lưu chuyển tiền mặt (CCC)', 'CP bán hàng & QLDN / Doanh thu'],
   ovKpis: [], rankList: [], cols: [], sortKey: 'Doanh thu thuần',
   kpis: ['Doanh thu thuần', 'Lợi nhuận ròng', 'Biên LN gộp', 'ROE', 'NỢ/VỐN CHỦ (D/E)', 'Hàng tồn kho'],
   kpiLabels: { 'Lợi nhuận ròng': 'LNST', 'NỢ/VỐN CHỦ (D/E)': 'Nợ/VCSH' },

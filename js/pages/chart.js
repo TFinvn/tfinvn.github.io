@@ -1,6 +1,6 @@
 // CHART: biểu đồ giá cổ phiếu (nến + MA + RSI/MACD + P/E, P/B) và thông tin mã.
 // Giá & P/E, P/B: VNDirect (gọi thẳng từ trình duyệt). Khuyến nghị CTCK: Simplize. Thư viện vẽ: TradingView Lightweight Charts (vendor/).
-import { el } from '../lib/dom.js?v=202612102117';
+import { el } from '../lib/dom.js?v=202612102137';
 
 const PRICE = 'https://dchart-api.vndirect.com.vn/dchart/history';
 const FINFO = 'https://api-finfo.vndirect.com.vn/v4';
@@ -13,7 +13,7 @@ const hasVal = (c) => !INDEX[c] || !!IDX_VAL[c];
 
 const COL = { up: '#16A34A', down: '#DC2626', ma20: '#F97316', ma30: '#2563EB', ma50: '#059669', ma200: '#7C3AED', rsi: '#7C3AED', macd: '#2563EB', sig: '#F59E0B', pe: '#1A3D73', pb: '#0E7490', grid: '#EEF1F6', text: '#475569' };
 const MAS = [20, 30, 50, 200];
-const TOG_DEF = { ma20: true, ma30: false, ma50: true, ma200: true, rsi: false, macd: false, pe: false, pb: false };
+const TOG_DEF = { ma20: true, ma30: false, ma50: true, ma200: true, rsi: false, macd: false, pe: false, pb: false, nn: false };
 
 const nf = (d) => new Intl.NumberFormat('vi-VN', { minimumFractionDigits: d, maximumFractionDigits: d });
 const fP = (v) => (v == null || isNaN(v) ? '–' : nf(2).format(v));
@@ -72,8 +72,21 @@ async function loadRatios(code) {
   return { pe, pb };
 }
 async function loadIdxVal(code, size = 10000) { // GTGD chỉ số: khớp lệnh (nmValue) và cả phiên gồm thỏa thuận (accumulatedVal), đồng
-  const j = await getJ(`${FINFO}/vnmarket_prices?sort=date:desc&q=code:${code}&size=${size}&fields=date,nmValue,accumulatedVal`);
-  const o = {}; (j.data || []).forEach((x) => { o[x.date] = { nm: x.nmValue, all: x.accumulatedVal }; }); return o;
+  const j = await getJ(`${FINFO}/vnmarket_prices?sort=date:desc&q=code:${code}&size=${size}&fields=date,nmValue,ptValue,accumulatedVal`);
+  const o = {}; (j.data || []).forEach((x) => { o[x.date] = { nm: x.nmValue, pt: x.ptValue, all: x.accumulatedVal }; }); return o;
+}
+async function loadForeign(code, size = 10000) { // khối ngoại: giá trị mua, bán, ròng (đồng); room (CP) — VNDirect, từ 2018
+  const j = await getJ(`${FINFO}/foreigns?q=code:${code}&sort=tradingDate:desc&size=${size}&fields=tradingDate,buyVal,sellVal,netVal,totalRoom,currentRoom`);
+  const o = {}; (j.data || []).forEach((x) => { o[x.tradingDate] = { b: x.buyVal, s: x.sellVal, n: x.netVal, tr: x.totalRoom, cr: x.currentRoom }; }); return o;
+}
+// cộng số theo ngày vào từng nến (ngày / tuần / tháng), đơn vị tỷ đồng
+function bucket(map, data, f) {
+  const ks = Object.keys(map || {}).sort(); const out = Array(data.length).fill(null); let i = 0;
+  for (let j = 0; j < data.length; j++) { let t = 0, n = 0; while (i < ks.length && ks[i] <= data[j].time) { if (j > 0 && ks[i] <= data[j - 1].time) { i++; continue; } const v = map[ks[i]][f]; if (v != null) { t += v; n++; } i++; } out[j] = n ? t / 1e9 : null; }
+  return out;
+}
+async function loadFloat(code) { // free float (%) — Simplize
+  const j = await getJ(`https://api.simplize.vn/api/company/summary/${code}`); const d = j.data || j; return d.freeFloatRate != null ? d.freeFloatRate / 100 : null;
 }
 async function loadLatest(code) {
   const j = await getJ(`${FINFO}/ratios/latest?filter=itemCode:51001,51002,51003,51004,51006,51012&where=code:${code}&order=reportDate&fields=itemCode,value`);
@@ -183,13 +196,14 @@ export async function render(root, { query }) {
     drawChart();
     buildSide();
     // P/E, P/B (tải sau, không chặn biểu đồ)
-    if (INDEX[code]) loadIdxVal(code).then((v) => { if (STATE && STATE.code === code) { STATE.ival = v; setLegend(-1); } }).catch(() => {});
+    if (INDEX[code]) loadIdxVal(code).then((v) => { if (STATE && STATE.code === code) { STATE.ival = v; setLegend(-1); STATE.fillSide && STATE.fillSide(); } }).catch(() => {});
+    loadForeign(code).then((v) => { if (STATE && STATE.code === code) { STATE.fgn = v; if (STATE.tog.nn) updateLast(); else setLegend(-1); STATE.fillSide && STATE.fillSide(); } }).catch(() => {});
     if (hasVal(code)) loadRatios(code).then((r) => { if (STATE && STATE.code === code) { STATE.ratios = r; if (STATE.tog.pe || STATE.tog.pb) drawChart(); STATE.fillIdx && STATE.fillIdx(); } }).catch(() => {});
     // cập nhật trong phiên: 15 giây / lần, 9:00–15:05 giờ VN, thứ 2–6
     STATE.timer = setInterval(async () => {
       const n = new Date(Date.now() + 7 * 3600e3), m = n.getUTCHours() * 60 + n.getUTCMinutes(), wd = n.getUTCDay();
       if (wd === 0 || wd === 6 || m < 540 || m > 905 || document.hidden || !STATE) return;
-      try { if (await refreshTail(code, STATE.bars)) { if (INDEX[code] && STATE.ival) Object.assign(STATE.ival, await loadIdxVal(code, 3).catch(() => ({}))); updateLast(); buildSide(true); } } catch (e) { /* mạng chập chờn */ }
+      try { if (await refreshTail(code, STATE.bars)) { if (INDEX[code] && STATE.ival) Object.assign(STATE.ival, await loadIdxVal(code, 3).catch(() => ({}))); if (STATE.fgn) Object.assign(STATE.fgn, await loadForeign(code, 3).catch(() => ({}))); updateLast(); buildSide(true); STATE.fillSide && STATE.fillSide(); } } catch (e) { /* mạng chập chờn */ }
     }, 15000);
   }
 
@@ -197,9 +211,9 @@ export async function render(root, { query }) {
     const S = STATE;
     const btn = (label, on, fn, title) => { const b = h('button', { type: 'button', class: 'ch-t' + (on ? ' on' : ''), title: title || label }, label); b.onclick = () => fn(b); return b; };
     const tf = ['D', 'W', 'M'].map((k) => btn(k, S.tf === k, () => { S.tf = k; buildTools(); drawChart(); }, { D: 'Theo ngày', W: 'Theo tuần', M: 'Theo tháng' }[k]));
-    const ind = [['ma20', 'MA20'], ['ma30', 'MA30'], ['ma50', 'MA50'], ['ma200', 'MA200'], ['rsi', 'RSI'], ['macd', 'MACD'], ['pe', 'P/E'], ['pb', 'P/B']]
+    const ind = [['ma20', 'MA20'], ['ma30', 'MA30'], ['ma50', 'MA50'], ['ma200', 'MA200'], ['rsi', 'RSI'], ['macd', 'MACD'], ['pe', 'P/E'], ['pb', 'P/B'], ['nn', 'NN']]
       .filter(([k]) => !(!hasVal(S.code) && (k === 'pe' || k === 'pb')))
-      .map(([k, l]) => btn(l, S.tog[k], () => { S.tog[k] = !S.tog[k]; buildTools(); drawChart(); }));
+      .map(([k, l]) => btn(l, S.tog[k], () => { S.tog[k] = !S.tog[k]; buildTools(); drawChart(); }, k === 'nn' ? 'Khối ngoại mua/bán ròng (tỷ đồng)' : l));
     const dr = [['trend', '╱', 'Đường xu hướng: bấm 2 điểm'], ['hline', '—', 'Đường ngang: bấm 1 điểm'], ['ruler', '📏', 'Thước đo: bấm 2 điểm']]
       .map(([k, l, t]) => btn(l, S.draw.mode === k, () => { S.draw.mode = S.draw.mode === k ? null : k; S.draw.pts = []; buildTools(); }, t));
     const clr = btn('✕', false, () => { clearDrawings(); }, 'Xoá hình vẽ');
@@ -316,6 +330,13 @@ export async function render(root, { query }) {
       S.bands = S.bands || []; S.bands.push(B);
       S.val[k] = src; panes.push(k);
     });
+    S.nn = null;
+    if (S.tog.nn) { // khối ngoại mua/bán ròng, tỷ đồng
+      pane++; const nv = bucket(S.fgn, data, 'n');
+      const s = chart.addSeries(LW.HistogramSeries, { priceLineVisible: false, lastValueVisible: false, priceFormat: { type: 'custom', minMove: 0.01, formatter: (v) => nf(Math.abs(v) >= 100 ? 0 : 1).format(v) } }, pane);
+      s.setData(data.map((b, i) => (nv[i] == null ? { time: b.time } : { time: b.time, value: nv[i], color: nv[i] >= 0 ? 'rgba(22,163,74,.6)' : 'rgba(220,38,38,.6)' })));
+      S.nn = nv; panes.push('nn');
+    }
     const ps = chart.panes();
     ps[0].setStretchFactor(5); if (ps[1]) ps[1].setStretchFactor(1.4);
     for (let i = 2; i < ps.length; i++) ps[i].setStretchFactor(['pe', 'pb'].includes(panes[i - 2]) ? 2 : 1.4);
@@ -371,6 +392,7 @@ export async function render(root, { query }) {
       const arr = []; for (let j = Math.max(0, k - 19); j <= k; j++) { const v = sumv(j, 'nm'); if (v != null) arr.push(v); } G20 = arr.length ? arr.reduce((x, y) => x + y, 0) / arr.length : null;
     }
     const row2 = h('div', { class: 'ch-l2' }, it('KL', fN(b.volume)), it(ix ? 'GTGD khớp lệnh' : 'GTGD', fTy(G)), ix && GA != null ? it('Cả phiên (gồm thỏa thuận)', fTy(GA)) : null, it(`GTGD TB 20 ${S.tf === 'D' ? 'phiên' : 'kỳ'}`, fTy(G20)), G != null && G20 ? it('', `${nf(0).format(G / G20 * 100)}% TB20`) : null,
+      S.nn ? h('span', { class: 'ch-li ' + tone(S.nn[k]) }, 'NN ròng ', h('b', {}, fTy(S.nn[k]))) : null,
       S.rsi ? h('span', { class: 'ch-li', style: `color:${COL.rsi}` }, 'RSI14 ', h('b', {}, fP(S.rsi[k]))) : null,
       S.macd ? h('span', { class: 'ch-li', style: `color:${COL.macd}` }, 'MACD ', h('b', {}, fP(S.macd.m[k])), ' / ', h('b', { style: `color:${COL.sig}` }, fP(S.macd.s[k]))) : null,
       ...['pe', 'pb'].filter((x) => S.val[x]).map((x) => { let v = null; for (let j = k; j >= 0 && v == null; j--) v = S.val[x][d[j].time]; return h('span', { class: 'ch-li', style: `color:${COL[x]}` }, x === 'pe' ? 'P/E ' : 'P/B ', h('b', {}, fP(v))); }));
@@ -409,17 +431,42 @@ export async function render(root, { query }) {
     const tabs = h('div', { class: 'ch-tabs' }), body = h('div', { class: 'ch-body' });
     side.replaceChildren(top, quote, tabs, body);
     S.side = { quote };
+    const fgnBox = h('div', {});
+    const kv = (rows) => h('table', { class: 'ch-kv' }, ...rows.map(([a, v, c]) => h('tr', {}, h('td', {}, a), h('td', { class: c || '' }, v))));
+    const fillFgn = () => { // khối ngoại: phiên gần nhất, cộng dồn 5 và 20 phiên
+      const F = S.fgn; if (!F) return; const ks = Object.keys(F).sort(); if (!ks.length) return;
+      const L = F[ks[ks.length - 1]], sumN = (n) => ks.slice(-n).reduce((x, k) => x + (F[k].n || 0), 0) / 1e9, n5 = sumN(5), n20 = sumN(20), nn = L.n / 1e9;
+      const rows = [['Mua', fTy(L.b / 1e9)], ['Bán', fTy(L.s / 1e9)], ['Ròng', fTy(nn), tone(nn)], ['Ròng 5 phiên', fTy(n5), tone(n5)], ['Ròng 20 phiên', fTy(n20), tone(n20)]];
+      const sh = S.shares, pc = (v) => nf(1).format(v * 100) + '%';
+      if (L.tr > 0 && L.cr != null && sh > 0) rows.push(['Room NN tối đa', `${pc(L.tr / sh)} (${nf(1).format(L.tr / 1e6)} tr CP)`], ['NN đang sở hữu', `${pc((L.tr - L.cr) / sh)} (${nf(1).format((L.tr - L.cr) / 1e6)} tr CP)`], ['Room NN còn lại', `${pc(L.cr / sh)} (${nf(1).format(L.cr / 1e6)} tr CP)`]);
+      else if (L.tr > 0 && L.cr != null) rows.push(['Room NN còn lại', `${nf(1).format(L.cr / 1e6)} tr CP`]);
+      fgnBox.replaceChildren(h('h4', {}, `Khối ngoại · ${dmy(ks[ks.length - 1])}`), kv(rows));
+    };
     if (INDEX[code]) {
-      if (!IDX_VAL[code]) { body.appendChild(h('p', { class: 'muted' }, 'Chỉ số thị trường — chưa có số P/E, P/B.')); return; }
-      const t = h('table', { class: 'ch-kv' }); body.append(h('h4', {}, 'Định giá chỉ số'), t, h('p', { class: 'note' }, code === 'VNINDEX' ? 'P/E, P/B của VN-Index lấy theo rổ VNAllShare (toàn bộ cổ phiếu HOSE đủ chuẩn) — nguồn VNDirect.' : 'Nguồn VNDirect.'));
-      const fill = () => { const R = S.ratios; if (!R) return; const last = (o) => { const k = Object.keys(o).sort().pop(); return k ? [o[k], k] : [null, '']; };
-        const [pe, d1] = last(R.pe), [pb] = last(R.pb); t.replaceChildren(...[['P/E', pe], ['P/B', pb]].map(([a, v]) => h('tr', {}, h('td', {}, a), h('td', {}, v == null ? '–' : nf(2).format(v)))), h('tr', {}, h('td', {}, 'Ngày số liệu'), h('td', {}, d1 ? dmy(d1) : '–'))); };
-      S.fillIdx = fill; fill(); return;
+      const gdBox = h('div', {}), valBox = h('div', {});
+      body.append(gdBox, fgnBox, valBox);
+      const fillGd = () => { // GTGD chỉ số: khớp lệnh, thỏa thuận, cả phiên, TB 20 phiên (khớp lệnh)
+        const V = S.ival; if (!V) return; const ks = Object.keys(V).sort(); if (!ks.length) return;
+        const L = V[ks[ks.length - 1]], l20 = ks.slice(-20).map((k) => V[k].nm).filter((x) => x != null), t20 = l20.length ? l20.reduce((x, y) => x + y, 0) / l20.length / 1e9 : null;
+        const pt = L.pt != null ? L.pt : (L.all != null && L.nm != null ? L.all - L.nm : null);
+        gdBox.replaceChildren(h('h4', {}, `Giá trị giao dịch · ${dmy(ks[ks.length - 1])}`), kv([
+          ['Khớp lệnh', fTy(L.nm / 1e9)], ['Thỏa thuận', fTy(pt == null ? null : pt / 1e9)], ['Cả phiên', fTy(L.all / 1e9)],
+          ['TB 20 phiên (khớp lệnh)', fTy(t20)], ['So với TB20', t20 && L.nm != null ? nf(0).format(L.nm / 1e9 / t20 * 100) + '%' : '–']]));
+      };
+      if (!IDX_VAL[code]) valBox.appendChild(h('p', { class: 'muted' }, 'Chỉ số thị trường — chưa có số P/E, P/B.'));
+      else {
+        const t = h('table', { class: 'ch-kv' }); valBox.append(h('h4', {}, 'Định giá chỉ số'), t, h('p', { class: 'note' }, code === 'VNINDEX' ? 'P/E, P/B của VN-Index lấy theo rổ VNAllShare (toàn bộ cổ phiếu HOSE đủ chuẩn) — nguồn VNDirect.' : 'Nguồn VNDirect.'));
+        S.fillIdx = () => { const R = S.ratios; if (!R) return; const last = (o) => { const k = Object.keys(o).sort().pop(); return k ? [o[k], k] : [null, '']; };
+          const [pe, d1] = last(R.pe), [pb] = last(R.pb); t.replaceChildren(...[['P/E', pe], ['P/B', pb]].map(([a, v]) => h('tr', {}, h('td', {}, a), h('td', {}, v == null ? '–' : nf(2).format(v)))), h('tr', {}, h('td', {}, 'Ngày số liệu'), h('td', {}, d1 ? dmy(d1) : '–'))); };
+        S.fillIdx();
+      }
+      S.fillSide = () => { fillGd(); fillFgn(); }; S.fillSide(); return;
     }
+    S.fillSide = fillFgn;
     const TABS = [['tq', 'Tổng quan'], ['kn', 'CTCK khuyến nghị']]; let cur = 'tq';
     const showTab = () => { tabs.replaceChildren(...TABS.map(([k, l]) => { const t = h('button', { type: 'button', class: 'ch-tab' + (k === cur ? ' on' : '') }, l); t.onclick = () => { cur = k; showTab(); }; return t; })); body.replaceChildren(k_body[cur]); };
-    const k_body = { tq: h('div', {}, h('p', { class: 'muted' }, 'Đang tải…')), kn: h('div', {}, h('p', { class: 'muted' }, 'Đang tải…')) };
-    showTab();
+    const k_body = { tq: h('div', {}, h('p', { class: 'muted' }, 'Đang tải…'), fgnBox), kn: h('div', {}, h('p', { class: 'muted' }, 'Đang tải…')) };
+    showTab(); fillFgn();
     // tên, sàn
     loadStock(code).then((st) => { if (!st || STATE !== S) return; fl.textContent = ' ' + (st.floor || ''); if (!nm.textContent) nm.textContent = st.companyName || ''; }).catch(() => {});
     // tổng quan
@@ -427,17 +474,22 @@ export async function render(root, { query }) {
     loadLatest(code).catch(() => ({})).then((L) => {
       if (STATE !== S) return;
       const g20 = d.slice(-20).reduce((x, y) => x + y.volume * y.close / 1e6, 0) / Math.min(20, d.length);
+      if (L['51004'] > 0) { S.shares = L['51004']; fillFgn(); }
+      const ffTd = h('td', {}, '…');
+      loadFloat(code).then((f) => { ffTd.textContent = f != null ? nf(1).format(f * 100) + '%' : '–'; }).catch(() => { ffTd.textContent = '–'; });
       const roe = L['51006'] > 0 && L['51012'] ? L['51012'] / L['51006'] : null;
       const rows = [
         ['Vốn hóa', L['51003'] ? nf(1).format(L['51003'] / 1e12) + ' nghìn tỷ' : '–'],
+        ['CP lưu hành', L['51004'] ? nf(1).format(L['51004'] / 1e6) + ' tr CP' : '–'],
+        ['Free float', ffTd],
         ['TB GTGD 20 phiên', fTy(g20)],
         ['P/E', L['51006'] ? nf(1).format(L['51006']) : '–'],
         ['P/B', L['51012'] ? nf(1).format(L['51012']) : '–'],
         ['ROE (4 quý)', roe != null ? nf(1).format(roe * 100) + '%' : '–'],
         ['Cao / thấp 52 tuần', L['51001'] ? `${fP(L['51001'] / 1000)} / ${fP(L['51002'] / 1000)}` : '–'],
       ];
-      const tb = h('table', { class: 'ch-kv' }, ...rows.map(([a, v]) => h('tr', {}, h('td', {}, a), h('td', {}, v))));
-      k_body.tq = h('div', {}, h('h4', {}, 'Chỉ số cơ bản'), tb);
+      const tb = h('table', { class: 'ch-kv' }, ...rows.map(([a, v]) => h('tr', {}, h('td', {}, a), (v instanceof HTMLElement ? v : h('td', {}, v)))));
+      k_body.tq = h('div', {}, h('h4', {}, 'Chỉ số cơ bản'), tb, fgnBox);
       if (cur === 'tq') body.replaceChildren(k_body.tq);
       tfinGrowth(code).catch(() => null).then((G) => {
         if (STATE !== S || !G) return;

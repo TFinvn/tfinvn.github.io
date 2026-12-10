@@ -1,6 +1,6 @@
 // CHART: biểu đồ giá cổ phiếu (nến + MA + RSI/MACD + P/E, P/B) và thông tin mã.
 // Giá & P/E, P/B: VNDirect (gọi thẳng từ trình duyệt). Khuyến nghị CTCK: Simplize. Thư viện vẽ: TradingView Lightweight Charts (vendor/).
-import { el } from '../lib/dom.js?v=202612102137';
+import { el } from '../lib/dom.js?v=202612102148';
 
 const PRICE = 'https://dchart-api.vndirect.com.vn/dchart/history';
 const FINFO = 'https://api-finfo.vndirect.com.vn/v4';
@@ -85,8 +85,23 @@ function bucket(map, data, f) {
   for (let j = 0; j < data.length; j++) { let t = 0, n = 0; while (i < ks.length && ks[i] <= data[j].time) { if (j > 0 && ks[i] <= data[j - 1].time) { i++; continue; } const v = map[ks[i]][f]; if (v != null) { t += v; n++; } i++; } out[j] = n ? t / 1e9 : null; }
   return out;
 }
-async function loadFloat(code) { // free float (%) — Simplize
-  const j = await getJ(`https://api.simplize.vn/api/company/summary/${code}`); const d = j.data || j; return d.freeFloatRate != null ? d.freeFloatRate / 100 : null;
+// biểu đồ cột nhỏ: giá trị mua ròng khối ngoại N phiên (tỷ đồng)
+function fgnBars(pts) {
+  const NS = 'http://www.w3.org/2000/svg', W = 300, H = 150, L = 4, R = 46, T = 8, B = 22, pw = W - L - R, ph = H - T - B;
+  const vs = pts.map((p) => p[1]); let lo = Math.min(0, ...vs), hi = Math.max(0, ...vs); if (lo === hi) hi = 1;
+  const raw = (hi - lo) / 4, mag = 10 ** Math.floor(Math.log10(raw)), st = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((x) => x >= raw);
+  lo = Math.floor(lo / st) * st; hi = Math.ceil(hi / st) * st;
+  const y = (v) => T + (hi - v) / (hi - lo) * ph, bw = pw / pts.length;
+  const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('class', 'ch-nnbar');
+  const add = (tag, at, txt) => { const e = document.createElementNS(NS, tag); Object.entries(at).forEach(([k, v]) => e.setAttribute(k, v)); if (txt != null) e.textContent = txt; svg.appendChild(e); return e; };
+  for (let v = lo; v <= hi + st / 2; v += st) { add('line', { x1: L, x2: L + pw, y1: y(v), y2: y(v), stroke: v === 0 ? '#64748B' : '#EEF1F6', 'stroke-width': 1 }); add('text', { x: W - 2, y: y(v) + 3.5, 'text-anchor': 'end', class: 'ax' }, nf(0).format(v)); }
+  pts.forEach(([d, v], i) => {
+    const x = L + i * bw + bw * 0.18, top = y(Math.max(v, 0)), hgt = Math.max(1, Math.abs(y(v) - y(0)));
+    const r = add('rect', { x, y: top, width: bw * 0.64, height: hgt, fill: v >= 0 ? '#26A69A' : '#EF5350', rx: 1 });
+    const t = document.createElementNS(NS, 'title'); t.textContent = `${dmy(d)}: ${v > 0 ? '+' : ''}${nf(1).format(v)} tỷ`; r.appendChild(t);
+    if (i % 2 === 0) add('text', { x: L + i * bw + bw / 2, y: H - 6, 'text-anchor': 'middle', class: 'ax' }, d.slice(8, 10) + '/' + d.slice(5, 7));
+  });
+  return h('div', { class: 'ch-nnwrap' }, h('div', { class: 'ch-nnhd' }, h('span', {}, `GT mua ròng ${pts.length} phiên`), h('span', {}, 'tỷ đồng')), svg);
 }
 async function loadLatest(code) {
   const j = await getJ(`${FINFO}/ratios/latest?filter=itemCode:51001,51002,51003,51004,51006,51012&where=code:${code}&order=reportDate&fields=itemCode,value`);
@@ -440,7 +455,7 @@ export async function render(root, { query }) {
       const sh = S.shares, pc = (v) => nf(1).format(v * 100) + '%';
       if (L.tr > 0 && L.cr != null && sh > 0) rows.push(['Room NN tối đa', `${pc(L.tr / sh)} (${nf(1).format(L.tr / 1e6)} tr CP)`], ['NN đang sở hữu', `${pc((L.tr - L.cr) / sh)} (${nf(1).format((L.tr - L.cr) / 1e6)} tr CP)`], ['Room NN còn lại', `${pc(L.cr / sh)} (${nf(1).format(L.cr / 1e6)} tr CP)`]);
       else if (L.tr > 0 && L.cr != null) rows.push(['Room NN còn lại', `${nf(1).format(L.cr / 1e6)} tr CP`]);
-      fgnBox.replaceChildren(h('h4', {}, `Khối ngoại · ${dmy(ks[ks.length - 1])}`), kv(rows));
+      fgnBox.replaceChildren(h('h4', {}, `Khối ngoại · ${dmy(ks[ks.length - 1])}`), kv(rows), fgnBars(ks.slice(-10).map((k) => [k, (F[k].n || 0) / 1e9])));
     };
     if (INDEX[code]) {
       const gdBox = h('div', {}), valBox = h('div', {});
@@ -475,13 +490,10 @@ export async function render(root, { query }) {
       if (STATE !== S) return;
       const g20 = d.slice(-20).reduce((x, y) => x + y.volume * y.close / 1e6, 0) / Math.min(20, d.length);
       if (L['51004'] > 0) { S.shares = L['51004']; fillFgn(); }
-      const ffTd = h('td', {}, '…');
-      loadFloat(code).then((f) => { ffTd.textContent = f != null ? nf(1).format(f * 100) + '%' : '–'; }).catch(() => { ffTd.textContent = '–'; });
       const roe = L['51006'] > 0 && L['51012'] ? L['51012'] / L['51006'] : null;
       const rows = [
         ['Vốn hóa', L['51003'] ? nf(1).format(L['51003'] / 1e12) + ' nghìn tỷ' : '–'],
         ['CP lưu hành', L['51004'] ? nf(1).format(L['51004'] / 1e6) + ' tr CP' : '–'],
-        ['Free float', ffTd],
         ['TB GTGD 20 phiên', fTy(g20)],
         ['P/E', L['51006'] ? nf(1).format(L['51006']) : '–'],
         ['P/B', L['51012'] ? nf(1).format(L['51012']) : '–'],

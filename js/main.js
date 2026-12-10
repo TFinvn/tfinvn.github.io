@@ -1,16 +1,17 @@
 // Điểm khởi động: khai báo các trang và dựng menu chính
-import { $, el } from './lib/dom.js?v=202612102016';
-import { route, fallback, afterChange, resolve, navigate } from './router.js?v=202612102016';
-import { SECTORS, sectorBySlug } from './sectors/index.js?v=202612102016';
-import * as home from './pages/home.js?v=202612102016';
-import * as data from './pages/data.js?v=202612102016';
-import * as content from './pages/content.js?v=202612102016';
-import * as kafi from './pages/kafi.js?v=202612102016';
-import * as commodities from './pages/commodities.js?v=202612102016';
-import { dropCharts } from './lib/charts.js?v=202612102016';
+import { $, el } from './lib/dom.js?v=202612102036';
+import { route, fallback, afterChange, resolve, navigate } from './router.js?v=202612102036';
+import { SECTORS, sectorBySlug } from './sectors/index.js?v=202612102036';
+import * as home from './pages/home.js?v=202612102036';
+import * as data from './pages/data.js?v=202612102036';
+import * as content from './pages/content.js?v=202612102036';
+import * as kafi from './pages/kafi.js?v=202612102036';
+import * as commodities from './pages/commodities.js?v=202612102036';
+import * as chartPage from './pages/chart.js?v=202612102036';
+import { dropCharts } from './lib/charts.js?v=202612102036';
 
 const view = $('view');
-const page = (fn) => (p) => { dropCharts(); return fn(p); }; // dọn biểu đồ trang cũ trước khi vẽ trang mới
+const page = (fn) => (p) => { dropCharts(); chartPage.dispose(); return fn(p); }; // dọn biểu đồ trang cũ trước khi vẽ trang mới
 
 /* ---------- Bản đồ trang ---------- */
 route('/', page(() => home.render(view)));
@@ -22,12 +23,14 @@ route('/dau-tu', page((p) => content.renderList(view, 'dau-tu', p)));
 route('/dau-tu/:slug', page((p) => content.renderItem(view, 'dau-tu', p)));
 route('/kafi', page(() => kafi.render(view)));
 route('/hang-hoa', page((p) => commodities.render(view, p)));
+route('/chart', page((p) => chartPage.render(view, p)));
 fallback(() => { view.innerHTML = '<main><div class="card empty"><h2>Không tìm thấy trang</h2><a class="btn" href="#/">Về trang chủ</a></div></main>'; });
 
 /* ---------- Menu chính ---------- */
 const NAV = [
   { href: '#/', label: 'Trang chủ', match: (p) => p === '/' },
   { menu: 'data', match: (p) => p.startsWith('/so-lieu') },
+  { href: '#/chart', label: 'Chart', match: (p) => p.startsWith('/chart') },
   { href: '#/hang-hoa', label: 'Hàng hóa', match: (p) => p.startsWith('/hang-hoa') },
   { href: '#/bai-viet', label: 'Bài viết', match: (p) => p.startsWith('/bai-viet') },
   { href: '#/dau-tu', label: 'Đầu tư', match: (p) => p.startsWith('/dau-tu') },

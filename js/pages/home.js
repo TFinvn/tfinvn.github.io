@@ -1,9 +1,9 @@
-// TRANG CHỦ: tổng hợp nhanh các ngành + lối vào Bài viết, Đầu tư
-import { el } from '../lib/dom.js?v=202612102016';
-import { fmt, withUnit, qLabel, pctChg, chgHtml, fmtDate } from '../lib/format.js?v=202612102016';
-import { SECTORS } from '../sectors/index.js?v=202612102016';
-import { loadSector, sumEnt } from './data.js?v=202612102016';
-import { loadIndex, SECTIONS } from './content.js?v=202612102016';
+// TRANG CHỦ: tổng hợp nhanh các ngành + lối vào Bài viết (Đầu tư là tab riêng trên menu)
+import { el } from '../lib/dom.js?v=202612102036';
+import { fmt, withUnit, qLabel, pctChg, chgHtml, fmtDate } from '../lib/format.js?v=202612102036';
+import { SECTORS } from '../sectors/index.js?v=202612102036';
+import { loadSector, sumEnt } from './data.js?v=202612102036';
+import { loadIndex, SECTIONS } from './content.js?v=202612102036';
 
 // Mỗi ngành một "biến số sống còn" — chỉnh nội dung tại đây
 const FOCUS = [
@@ -33,9 +33,8 @@ export async function render(root) {
       <div class="section-t">Điểm cần soi theo ngành</div>
       <div class="grid g4" id="home-focus"></div>
     </section>
-    <div class="grid g2" style="margin-top:28px">
+    <div style="margin-top:28px">
       <div><div class="section-t" style="margin-top:0">Bài viết mới</div><div id="home-posts"></div></div>
-      <div><div class="section-t" style="margin-top:0">Đầu tư</div><div id="home-invest"></div></div>
     </div>
     <section class="about" id="ve-tfin">
       <div class="section-t">Về TFin</div>
@@ -80,10 +79,6 @@ export async function render(root) {
   if (!posts.length) pb.appendChild(el('div', { class: 'card empty-sm' }, 'Chưa có bài viết.'));
   posts.slice(0, 3).forEach((p) => pb.appendChild(postTitle(p, '#/bai-viet/')));
 
-  const inv = await loadIndex(SECTIONS['dau-tu']);
-  const ib = root.querySelector('#home-invest');
-  if (!inv.length) ib.appendChild(el('div', { class: 'card empty-sm' }, 'Mục Đầu tư đang được xây dựng.'));
-  inv.slice(0, 3).forEach((p) => ib.appendChild(postTitle(p, '#/dau-tu/')));
 }
 
 // Trang chủ: chỉ hiện tiêu đề, bấm vào mở bài đầy đủ

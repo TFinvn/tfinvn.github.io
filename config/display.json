@@ -159,7 +159,7 @@
       "Chỉ số": {
         "Sinh lời": {
           "NIM (%)": true,
-          "YOEA (%)": false,
+          "YOEA (%)": true,
           "COF (%)": true,
           "CASA (%)": true,
           "CIR (%)": true,

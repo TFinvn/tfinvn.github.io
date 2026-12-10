@@ -356,7 +356,7 @@ body.no-scroll { overflow: hidden; }
 .stack-rev[aria-pressed="true"] { text-decoration: underline; }
 
 /* ---------- Chart ---------- */
-.ch-page { max-width: 1500px; }
+.ch-page { max-width: none; } /* trang Chart bung hết chiều ngang màn hình */
 .ch-top { display: flex; align-items: center; gap: 14px; margin: 4px 0 12px; }
 .ch-top h1 { font-size: 22px; margin: 0; }
 .ch-search { width: 240px; padding: 8px 12px; border: 1px solid var(--navy-200); border-radius: 10px; font: inherit; font-weight: 600; text-transform: uppercase; }

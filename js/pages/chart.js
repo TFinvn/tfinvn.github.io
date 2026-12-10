@@ -1,6 +1,6 @@
 // CHART: biểu đồ giá cổ phiếu (nến + MA + RSI/MACD + P/E, P/B) và thông tin mã.
 // Giá & P/E, P/B: VNDirect (gọi thẳng từ trình duyệt). Khuyến nghị CTCK: Simplize. Thư viện vẽ: TradingView Lightweight Charts (vendor/).
-import { el } from '../lib/dom.js?v=202612102112';
+import { el } from '../lib/dom.js?v=202612102117';
 
 const PRICE = 'https://dchart-api.vndirect.com.vn/dchart/history';
 const FINFO = 'https://api-finfo.vndirect.com.vn/v4';
@@ -127,6 +127,7 @@ function group(bars, tf) {
 
 /* ---------- trang ---------- */
 let STATE = null;
+window.addEventListener('resize', () => { if (STATE && STATE.sizeBox) STATE.sizeBox(); });
 export function dispose() {
   if (!STATE) return;
   clearInterval(STATE.timer); STATE.ro && STATE.ro.disconnect(); try { STATE.chart && STATE.chart.remove(); } catch (e) { /* đã gỡ */ }
@@ -318,7 +319,12 @@ export async function render(root, { query }) {
     const ps = chart.panes();
     ps[0].setStretchFactor(5); if (ps[1]) ps[1].setStretchFactor(1.4);
     for (let i = 2; i < ps.length; i++) ps[i].setStretchFactor(['pe', 'pb'].includes(panes[i - 2]) ? 2 : 1.4);
-    box.style.height = (420 + 110 + panes.reduce((x, p) => x + (p === 'pe' || p === 'pb' ? 150 : 110), 0)) + 'px';
+    S.sizeBox = () => { // khung nến cao theo màn hình (màn lớn thì to hơn)
+      const mainH = Math.min(900, Math.max(380, window.innerHeight - 400));
+      box.style.height = (mainH + 120 + panes.reduce((x, p) => x + (p === 'pe' || p === 'pb' ? 150 : 110), 0)) + 'px';
+      const ps2 = chart.panes(); if (ps2[1]) ps2[0].setStretchFactor(mainH / 120 * ps2[1].getStretchFactor());
+    };
+    S.sizeBox();
     const n = data.length, show = S.tf === 'D' ? 130 : S.tf === 'W' ? 104 : 72;
     chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, n - show), to: n + 4 });
     S.panes = panes;

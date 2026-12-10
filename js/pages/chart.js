@@ -1,14 +1,17 @@
 // CHART: biểu đồ giá cổ phiếu (nến + MA + RSI/MACD + P/E, P/B) và thông tin mã.
 // Giá & P/E, P/B: VNDirect (gọi thẳng từ trình duyệt). Khuyến nghị CTCK: Simplize. Thư viện vẽ: TradingView Lightweight Charts (vendor/).
-import { el } from '../lib/dom.js?v=202612102051';
+import { el } from '../lib/dom.js?v=202612102104';
 
 const PRICE = 'https://dchart-api.vndirect.com.vn/dchart/history';
 const FINFO = 'https://api-finfo.vndirect.com.vn/v4';
 const RECO = 'https://api.simplize.vn/api/company/analysis-report/list';
 const LOGO = (c) => `https://cdn.simplize.vn/simplizevn/logo/${c}.jpeg`;
 const INDEX = { VNINDEX: 'Chỉ số VN-Index', VN30: 'Chỉ số VN30', HNXINDEX: 'Chỉ số HNX-Index', UPCOMINDEX: 'Chỉ số UPCoM-Index' };
+// P/E, P/B của chỉ số: VNDirect có VN30; VN-Index dùng VNAllShare (toàn bộ cổ phiếu HOSE đủ chuẩn) làm đại diện
+const IDX_VAL = { VNINDEX: 'VNALL', VN30: 'VN30' };
+const hasVal = (c) => !INDEX[c] || !!IDX_VAL[c];
 
-const COL = { up: '#16A34A', down: '#DC2626', ma20: '#2563EB', ma30: '#7C3AED', ma50: '#F59E0B', ma200: '#DB2777', rsi: '#7C3AED', macd: '#2563EB', sig: '#F59E0B', pe: '#1A3D73', pb: '#0E7490', grid: '#EEF1F6', text: '#475569' };
+const COL = { up: '#16A34A', down: '#DC2626', ma20: '#2563EB', ma30: '#F97316', ma50: '#059669', ma200: '#7C3AED', rsi: '#7C3AED', macd: '#2563EB', sig: '#F59E0B', pe: '#1A3D73', pb: '#0E7490', grid: '#EEF1F6', text: '#475569' };
 const MAS = [20, 30, 50, 200];
 const TOG_DEF = { ma20: true, ma30: false, ma50: true, ma200: true, rsi: false, macd: false, pe: false, pb: false };
 
@@ -58,8 +61,13 @@ async function refreshTail(code, bars) { // cập nhật phiên hôm nay (giá t
   return ch;
 }
 async function loadRatios(code) {
-  const j = await getJ(`${FINFO}/ratios?q=code:${code}~itemCode:51006,51012&sort=reportDate:desc&size=10000&fields=reportDate,itemCode,value`);
   const pe = {}, pb = {};
+  if (INDEX[code]) {
+    const j = await getJ(`${FINFO}/ratios?q=ratioCode:PRICE_TO_EARNINGS,PRICE_TO_BOOK~group:INDEX~code:${IDX_VAL[code]}&sort=reportDate:desc&size=10000&fields=reportDate,ratioCode,value`);
+    (j.data || []).forEach((x) => { if (x.value == null) return; (x.ratioCode === 'PRICE_TO_EARNINGS' ? pe : pb)[x.reportDate] = x.value; });
+    return { pe, pb };
+  }
+  const j = await getJ(`${FINFO}/ratios?q=code:${code}~itemCode:51006,51012&sort=reportDate:desc&size=10000&fields=reportDate,itemCode,value`);
   (j.data || []).forEach((x) => { if (x.value == null) return; (x.itemCode === '51006' ? pe : pb)[x.reportDate] = x.value; });
   return { pe, pb };
 }
@@ -141,10 +149,9 @@ export async function render(root, { query }) {
   const tools = h('div', { class: 'ch-tools' });
   const legend = h('div', { class: 'ch-legend' });
   const box = h('div', { class: 'ch-box' });
-  const wm = h('img', { class: 'ch-wm', src: 'assets/img/tfin-logo.png', alt: '' });
   const full = h('button', { class: 'ch-full', type: 'button', title: 'Phóng to' }, '⛶');
   const msg = h('div', { class: 'ch-msg' });
-  const stage = h('div', { class: 'ch-stage' }, wm, box, legend, full, msg);
+  const stage = h('div', { class: 'ch-stage' }, box, legend, full, msg); // trang Chart không đặt logo TFin chìm (Khoa dặn 10/12)
   const side = h('aside', { class: 'ch-side card' });
   const note = h('p', { class: 'note ch-src' }, 'Giá, P/E, P/B: VNDirect · Khuyến nghị CTCK: Simplize · Biểu đồ: ', h('a', { href: 'https://www.tradingview.com/', target: '_blank', rel: 'noopener' }, 'TradingView Lightweight Charts'));
   main.append(head, h('div', { class: 'ch-wrap' }, h('div', { class: 'ch-main card' }, tools, stage), side), note);
@@ -171,7 +178,7 @@ export async function render(root, { query }) {
     drawChart();
     buildSide();
     // P/E, P/B (tải sau, không chặn biểu đồ)
-    if (!INDEX[code]) loadRatios(code).then((r) => { if (STATE && STATE.code === code) { STATE.ratios = r; if (STATE.tog.pe || STATE.tog.pb) drawChart(); } }).catch(() => {});
+    if (hasVal(code)) loadRatios(code).then((r) => { if (STATE && STATE.code === code) { STATE.ratios = r; if (STATE.tog.pe || STATE.tog.pb) drawChart(); STATE.fillIdx && STATE.fillIdx(); } }).catch(() => {});
     // cập nhật trong phiên: 15 giây / lần, 9:00–15:05 giờ VN, thứ 2–6
     STATE.timer = setInterval(async () => {
       const n = new Date(Date.now() + 7 * 3600e3), m = n.getUTCHours() * 60 + n.getUTCMinutes(), wd = n.getUTCDay();
@@ -185,7 +192,7 @@ export async function render(root, { query }) {
     const btn = (label, on, fn, title) => { const b = h('button', { type: 'button', class: 'ch-t' + (on ? ' on' : ''), title: title || label }, label); b.onclick = () => fn(b); return b; };
     const tf = ['D', 'W', 'M'].map((k) => btn(k, S.tf === k, () => { S.tf = k; buildTools(); drawChart(); }, { D: 'Theo ngày', W: 'Theo tuần', M: 'Theo tháng' }[k]));
     const ind = [['ma20', 'MA20'], ['ma30', 'MA30'], ['ma50', 'MA50'], ['ma200', 'MA200'], ['rsi', 'RSI'], ['macd', 'MACD'], ['pe', 'P/E'], ['pb', 'P/B']]
-      .filter(([k]) => !(INDEX[S.code] && (k === 'pe' || k === 'pb')))
+      .filter(([k]) => !(!hasVal(S.code) && (k === 'pe' || k === 'pb')))
       .map(([k, l]) => btn(l, S.tog[k], () => { S.tog[k] = !S.tog[k]; buildTools(); drawChart(); }));
     const dr = [['trend', '╱', 'Đường xu hướng: bấm 2 điểm'], ['hline', '—', 'Đường ngang: bấm 1 điểm'], ['ruler', '📏', 'Thước đo: bấm 2 điểm']]
       .map(([k, l, t]) => btn(l, S.draw.mode === k, () => { S.draw.mode = S.draw.mode === k ? null : k; S.draw.pts = []; buildTools(); }, t));
@@ -285,7 +292,7 @@ export async function render(root, { query }) {
     }
     S.val = {}; S.bands = [];
     ['pe', 'pb'].forEach((k) => {
-      if (!S.tog[k] || INDEX[S.code]) return;
+      if (!S.tog[k] || !hasVal(S.code)) return;
       pane++;
       const s = chart.addSeries(LW.LineSeries, { color: COL[k], lineWidth: 1.5, priceLineVisible: false, priceFormat: { type: 'price', precision: 2, minMove: 0.01 } }, pane);
       if (!S.ratios) { s.setData([]); panes.push(k); return; }
@@ -297,8 +304,9 @@ export async function render(root, { query }) {
       s.setData(pts);
       // đường định giá: trung bình ± 1 và ± 2 độ lệch chuẩn của ĐOẠN ĐANG XEM (kéo/zoom thì tính lại), trục co theo đường P/E, P/B
       const lines = [['TB', 0, '#475569'], ['+1σ', 2, '#94A3B8'], ['−1σ', 2, '#94A3B8'], ['+2σ', 1, '#DC2626'], ['−2σ', 1, '#16A34A']].map(([t, st, c]) => s.createPriceLine({ price: 0, color: c, lineWidth: 1, lineStyle: st, axisLabelVisible: true, title: t, lineVisible: false }));
-      const B = { pts, lines, cap: k === 'pe' ? 200 : 50, lo: null, hi: null };
-      s.applyOptions({ autoscaleInfoProvider: (orig) => { const r = orig(); if (!r || B.lo == null) return r; return { priceRange: { minValue: Math.min(r.priceRange.minValue, B.lo), maxValue: Math.max(r.priceRange.maxValue, B.hi) } }; } });
+      const B = { pts, lines, s, cap: k === 'pe' ? 200 : 50, lo: null, hi: null };
+      B.asp = (orig) => { const r = orig(); if (!r || B.lo == null) return r; return { priceRange: { minValue: Math.min(r.priceRange.minValue, B.lo), maxValue: Math.max(r.priceRange.maxValue, B.hi) } }; };
+      s.applyOptions({ autoscaleInfoProvider: B.asp });
       S.bands = S.bands || []; S.bands.push(B);
       S.val[k] = src; panes.push(k);
     });
@@ -314,8 +322,10 @@ export async function render(root, { query }) {
       const v = B.pts.slice(Math.max(0, Math.floor(r.from)), Math.ceil(r.to) + 1).map((p) => p.value).filter((x) => x != null && x > 0 && x < B.cap);
       if (v.length < 10) { B.lines.forEach((l) => l.applyOptions({ lineVisible: false, axisLabelVisible: false })); return; }
       const mu = v.reduce((x, y) => x + y, 0) / v.length, sd = Math.sqrt(v.reduce((x, y) => x + (y - mu) ** 2, 0) / v.length);
+      const ch = B.lo == null || Math.abs(B.lo - (mu - 2 * sd)) > 1e-9 || Math.abs(B.hi - (mu + 2 * sd)) > 1e-9;
       B.lo = mu - 2 * sd; B.hi = mu + 2 * sd;
       [mu, mu + sd, mu - sd, mu + 2 * sd, mu - 2 * sd].forEach((pr, i) => B.lines[i].applyOptions({ price: pr, lineVisible: true, axisLabelVisible: true }));
+      if (ch) { B.s.applyOptions({ autoscaleInfoProvider: B.asp }); B.s.priceScale().applyOptions({ autoScale: true }); } // co lại trục để luôn thấy đủ ±2σ
     });
     chart.timeScale().subscribeVisibleLogicalRangeChange(() => requestAnimationFrame(upd)); requestAnimationFrame(upd);
     chart.subscribeCrosshairMove((p) => setLegend(p && p.time ? data.findIndex((b) => b.time === p.time) : -1));
@@ -381,8 +391,14 @@ export async function render(root, { query }) {
     const tabs = h('div', { class: 'ch-tabs' }), body = h('div', { class: 'ch-body' });
     side.replaceChildren(top, quote, tabs, body);
     S.side = { quote };
-    if (INDEX[code]) { body.appendChild(h('p', { class: 'muted' }, 'Chỉ số thị trường — không có chỉ số cơ bản.')); return; }
-    const TABS = [['tq', 'Tổng quan'], ['kn', 'CTCK KN']]; let cur = 'tq';
+    if (INDEX[code]) {
+      if (!IDX_VAL[code]) { body.appendChild(h('p', { class: 'muted' }, 'Chỉ số thị trường — chưa có số P/E, P/B.')); return; }
+      const t = h('table', { class: 'ch-kv' }); body.append(h('h4', {}, 'Định giá chỉ số'), t, h('p', { class: 'note' }, code === 'VNINDEX' ? 'P/E, P/B của VN-Index lấy theo rổ VNAllShare (toàn bộ cổ phiếu HOSE đủ chuẩn) — nguồn VNDirect.' : 'Nguồn VNDirect.'));
+      const fill = () => { const R = S.ratios; if (!R) return; const last = (o) => { const k = Object.keys(o).sort().pop(); return k ? [o[k], k] : [null, '']; };
+        const [pe, d1] = last(R.pe), [pb] = last(R.pb); t.replaceChildren(...[['P/E', pe], ['P/B', pb]].map(([a, v]) => h('tr', {}, h('td', {}, a), h('td', {}, v == null ? '–' : nf(2).format(v)))), h('tr', {}, h('td', {}, 'Ngày số liệu'), h('td', {}, d1 ? dmy(d1) : '–'))); };
+      S.fillIdx = fill; fill(); return;
+    }
+    const TABS = [['tq', 'Tổng quan'], ['kn', 'CTCK khuyến nghị']]; let cur = 'tq';
     const showTab = () => { tabs.replaceChildren(...TABS.map(([k, l]) => { const t = h('button', { type: 'button', class: 'ch-tab' + (k === cur ? ' on' : '') }, l); t.onclick = () => { cur = k; showTab(); }; return t; })); body.replaceChildren(k_body[cur]); };
     const k_body = { tq: h('div', {}, h('p', { class: 'muted' }, 'Đang tải…')), kn: h('div', {}, h('p', { class: 'muted' }, 'Đang tải…')) };
     showTab();

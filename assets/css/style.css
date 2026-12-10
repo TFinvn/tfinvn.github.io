@@ -391,8 +391,9 @@ body.no-scroll { overflow: hidden; }
 .ch-px { font-size: 26px; font-weight: 800; }
 .ch-px small { font-size: 14px; font-weight: 700; }
 .ch-tabs { display: flex; gap: 14px; border-bottom: 1px solid #E2E8F0; margin-bottom: 10px; }
-.ch-tab { border: 0; background: none; font: inherit; font-size: 13px; font-weight: 600; color: #64748B; padding: 6px 0; cursor: pointer; border-bottom: 2px solid transparent; }
-.ch-tab.on { color: var(--navy-900); border-color: var(--navy-900); }
+.ch-tab { border: 0; background: none; font: inherit; font-size: 14px; font-weight: 700; color: var(--navy-700); padding: 6px 0; cursor: pointer; border-bottom: 2px solid transparent; }
+.ch-tab:hover { color: var(--navy-900); }
+.ch-tab.on { color: var(--navy-900); border-bottom: 3px solid var(--navy-900); }
 .ch-body h4 { margin: 6px 0 6px; font-size: 14px; }
 .ch-kv { width: 100%; font-size: 13px; }
 .ch-kv td { padding: 7px 0; border-bottom: 1px solid #F1F5F9; }

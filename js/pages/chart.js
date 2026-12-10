@@ -1,6 +1,6 @@
 // CHART: biểu đồ giá cổ phiếu (nến + MA + RSI/MACD + P/E, P/B) và thông tin mã.
 // Giá & P/E, P/B: VNDirect (gọi thẳng từ trình duyệt). Khuyến nghị CTCK: Simplize. Thư viện vẽ: TradingView Lightweight Charts (vendor/).
-import { el } from '../lib/dom.js?v=202612102041';
+import { el } from '../lib/dom.js?v=202612102051';
 
 const PRICE = 'https://dchart-api.vndirect.com.vn/dchart/history';
 const FINFO = 'https://api-finfo.vndirect.com.vn/v4';
@@ -283,7 +283,7 @@ export async function render(root, { query }) {
       sg.setData(data.map((b, i) => (m.s[i] == null ? { time: b.time } : { time: b.time, value: m.s[i] })));
       S.macd = m; panes.push('macd');
     }
-    S.val = {};
+    S.val = {}; S.bands = [];
     ['pe', 'pb'].forEach((k) => {
       if (!S.tog[k] || INDEX[S.code]) return;
       pane++;
@@ -295,21 +295,29 @@ export async function render(root, { query }) {
         return v != null ? { time: b.time, value: v } : (S.tf !== 'D' && last != null ? { time: b.time, value: last } : { time: b.time });
       });
       s.setData(pts);
-      const vals = pts.filter((p) => p.value != null && p.value > 0 && p.value < (k === 'pe' ? 200 : 50)).map((p) => p.value);
-      if (vals.length > 20) { // đường định giá: trung bình ± 1 độ lệch chuẩn
-        const mu = vals.reduce((x, y) => x + y, 0) / vals.length, sd = Math.sqrt(vals.reduce((x, y) => x + (y - mu) ** 2, 0) / vals.length);
-        s.applyOptions({ autoscaleInfoProvider: (orig) => { const r = orig(); if (!r) return r; return { priceRange: { minValue: Math.min(r.priceRange.minValue, mu - sd), maxValue: Math.max(r.priceRange.maxValue, mu + sd) } }; } });
-        [[mu, 'TB', 0], [mu + sd, '+1σ', 2], [mu - sd, '−1σ', 2]].forEach(([p, t, st]) => s.createPriceLine({ price: p, color: st ? '#94A3B8' : '#475569', lineWidth: 1, lineStyle: st, axisLabelVisible: true, title: t }));
-      }
+      // đường định giá: trung bình ± 1 và ± 2 độ lệch chuẩn của ĐOẠN ĐANG XEM (kéo/zoom thì tính lại), trục co theo đường P/E, P/B
+      const lines = [['TB', 0, '#475569'], ['+1σ', 2, '#94A3B8'], ['−1σ', 2, '#94A3B8'], ['+2σ', 1, '#DC2626'], ['−2σ', 1, '#16A34A']].map(([t, st, c]) => s.createPriceLine({ price: 0, color: c, lineWidth: 1, lineStyle: st, axisLabelVisible: true, title: t, lineVisible: false }));
+      const B = { pts, lines, cap: k === 'pe' ? 200 : 50, lo: null, hi: null };
+      s.applyOptions({ autoscaleInfoProvider: (orig) => { const r = orig(); if (!r || B.lo == null) return r; return { priceRange: { minValue: Math.min(r.priceRange.minValue, B.lo), maxValue: Math.max(r.priceRange.maxValue, B.hi) } }; } });
+      S.bands = S.bands || []; S.bands.push(B);
       S.val[k] = src; panes.push(k);
     });
     const ps = chart.panes();
     ps[0].setStretchFactor(5); if (ps[1]) ps[1].setStretchFactor(1.4);
-    for (let i = 2; i < ps.length; i++) ps[i].setStretchFactor(1.4);
-    box.style.height = (420 + 110 + panes.length * 110) + 'px';
+    for (let i = 2; i < ps.length; i++) ps[i].setStretchFactor(['pe', 'pb'].includes(panes[i - 2]) ? 2 : 1.4);
+    box.style.height = (420 + 110 + panes.reduce((x, p) => x + (p === 'pe' || p === 'pb' ? 150 : 110), 0)) + 'px';
     const n = data.length, show = S.tf === 'D' ? 130 : S.tf === 'W' ? 104 : 72;
     chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, n - show), to: n + 4 });
     S.panes = panes;
+    const upd = () => (S.bands || []).forEach((B) => {
+      const r = chart.timeScale().getVisibleLogicalRange(); if (!r) return;
+      const v = B.pts.slice(Math.max(0, Math.floor(r.from)), Math.ceil(r.to) + 1).map((p) => p.value).filter((x) => x != null && x > 0 && x < B.cap);
+      if (v.length < 10) { B.lines.forEach((l) => l.applyOptions({ lineVisible: false, axisLabelVisible: false })); return; }
+      const mu = v.reduce((x, y) => x + y, 0) / v.length, sd = Math.sqrt(v.reduce((x, y) => x + (y - mu) ** 2, 0) / v.length);
+      B.lo = mu - 2 * sd; B.hi = mu + 2 * sd;
+      [mu, mu + sd, mu - sd, mu + 2 * sd, mu - 2 * sd].forEach((pr, i) => B.lines[i].applyOptions({ price: pr, lineVisible: true, axisLabelVisible: true }));
+    });
+    chart.timeScale().subscribeVisibleLogicalRangeChange(() => requestAnimationFrame(upd)); requestAnimationFrame(upd);
     chart.subscribeCrosshairMove((p) => setLegend(p && p.time ? data.findIndex((b) => b.time === p.time) : -1));
     chart.subscribeClick(onClick);
     (S.draw.defs || []).forEach(applyDef);

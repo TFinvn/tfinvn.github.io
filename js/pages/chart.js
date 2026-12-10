@@ -1,6 +1,6 @@
 // CHART: biểu đồ giá cổ phiếu (nến + MA + RSI/MACD + P/E, P/B) và thông tin mã.
 // Giá & P/E, P/B: VNDirect (gọi thẳng từ trình duyệt). Khuyến nghị CTCK: Simplize. Thư viện vẽ: TradingView Lightweight Charts (vendor/).
-import { el } from '../lib/dom.js?v=202612102036';
+import { el } from '../lib/dom.js?v=202612102041';
 
 const PRICE = 'https://dchart-api.vndirect.com.vn/dchart/history';
 const FINFO = 'https://api-finfo.vndirect.com.vn/v4';
@@ -381,9 +381,9 @@ export async function render(root, { query }) {
     // tên, sàn
     loadStock(code).then((st) => { if (!st || STATE !== S) return; fl.textContent = ' ' + (st.floor || ''); if (!nm.textContent) nm.textContent = st.companyName || ''; }).catch(() => {});
     // tổng quan
-    Promise.all([loadLatest(code).catch(() => ({})), tfinGrowth(code).catch(() => null)]).then(([L, G]) => {
+    // chỉ số VNDirect hiện ngay; % DT, LN quý (từ số liệu TFin, tải nặng hơn) thêm vào sau
+    loadLatest(code).catch(() => ({})).then((L) => {
       if (STATE !== S) return;
-      if (G && G.name) nm.textContent = G.name;
       const g20 = d.slice(-20).reduce((x, y) => x + y.volume * y.close / 1e6, 0) / Math.min(20, d.length);
       const roe = L['51006'] > 0 && L['51012'] ? L['51012'] / L['51006'] : null;
       const rows = [
@@ -394,9 +394,14 @@ export async function render(root, { query }) {
         ['ROE (4 quý)', roe != null ? nf(1).format(roe * 100) + '%' : '–'],
         ['Cao / thấp 52 tuần', L['51001'] ? `${fP(L['51001'] / 1000)} / ${fP(L['51002'] / 1000)}` : '–'],
       ];
-      if (G) rows.push([`+/- ${G.la} ${G.q} (YoY)`, fPct(G.dt), tone(G.dt)], [`+/- ${G.lb} ${G.q} (YoY)`, fPct(G.ln), tone(G.ln)]);
-      k_body.tq = h('div', {}, h('h4', {}, 'Chỉ số cơ bản'), h('table', { class: 'ch-kv' }, ...rows.map(([a, v, c]) => h('tr', {}, h('td', {}, a), h('td', { class: c || '' }, v)))));
+      const tb = h('table', { class: 'ch-kv' }, ...rows.map(([a, v]) => h('tr', {}, h('td', {}, a), h('td', {}, v))));
+      k_body.tq = h('div', {}, h('h4', {}, 'Chỉ số cơ bản'), tb);
       if (cur === 'tq') body.replaceChildren(k_body.tq);
+      tfinGrowth(code).catch(() => null).then((G) => {
+        if (STATE !== S || !G) return;
+        if (G.name) nm.textContent = G.name;
+        [[`+/- ${G.la} ${G.q} (YoY)`, G.dt], [`+/- ${G.lb} ${G.q} (YoY)`, G.ln]].forEach(([a, v]) => tb.appendChild(h('tr', {}, h('td', {}, a), h('td', { class: tone(v) }, fPct(v)))));
+      });
     });
     // khuyến nghị CTCK
     loadReco(code).then((R) => {

@@ -417,3 +417,13 @@ body.no-scroll { overflow: hidden; }
 .ch-nnhd { display: flex; justify-content: space-between; font-size: 12px; color: #64748B; margin-bottom: 2px; }
 .ch-nnbar { width: 100%; height: auto; display: block; }
 .ch-nnbar .ax { font-size: 10px; fill: #64748B; }
+
+.nn-hd { letter-spacing: .03em; }
+.nn-hd .muted { font-weight: 400; letter-spacing: 0; font-size: 12px; }
+.nn-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 6px 0 10px; }
+.nn-box { background: #F3F6FA; border-radius: 8px; padding: 8px 6px; text-align: center; }
+.nn-lab { font-size: 12px; color: #64748B; }
+.nn-vol { font-weight: 700; font-size: 14px; margin: 2px 0; }
+.nn-vol.up { color: #16A34A; } .nn-vol.down { color: #DC2626; }
+.nn-val { font-size: 12px; color: #64748B; }
+.nn-room { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; padding: 4px 0 6px; border-bottom: 1px solid #EEF1F6; }

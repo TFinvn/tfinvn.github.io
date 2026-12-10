@@ -1,6 +1,6 @@
 // CHART: biểu đồ giá cổ phiếu (nến + MA + RSI/MACD + P/E, P/B) và thông tin mã.
 // Giá & P/E, P/B: VNDirect (gọi thẳng từ trình duyệt). Khuyến nghị CTCK: Simplize. Thư viện vẽ: TradingView Lightweight Charts (vendor/).
-import { el } from '../lib/dom.js?v=202612102104';
+import { el } from '../lib/dom.js?v=202612102112';
 
 const PRICE = 'https://dchart-api.vndirect.com.vn/dchart/history';
 const FINFO = 'https://api-finfo.vndirect.com.vn/v4';
@@ -11,7 +11,7 @@ const INDEX = { VNINDEX: 'Chỉ số VN-Index', VN30: 'Chỉ số VN30', HNXINDE
 const IDX_VAL = { VNINDEX: 'VNALL', VN30: 'VN30' };
 const hasVal = (c) => !INDEX[c] || !!IDX_VAL[c];
 
-const COL = { up: '#16A34A', down: '#DC2626', ma20: '#2563EB', ma30: '#F97316', ma50: '#059669', ma200: '#7C3AED', rsi: '#7C3AED', macd: '#2563EB', sig: '#F59E0B', pe: '#1A3D73', pb: '#0E7490', grid: '#EEF1F6', text: '#475569' };
+const COL = { up: '#16A34A', down: '#DC2626', ma20: '#F97316', ma30: '#2563EB', ma50: '#059669', ma200: '#7C3AED', rsi: '#7C3AED', macd: '#2563EB', sig: '#F59E0B', pe: '#1A3D73', pb: '#0E7490', grid: '#EEF1F6', text: '#475569' };
 const MAS = [20, 30, 50, 200];
 const TOG_DEF = { ma20: true, ma30: false, ma50: true, ma200: true, rsi: false, macd: false, pe: false, pb: false };
 
@@ -70,6 +70,10 @@ async function loadRatios(code) {
   const j = await getJ(`${FINFO}/ratios?q=code:${code}~itemCode:51006,51012&sort=reportDate:desc&size=10000&fields=reportDate,itemCode,value`);
   (j.data || []).forEach((x) => { if (x.value == null) return; (x.itemCode === '51006' ? pe : pb)[x.reportDate] = x.value; });
   return { pe, pb };
+}
+async function loadIdxVal(code, size = 10000) { // GTGD chỉ số: khớp lệnh (nmValue) và cả phiên gồm thỏa thuận (accumulatedVal), đồng
+  const j = await getJ(`${FINFO}/vnmarket_prices?sort=date:desc&q=code:${code}&size=${size}&fields=date,nmValue,accumulatedVal`);
+  const o = {}; (j.data || []).forEach((x) => { o[x.date] = { nm: x.nmValue, all: x.accumulatedVal }; }); return o;
 }
 async function loadLatest(code) {
   const j = await getJ(`${FINFO}/ratios/latest?filter=itemCode:51001,51002,51003,51004,51006,51012&where=code:${code}&order=reportDate&fields=itemCode,value`);
@@ -178,12 +182,13 @@ export async function render(root, { query }) {
     drawChart();
     buildSide();
     // P/E, P/B (tải sau, không chặn biểu đồ)
+    if (INDEX[code]) loadIdxVal(code).then((v) => { if (STATE && STATE.code === code) { STATE.ival = v; setLegend(-1); } }).catch(() => {});
     if (hasVal(code)) loadRatios(code).then((r) => { if (STATE && STATE.code === code) { STATE.ratios = r; if (STATE.tog.pe || STATE.tog.pb) drawChart(); STATE.fillIdx && STATE.fillIdx(); } }).catch(() => {});
     // cập nhật trong phiên: 15 giây / lần, 9:00–15:05 giờ VN, thứ 2–6
     STATE.timer = setInterval(async () => {
       const n = new Date(Date.now() + 7 * 3600e3), m = n.getUTCHours() * 60 + n.getUTCMinutes(), wd = n.getUTCDay();
       if (wd === 0 || wd === 6 || m < 540 || m > 905 || document.hidden || !STATE) return;
-      try { if (await refreshTail(code, STATE.bars)) { updateLast(); buildSide(true); } } catch (e) { /* mạng chập chờn */ }
+      try { if (await refreshTail(code, STATE.bars)) { if (INDEX[code] && STATE.ival) Object.assign(STATE.ival, await loadIdxVal(code, 3).catch(() => ({}))); updateLast(); buildSide(true); } } catch (e) { /* mạng chập chờn */ }
     }, 15000);
   }
 
@@ -352,7 +357,14 @@ export async function render(root, { query }) {
     const row1 = h('div', {}, it('', dmy(b.time)), it('Mở', fP(b.open)), it('Cao', fP(b.high)), it('Thấp', fP(b.low)), it('Đóng', `${fP(b.close)} (${fPct(ch, 2)})`, tone(ch)),
       ...MAS.filter((n) => S.ma[n]).map((n) => h('span', { class: 'ch-li', style: `color:${COL['ma' + n]}` }, `MA${n} `, h('b', {}, fP(S.ma[n][k])))));
     const g = b.volume * b.close / 1e6, g20 = S.gtgd20[k];
-    const row2 = h('div', { class: 'ch-l2' }, it('KL', fN(b.volume)), it('GTGD', fTy(g)), it('GTGD TB 20 phiên', fTy(g20)), g20 ? it('', `${nf(0).format(g / g20 * 100)}% TB20`) : null,
+    const ix = !!INDEX[S.code];
+    let G = g, G20 = g20, GA = null;
+    if (ix) { // chỉ số: GTGD lấy từ VNDirect (khớp lệnh), không tính KL × điểm
+      const sumv = (j, f) => { if (!S.ival) return null; const lo = j > 0 ? d[j - 1].time : ''; let t = 0, n = 0; Object.keys(S.ival).forEach((dt) => { if (dt > lo && dt <= d[j].time && S.ival[dt][f] != null) { t += S.ival[dt][f]; n++; } }); return n ? t / 1e9 : null; };
+      G = sumv(k, 'nm'); GA = sumv(k, 'all');
+      const arr = []; for (let j = Math.max(0, k - 19); j <= k; j++) { const v = sumv(j, 'nm'); if (v != null) arr.push(v); } G20 = arr.length ? arr.reduce((x, y) => x + y, 0) / arr.length : null;
+    }
+    const row2 = h('div', { class: 'ch-l2' }, it('KL', fN(b.volume)), it(ix ? 'GTGD khớp lệnh' : 'GTGD', fTy(G)), ix && GA != null ? it('Cả phiên (gồm thỏa thuận)', fTy(GA)) : null, it(`GTGD TB 20 ${S.tf === 'D' ? 'phiên' : 'kỳ'}`, fTy(G20)), G != null && G20 ? it('', `${nf(0).format(G / G20 * 100)}% TB20`) : null,
       S.rsi ? h('span', { class: 'ch-li', style: `color:${COL.rsi}` }, 'RSI14 ', h('b', {}, fP(S.rsi[k]))) : null,
       S.macd ? h('span', { class: 'ch-li', style: `color:${COL.macd}` }, 'MACD ', h('b', {}, fP(S.macd.m[k])), ' / ', h('b', { style: `color:${COL.sig}` }, fP(S.macd.s[k]))) : null,
       ...['pe', 'pb'].filter((x) => S.val[x]).map((x) => { let v = null; for (let j = k; j >= 0 && v == null; j--) v = S.val[x][d[j].time]; return h('span', { class: 'ch-li', style: `color:${COL[x]}` }, x === 'pe' ? 'P/E ' : 'P/B ', h('b', {}, fP(v))); }));

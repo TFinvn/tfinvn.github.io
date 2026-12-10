@@ -1,6 +1,6 @@
 // Mục "Cập nhật BCTC": thả file *_BCTC_*.xlsx tải từ Vietcap -> tính lại trên trình duyệt (Pyodide + công thức file Excel)
 // -> xem trước -> đẩy tất cả file dữ liệu lên GitHub trong 1 lần commit.
-import { $, el } from './lib/dom.js?v=202612092208';
+import { $, el } from './lib/dom.js?v=202612102016';
 
 const ENGINE = ['xleval.py', 'xlcalc.py', 'dlc_calc.py', 'yearly.py', 'vietcap_fill.py', 'production.py', 'update.py', 'realestate.py', 'fin.py', 'admin_api.py'];
 const DATA = ['data/engine/production_model.json', 'data/engine/bank_model.json', 'data/engine/securities_model.json',
@@ -245,21 +245,56 @@ async function kpiFiles() {
   return out;
 }
 
+/* File KPI gốc (.xlsx) cất trong data/source/kpi/<MÃ>.xlsx + data/source/index.json để lần sau tải về điền tiếp.
+   Mỗi mã giữ 1 bản mới nhất. */
+const SRC = 'data/source/index.json';
+const toB64 = async (file) => { const b = new Uint8Array(await file.arrayBuffer()); let x = ''; for (let i = 0; i < b.length; i += 0x8000) x += String.fromCharCode(...b.subarray(i, i + 0x8000)); return btoa(x); };
+async function sourceFiles() {
+  const K = FILES.filter((f) => !f.err && f.kpi); if (!K.length) return [];
+  const g = await ctx.api.get(SRC), idx = g ? JSON.parse(g.text) : { files: [] }, now = new Date().toISOString().slice(0, 10), out = [];
+  for (const f of K) {
+    const path = `data/source/kpi/${f.code}.xlsx`;
+    out.push({ path, b64: await toB64(f.file) });
+    idx.files = idx.files.filter((x) => x.code !== f.code);
+    idx.files.push({ code: f.code, kind: 'KPI riêng', path, name: f.file.name, updated: now, asOf: f.kpi.asOf });
+  }
+  idx.files.sort((a, b) => a.code.localeCompare(b.code));
+  out.push({ path: SRC, text: JSON.stringify(idx, null, 1) });
+  return out;
+}
+export async function renderSaved() {
+  const box = $('bc-saved'); if (!box) return;
+  let idx = null; try { const g = await ctx.api.get(SRC); idx = g ? JSON.parse(g.text) : { files: [] }; } catch (e) { idx = { files: [] }; }
+  const t = el('table', { class: 'bc-tbl' }), h = el('tr');
+  ['Mã', 'File', 'Số liệu đến', 'Cập nhật', ''].forEach((x) => h.appendChild(el('th', {}, x))); t.appendChild(h);
+  idx.files.forEach((x) => {
+    const tr = el('tr');
+    tr.append(el('td', { class: 'b' }, x.code), el('td', { class: 'muted' }, x.name), el('td', {}, x.asOf || ''), el('td', {}, x.updated.split('-').reverse().join('/')));
+    const a = el('a', { class: 'mini', href: `${x.path}?t=${Date.now()}`, download: x.name }, 'Tải về');
+    tr.appendChild(el('td', {})).appendChild(a); t.appendChild(tr);
+  });
+  box.replaceChildren(el('h3', {}, 'File đã lưu'),
+    el('p', { class: 'note' }, idx.files.length ? 'Bản mới nhất của từng file KPI riêng. Tải về, điền thêm số, thả lại ô bên trên rồi bấm Cập nhật lên web — bản mới tự thay bản cũ.' : 'Chưa có file nào được lưu. File KPI riêng thả lên sẽ tự được cất ở đây.'));
+  if (idx.files.length) box.appendChild(t);
+}
+
 async function push() {
   const files = { ...(RESULT?.files || {}) };
   const codes = (RESULT?.report || []).filter((r) => r.status === 'ok').map((r) => r.code);
   $('bc-push').disabled = true; $('bc-msg').textContent = 'Đang đẩy lên GitHub…';
   try {
     const kf = await kpiFiles(); Object.assign(files, kf);
+    const src = await sourceFiles(); // file Excel gốc để lần sau tải về
     const kc = FILES.filter((f) => !f.err && f.kpi).map((f) => f.code), noCh = FILES.filter((f) => f.kpi && f.noCharts).map((f) => f.code);
     if (noCh.length) ctx.toast(`Đã lưu số liệu ${noCh.join(', ')} — mã này chưa có biểu đồ KPI, nhờ dựng biểu đồ để hiện lên web`);
     const paths = Object.keys(files);
     const label = [codes.length ? 'BCTC ' + codes.join(', ') : '', kc.length ? 'KPI ' + kc.join(', ') : ''].filter(Boolean).join(' · ');
-    await ctx.commitFiles(paths.map((p) => ({ path: p, text: files[p] })), `TFin: cập nhật ${label}`);
+    await ctx.commitFiles(paths.map((p) => ({ path: p, text: files[p] })).concat(src), `TFin: cập nhật ${label}`);
     codes.push(...kc);
     ctx.toast('Đã cập nhật — web đổi số sau khoảng 1–3 phút');
     $('bc-msg').textContent = `Đã cập nhật ${codes.length} mã lên web.`;
     FILES = []; RESULT = null; render(); $('bc-msg').textContent = `Đã cập nhật ${codes.join(', ')} — web đổi số sau khoảng 1–3 phút.`;
+    if (src.length) setTimeout(renderSaved, 1500);
   } catch (e) { ctx.toast(e.message); render(); }
 }
 

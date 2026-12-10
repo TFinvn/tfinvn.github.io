@@ -1,17 +1,19 @@
 // Vẽ biểu đồ theo định nghĩa lấy từ file Excel: cột / đường / vùng; cụm, chồng, chồng 100%; 2 trục khi khác đơn vị.
-import { fmt } from './format.js?v=202612092208';
-import { C, draw, chartCard, axisOpts, xCat, legendItem } from './charts.js?v=202612092208';
+import { fmt } from './format.js?v=202612102016';
+import { C, draw, chartCard, axisOpts, xCat, legendItem } from './charts.js?v=202612102016';
 
 // Bảng màu cố định (đủ cho 16 mã) — mã nào cũng giữ một màu
 export const PAL = [...C.s, '#5B6B82', '#D4A017', '#2E7D5B', '#B03A6F', '#6C8EBF', '#8C6D46', '#3B3F8F', '#7FA36B', '#C0504D', '#4BACC6'];
 const alpha = (hex, a) => hex + Math.round(a * 255).toString(16).padStart(2, '0');
 const UNIT_TXT = { '%': 'tỷ lệ', 'tỷ': 'tỷ đồng', x: 'lần', 'đ': 'đồng' };
 
-// Đảo thứ tự các phần chồng nhau (nút ⇅ trên biểu đồ) — nhớ theo tên biểu đồ trên trình duyệt này
-const REV_KEY = 'tfin-stack-rev';
-let REV = new Set();
-try { REV = new Set(JSON.parse(localStorage.getItem(REV_KEY) || '[]')); } catch (e) { /* trình duyệt chặn lưu trữ */ }
-const saveRev = () => { try { localStorage.setItem(REV_KEY, JSON.stringify([...REV])); } catch (e) { /* bỏ qua */ } };
+// Đảo thứ tự cột chồng: mỗi lần bấm, phần kế tiếp xuống dưới cùng (xoay vòng).
+// Chỉ nhớ trong lúc đang xem trang; rời trang / tải lại thì về thứ tự mặc định.
+let REV = {};
+const saveRev = () => {};
+let REV_PAGE = location.hash.split('?')[0];
+window.addEventListener('hashchange', () => { const p = location.hash.split('?')[0]; if (p !== REV_PAGE) { REV = {}; REV_PAGE = p; } });
+const rotate = (a, k) => (k ? a.slice(k).concat(a.slice(0, k)) : a); // phần đầu mảng nằm dưới cùng: phần dưới cùng lên trên cùng, phần kế tiếp xuống dưới
 const isStack = (p) => p.kind !== 'line' && (p.grouping === 'stacked' || p.grouping === 'percentStacked');
 
 /* spec: { title, sub, labels, tall, parts: [{ kind: 'bar'|'line'|'area', grouping, series: [{ name, data, unit, tb }] }] } */
@@ -20,8 +22,8 @@ export function xlDraw(grid, id, spec) {
   let c0 = 0;
   const colored = spec.parts.map((p) => ({ ...p, series: p.series.map((s) => ({ ...s, color: s.tb ? C.ref : PAL[c0++ % PAL.length] })) }));
   const canRev = colored.some((p) => isStack(p) && p.series.length > 1);
-  const rev = canRev && REV.has(spec.title);
-  const parts = colored.map((p) => (rev && isStack(p) ? { ...p, series: [...p.series].reverse() } : p)).map((p) => {
+  const rot = canRev ? (REV[spec.title] || 0) : 0, rev = rot > 0;
+  const parts = colored.map((p) => (rot && isStack(p) ? { ...p, series: rotate(p.series, rot % p.series.length) } : p)).map((p) => {
     if (p.grouping !== 'percentStacked') return p;
     const tot = spec.labels.map((_, i) => p.series.reduce((a, s) => a + Math.abs(s.data[i] ?? 0), 0));
     return { ...p, series: p.series.map((s) => ({ ...s, unit: '%', raw: s.data, rawUnit: s.unit,
@@ -70,9 +72,10 @@ export function xlDraw(grid, id, spec) {
   if (canRev) {
     const b = document.createElement('button');
     b.className = 'linkbtn stack-rev'; b.type = 'button'; b.textContent = '⇅ Đảo thứ tự';
-    b.title = 'Đổi chỗ trên/dưới các phần chồng lên nhau'; b.setAttribute('aria-pressed', String(rev));
+    b.title = 'Mỗi lần bấm, phần kế tiếp xuống dưới cùng'; b.setAttribute('aria-pressed', String(rev));
     b.onclick = () => {
-      if (REV.has(spec.title)) REV.delete(spec.title); else REV.add(spec.title);
+      const n = Math.max(...colored.filter(isStack).map((p) => p.series.length));
+      REV[spec.title] = ((REV[spec.title] || 0) + 1) % n; if (!REV[spec.title]) delete REV[spec.title];
       saveRev();
       const tmp = document.createElement('div');
       card.replaceWith(tmp); // vẽ lại đúng chỗ cũ (canvas phải nằm trong trang mới vẽ được)

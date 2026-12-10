@@ -1,9 +1,9 @@
 // Trang quản trị TFin (bản GitHub Pages): bật/tắt biểu đồ, lưu thẳng config/display.json vào kho GitHub
-import { $, el } from './lib/dom.js?v=202612092208';
-import { initPosts, showList, isDirty } from './admin-posts.js?v=202612092208';
-import { initFormulas } from './admin-formulas.js?v=202612092208';
-import { initBctc } from './admin-bctc.js?v=202612092208';
-import { initKafi, loadKafi, kafiDirty } from './admin-kafi.js?v=202612092208';
+import { $, el } from './lib/dom.js?v=202612102016';
+import { initPosts, showList, isDirty } from './admin-posts.js?v=202612102016';
+import { initFormulas } from './admin-formulas.js?v=202612102016';
+import { initBctc, renderSaved } from './admin-bctc.js?v=202612102016';
+import { initKafi, loadKafi, kafiDirty } from './admin-kafi.js?v=202612102016';
 
 const SECTOR_LABEL = { 'ngan-hang': 'Ngân hàng', 'chung-khoan': 'Chứng khoán', 'bat-dong-san': 'Bất động sản', 'san-xuat': 'Sản xuất' };
 const FILE = 'config/display.json';
@@ -75,7 +75,7 @@ async function commitFiles(files, message) {
   const base = await ghGit('GET', `commits/${ref.object.sha}`);
   const tree = [];
   for (const f of files) {
-    const b = await ghGit('POST', 'blobs', { content: b64encode(f.text), encoding: 'base64' });
+    const b = await ghGit('POST', 'blobs', { content: f.b64 != null ? f.b64 : b64encode(f.text), encoding: 'base64' }); // f.b64: file nhị phân (xlsx)
     tree.push({ path: f.path, mode: '100644', type: 'blob', sha: b.sha });
   }
   const t = await ghGit('POST', 'trees', { base_tree: base.tree.sha, tree });
@@ -269,6 +269,7 @@ function showPane(p) {
   $('pane-fx').classList.toggle('hidden', p !== 'fx');
   $('pane-kafi').classList.toggle('hidden', p !== 'kafi');
   if (p === 'kafi') loadKafi().catch((e) => toast(e.message));
+  if (p === 'bctc' && GH) renderSaved(); // danh sách file đã lưu (cần đã kết nối GitHub)
   if (p === 'display' || p === 'bctc' || p === 'fx' || p === 'kafi') { $('pane-posts').classList.add('hidden'); $('pane-editor').classList.add('hidden'); }
   else showList(p);
 }

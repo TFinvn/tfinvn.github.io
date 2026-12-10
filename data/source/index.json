@@ -1,0 +1,44 @@
+{
+ "files": [
+  {
+   "code": "DGW",
+   "kind": "KPI riêng",
+   "path": "data/source/kpi/DGW.xlsx",
+   "name": "DGW.xlsx",
+   "updated": "2026-12-09",
+   "asOf": "Q3/2026"
+  },
+  {
+   "code": "HPG",
+   "kind": "KPI riêng",
+   "path": "data/source/kpi/HPG.xlsx",
+   "name": "HPG_san_luong_thep.xlsx",
+   "updated": "2026-12-09",
+   "asOf": "T8/2026"
+  },
+  {
+   "code": "MWG",
+   "kind": "KPI riêng",
+   "path": "data/source/kpi/MWG.xlsx",
+   "name": "MWG_so_luong_cua_hang.xlsx",
+   "updated": "2026-12-09",
+   "asOf": "T10/2026"
+  },
+  {
+   "code": "POW",
+   "kind": "KPI riêng",
+   "path": "data/source/kpi/POW.xlsx",
+   "name": "POW.xlsx",
+   "updated": "2026-12-09",
+   "asOf": "Q3/2026"
+  },
+  {
+   "code": "VHC",
+   "kind": "KPI riêng",
+   "path": "data/source/kpi/VHC.xlsx",
+   "name": "VHC.xlsx",
+   "updated": "2026-12-09",
+   "asOf": "Q3/2026"
+  }
+ ]
+}

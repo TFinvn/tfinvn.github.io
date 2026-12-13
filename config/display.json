@@ -144,12 +144,12 @@
         },
         "Sinh lời": {
           "NIM": true,
-          "CASA": true,
           "COF": true,
+          "Biên lãi ròng": true,
+          "CASA": true,
           "CIR": true,
-          "ROA": true,
           "ROE": true,
-          "Biên lãi ròng": true
+          "ROA": false
         }
       }
     },

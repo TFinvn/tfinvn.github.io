@@ -1,10 +1,10 @@
 // Mục SỐ LIỆU: /so-lieu/<ngành>/<tong-quan|chi-tiet|so-sanh>
-import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612132159';
-import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612132159';
-import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612132159';
-import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612132159';
-import { navigate, setUrl, link } from '../router.js?v=202612132159';
-import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612132159';
+import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612132208';
+import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612132208';
+import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612132208';
+import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612132208';
+import { navigate, setUrl, link } from '../router.js?v=202612132208';
+import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612132208';
 
 export const TABS = [['tong-quan', 'Ngành'], ['chi-tiet', 'Chi tiết'], ['so-sanh', 'So sánh']];
 const cache = {}, ST = {};
@@ -14,6 +14,7 @@ const TEMPLATE = `
 <div class="subbar"><div class="subbar-in">
   <h1 class="subbar-t" id="sb-title"></h1>
   <nav class="tabs" id="data-tabs"></nav>
+  <div class="sb-search" id="sb-search"></div>
 </div></div>
 <main>
   <section id="p-tong-quan">
@@ -188,11 +189,31 @@ export async function render(root, { slug, tab, query }) {
     const a = el('a', { class: 'tab', href: link(path(t)), 'aria-selected': String(t === tab) }, label);
     return a;
   }));
+  sbSearch(); $('sb-search').classList.toggle('hidden', !['tong-quan', 'nganh', 'co-cau'].includes(tab)); // chỉ ở tab Ngành, Cơ cấu
   ['tong-quan', 'nganh', 'co-cau', 'chi-tiet', 'bctc', 'so-sanh'].forEach((t) => $('p-' + t).classList.toggle('hidden', t !== tab));
   document.getElementById('foot-note').textContent = `Dữ liệu cập nhật đến ${qLabel(D.asOf)}. ${sc.note}`;
   document.title = `${sc.label} · ${tabs.find((t) => t[0] === tab)[1]} — TFin`;
   dropCharts();
   ({ 'tong-quan': renderOverview, nganh: renderNganh, 'co-cau': renderCoCau, 'chi-tiet': renderDetail, bctc: renderBCTC, 'so-sanh': renderCompare })[tab]();
+}
+
+// Ô nhập mã trên thanh tab của mỗi ngành: gõ mã (hoặc chọn trong danh sách) -> mở tab Chi tiết của mã đó
+function sbSearch() {
+  const box = $('sb-search'), codes = D.entities.map((e) => e.code);
+  box.replaceChildren();
+  const dl = el('datalist', { id: 'sb-codes' });
+  dl.replaceChildren(...D.entities.map((e) => el('option', { value: e.code }, e.name || '')));
+  const msg = el('span', { class: 'code-msg' });
+  const inp = el('input', { type: 'text', class: 'code-input', list: 'sb-codes', placeholder: 'Nhập mã, vd: ' + (codes[0] || 'HPG'), maxlength: '6', autocomplete: 'off', spellcheck: 'false', 'aria-label': 'Nhập mã cổ phiếu để xem chi tiết' });
+  const go = (final) => {
+    const v = inp.value.trim().toUpperCase(); msg.textContent = '';
+    if (!v) return;
+    if (codes.includes(v)) { st.ent = v; inp.value = ''; inp.blur(); navigate(path('chi-tiet', `?ma=${v}`)); }
+    else if (final) msg.textContent = `Ngành này chưa có mã ${v}`;
+  };
+  inp.oninput = () => { if (inp.value.trim().length >= 3) go(false); };
+  inp.onkeydown = (e) => { if (e.key === 'Enter') go(true); };
+  box.append(inp, dl, msg);
 }
 
 function renderComingSoon(root, sc) {

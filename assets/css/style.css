@@ -427,3 +427,7 @@ body.no-scroll { overflow: hidden; }
 .nn-vol.up { color: #16A34A; } .nn-vol.down { color: #DC2626; }
 .nn-val { font-size: 12px; color: #64748B; }
 .nn-room { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; padding: 4px 0 6px; border-bottom: 1px solid #EEF1F6; }
+
+.sb-search { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.sb-search .code-input { width: 190px; }
+@media (max-width: 720px) { .sb-search { margin-left: 0; width: 100%; } .sb-search .code-input { flex: 1; width: auto; } }

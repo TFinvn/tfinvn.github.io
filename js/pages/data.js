@@ -1,10 +1,10 @@
 // Mục SỐ LIỆU: /so-lieu/<ngành>/<tong-quan|chi-tiet|so-sanh>
-import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612132214';
-import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612132214';
-import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612132214';
-import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612132214';
-import { navigate, setUrl, link } from '../router.js?v=202612132214';
-import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612132214';
+import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612132256';
+import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612132256';
+import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612132256';
+import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612132256';
+import { navigate, setUrl, link } from '../router.js?v=202612132256';
+import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612132256';
 
 export const TABS = [['tong-quan', 'Ngành'], ['chi-tiet', 'Chi tiết'], ['so-sanh', 'So sánh']];
 const cache = {}, ST = {};
@@ -147,7 +147,10 @@ const show = (tab, key) => ((VIEW[tab] || {})[key]) !== false;
 // ngành có biểu đồ Excel: danh sách chỉ số (dùng cho So sánh) nằm ở "So sánh › Chỉ số"
 const indBox = () => (SC.xl ? (VIEW['So sánh'] || {})['Chỉ số'] : (VIEW['Chi tiết'] || {})['Biểu đồ chỉ số']) || {};
 const showInd = (cat, n) => ((indBox()[cat] || {})[n]) !== false;
-const visibleCats = () => D.categories.map((c) => ({ name: c.name, items: c.items.filter((n) => showInd(c.name, n)) })).filter((c) => c.items.length);
+// thứ tự chỉ số trong mỗi nhóm theo trang quản trị (kéo-thả); chỉ số chưa có trong cài đặt xếp sau, giữ thứ tự gốc
+const indOrder = (cat, items) => { const ks = Object.keys(indBox()[cat] || {}); const at = (n, i) => { const j = ks.indexOf(n); return j < 0 ? 1e6 + i : j; };
+  return items.map((n, i) => [at(n, i), n]).sort((a, b) => a[0] - b[0]).map((x) => x[1]); };
+const visibleCats = () => D.categories.map((c) => ({ name: c.name, items: indOrder(c.name, c.items.filter((n) => showInd(c.name, n))) })).filter((c) => c.items.length);
 const visibleInd = (n) => D.categories.some((c) => c.items.includes(n) && showInd(c.name, n)) || !D.categories.some((c) => c.items.includes(n));
 // Ẩn các khu vực phụ (thẻ hoặc cả nhóm) theo tên trong cấu hình
 function applyHidden(box, tab) {
@@ -337,6 +340,9 @@ const xlShow = (tab, key, group) => {
   const v = VIEW[tab] || {}, o = group ? ((v['Biểu đồ'] || {})[group] || {}) : v;
   return o[key] !== false;
 };
+// thứ tự biểu đồ theo trang quản trị (kéo-thả ở mục Ngành / Cơ cấu); biểu đồ chưa có trong cài đặt giữ thứ tự gốc, xếp sau
+const xlOrder = (tab, list) => { const ks = Object.keys(VIEW[tab] || {}); const at = (c, i) => { const j = ks.indexOf(c.key); return j < 0 ? 1e6 + i : j; };
+  return list.map((c, i) => [at(c, i), c]).sort((a, b) => a[0] - b[0]).map((x) => x[1]); };
 const nm = (n) => (n || '').replace(/ \(%\)/g, '').replace(/\s+/g, ' ').trim();
 // Bố cục do trang quản trị chỉnh: biểu đồ nằm ở nhóm nào, thứ tự ra sao (theo "Biểu đồ" trong config/display.json)
 function xlLayout(tab, detail) {
@@ -365,7 +371,7 @@ function renderNganh() {
   $('ng-sub').textContent = 'Mỗi biểu đồ xếp từ cao xuống thấp · nét đứt: trung bình ngành' + (nShow < XL.codes.length ? ` (tính trên đủ ${XL.codes.length} ${SC.ent})` : ' (theo file dữ liệu)');
   const grid = $('ng-charts'); grid.replaceChildren(); dropCharts('ng-');
   // sổ chọn chỉ số (giống ngành Chứng khoán): "Tất cả" hoặc 1 biểu đồ
-  const list = XL.nganh.filter((c) => xlShow('Ngành', c.key));
+  const list = xlOrder('Ngành', XL.nganh.filter((c) => xlShow('Ngành', c.key)));
   if (st.ngSel && !list.some((c) => c.key === st.ngSel)) st.ngSel = '';
   const sel = $('ng-metric');
   sel.replaceChildren(el('option', { value: '' }, `Tất cả chỉ số (${list.length})`), ...list.map((c) => el('option', { value: c.key }, nm(c.title))));
@@ -383,7 +389,7 @@ function renderCoCau() {
   $('cc-title').textContent = `Cơ cấu theo ${SC.ent} — ${XL.quarterNganh}`;
   $('cc-sub').textContent = 'Biểu đồ chồng theo từng ' + SC.ent + '; biểu đồ tỷ trọng quy về 100%';
   const grid = $('cc-charts'); grid.replaceChildren(); dropCharts('cc-');
-  XL.cocau.filter((c) => xlShow('Cơ cấu', c.key)).forEach((c, i) => {
+  xlOrder('Cơ cấu', XL.cocau.filter((c) => xlShow('Cơ cấu', c.key))).forEach((c, i) => {
     const { cats, arrs } = pickCodes(c.cats, c.series.map((x) => x.v));
     xlDraw(grid, 'cc-' + i, { title: c.title, labels: cats, tall: true, allLabels: true,
       parts: [{ kind: 'bar', grouping: c.grouping, series: c.series.map((x, j) => ({ name: x.name, data: arrs[j], unit: c.unit })) }] });

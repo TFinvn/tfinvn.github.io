@@ -1,9 +1,9 @@
 // Trang quản trị TFin (bản GitHub Pages): bật/tắt biểu đồ, lưu thẳng config/display.json vào kho GitHub
-import { $, el } from './lib/dom.js?v=202612132214';
-import { initPosts, showList, isDirty } from './admin-posts.js?v=202612132214';
-import { initFormulas } from './admin-formulas.js?v=202612132214';
-import { initBctc, renderSaved } from './admin-bctc.js?v=202612132214';
-import { initKafi, loadKafi, kafiDirty } from './admin-kafi.js?v=202612132214';
+import { $, el } from './lib/dom.js?v=202612132256';
+import { initPosts, showList, isDirty } from './admin-posts.js?v=202612132256';
+import { initFormulas } from './admin-formulas.js?v=202612132256';
+import { initBctc, renderSaved } from './admin-bctc.js?v=202612132256';
+import { initKafi, loadKafi, kafiDirty } from './admin-kafi.js?v=202612132256';
 
 const SECTOR_LABEL = { 'ngan-hang': 'Ngân hàng', 'chung-khoan': 'Chứng khoán', 'bat-dong-san': 'Bất động sản', 'san-xuat': 'Sản xuất' };
 const FILE = 'config/display.json';
@@ -134,7 +134,8 @@ function render() {
     const card = el('div', { class: 'card disp-tab' });
     card.appendChild(el('h3', {}, tab));
     const plain = el('div', { class: 'chk-grid' });
-    for (const [k, v] of Object.entries(items)) if (typeof v === 'boolean') plain.appendChild(chk(k, items, k, [curSector, tab, k]));
+    const canOrder = ORDER_TABS.includes(tab); // danh sách biểu đồ có thứ tự trên web: kéo-thả để đổi thứ tự
+    for (const [k, v] of Object.entries(items)) if (typeof v === 'boolean') { const lab = chk(k, items, k, [curSector, tab, k]); if (canOrder) dragFlat(lab, items, k, tab); plain.appendChild(lab); }
     if (plain.children.length) card.appendChild(plain);
     for (const [k, v] of Object.entries(items)) {
       if (typeof v !== 'object' || v === null) continue; // nhóm lồng: "Biểu đồ chỉ số"
@@ -147,6 +148,7 @@ function render() {
         Object.keys(inds).forEach((n) => {
           const lab = chk(short(n), inds, n, [curSector, tab, k, cat, n]);
           if (k === 'Biểu đồ') dragItem(lab, v, cat, n);
+          else if (ORDER_KEYS.includes(k)) dragFlat(lab, inds, n); // chỉ số: đổi thứ tự trong cùng nhóm
           g.appendChild(lab);
         });
         if (k === 'Biểu đồ') dropZone(g, v, cat);
@@ -156,6 +158,25 @@ function render() {
     }
     body.appendChild(card);
   }
+}
+/* ---- kéo-thả đổi thứ tự trong danh sách phẳng (Ngân hàng: Ngành, Cơ cấu) ---- */
+const ORDER_TABS = ['Ngành', 'Cơ cấu'], ORDER_KEYS = ['Chỉ số', 'Biểu đồ chỉ số'];
+let DRAGF = null; // { items, key }
+function dragFlat(lab, items, key) {
+  lab.draggable = true; lab.classList.add('drag');
+  lab.title = 'Kéo để đổi thứ tự hiển thị trên web';
+  lab.addEventListener('dragstart', (e) => { DRAGF = { items, key }; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', key); lab.classList.add('dragging'); });
+  lab.addEventListener('dragend', () => { DRAGF = null; lab.classList.remove('dragging'); document.querySelectorAll('.drop-before').forEach((x) => x.classList.remove('drop-before')); });
+  lab.addEventListener('dragover', (e) => { if (!DRAGF || DRAGF.items !== items) return; e.preventDefault(); lab.classList.add('drop-before'); });
+  lab.addEventListener('dragleave', () => lab.classList.remove('drop-before'));
+  lab.addEventListener('drop', (e) => {
+    if (!DRAGF || DRAGF.items !== items || DRAGF.key === key) return; e.preventDefault(); e.stopPropagation();
+    const mv = DRAGF.key, ent = Object.entries(items).filter(([k]) => k !== mv), val = items[mv];
+    ent.splice(ent.findIndex(([k]) => k === key), 0, [mv, val]); // đặt trước biểu đồ được thả lên
+    for (const k of Object.keys(items)) delete items[k];
+    Object.assign(items, Object.fromEntries(ent));
+    render(); updateBar();
+  });
 }
 /* ---- kéo-thả biểu đồ giữa các nhóm / đổi thứ tự (chỉ mục "Biểu đồ") ---- */
 let DRAG = null; // { grp, cat, key }
@@ -202,7 +223,12 @@ function layoutChanges(a, b) {
           const sa = Object.keys(x[k][c] || {}).filter((kk) => wb[kk] === c), sb = Object.keys(((y || {})[k] || {})[c] || {}).filter((kk) => wa[kk] === c);
           if (sa.join('|') !== sb.join('|')) n++;
         }
-      } else if (typeof x[k] === 'object' && x[k]) walk(x[k], (y || {})[k]);
+      } else if (typeof x[k] === 'object' && x[k]) {
+        // danh sách bật/tắt bị đổi thứ tự (kéo-thả) cũng tính là 1 thay đổi
+        const ka = Object.keys(x[k]).filter((kk) => typeof x[k][kk] === 'boolean'), yk = (y || {})[k] || {}, kb = Object.keys(yk).filter((kk) => ka.includes(kk));
+        if (ka.length > 1 && ka.filter((kk) => kb.includes(kk)).join('|') !== kb.join('|')) n++;
+        walk(x[k], yk);
+      }
     }
   };
   walk(a, b); return n;

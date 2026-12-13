@@ -1,7 +1,7 @@
 {
   "title": "Giá hàng hóa",
   "intro": "Giá cập nhật mỗi khi mở trang. Bấm vào từng ô để xem biểu đồ lịch sử.",
-  "source": "Nguồn dữ liệu: WiChart. Giá cập nhật theo ngày, ngày cập nhật ghi trên từng ô. Dầu Brent, Baltic Dry Index: Investing.com.",
+  "source": "Nguồn dữ liệu: WiChart. Giá cập nhật theo ngày, ngày cập nhật ghi trên từng ô. Dầu Brent, khí thiên nhiên, Baltic Dry Index: Investing.com.",
   "groups": [
     {
       "name": "Vàng & năng lượng",
@@ -28,8 +28,10 @@
           "unit": "USD/thùng"
         },
         {
-          "code": "than_newcastle",
-          "name": "Than đá Newcastle"
+          "code": "khi_tu_nhien",
+          "name": "Khí thiên nhiên",
+          "inv": "8862",
+          "unit": "USD/MMBtu"
         }
       ]
     },

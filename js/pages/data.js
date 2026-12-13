@@ -1,12 +1,12 @@
 // Mục SỐ LIỆU: /so-lieu/<ngành>/<tong-quan|chi-tiet|so-sanh>
-import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612102153';
-import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612102153';
-import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612102153';
-import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612102153';
-import { navigate, setUrl, link } from '../router.js?v=202612102153';
-import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612102153';
+import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612131051';
+import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612131051';
+import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612131051';
+import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612131051';
+import { navigate, setUrl, link } from '../router.js?v=202612131051';
+import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612131051';
 
-export const TABS = [['tong-quan', 'Tổng quan'], ['chi-tiet', 'Chi tiết'], ['so-sanh', 'So sánh']];
+export const TABS = [['tong-quan', 'Ngành'], ['chi-tiet', 'Chi tiết'], ['so-sanh', 'So sánh']];
 const cache = {}, ST = {};
 let D, SC, st, XL = null, CFG = null, VIEW = {}, tabs = TABS;
 
@@ -43,7 +43,8 @@ const TEMPLATE = `
   </section>
   <section id="p-nganh" class="hidden">
     <div class="filters"><span class="flabel">Kỳ</span><div class="seg" id="ng-freq"><button data-v="Q">Theo quý</button><button data-v="Y">Theo năm</button></div></div>
-    <div class="page-h"><div><h2 id="ng-title"></h2><p id="ng-sub"></p></div></div>
+    <div class="page-h"><div><h2 id="ng-title"></h2><p id="ng-sub"></p></div>
+      <select id="ng-metric" aria-label="Chọn chỉ số"></select></div>
     <div class="grid g2" id="ng-charts"></div>
   </section>
   <section id="p-co-cau" class="hidden">
@@ -210,7 +211,7 @@ function renderOverview() {
   $('card-rank').classList.toggle('hidden', !show('Tổng quan', 'Xếp hạng theo chỉ số'));
   $('card-ovc').classList.toggle('hidden', !SC.ovChart || !show('Tổng quan', 'Biểu đồ tổng theo quý')); // bỏ biểu đồ cộng toàn ngành: dữ liệu không đại diện ngành
   document.querySelector('.ov-main').classList.toggle('g2', !$('card-ovc').classList.contains('hidden'));
-  $('ov-table-block').classList.toggle('hidden', !show('Tổng quan', 'Bảng chỉ số'));
+  $('ov-table-block').classList.toggle('hidden', !!SC.noOvTable || !show('Tổng quan', 'Bảng chỉ số')); // BĐS: bỏ hẳn bảng chỉ số
   document.querySelector('.ov-main').classList.toggle('hidden', $('card-rank').classList.contains('hidden') && $('card-ovc').classList.contains('hidden'));
   $('ov-kpis').replaceChildren(...SC.ovKpis.map((k) => {
     if (k.sum) {
@@ -247,6 +248,7 @@ function renderOverview() {
 
   if (SC.overviewExtras) { SC.overviewExtras($('ov-extras'), D, showCode); applyHidden($('ov-extras'), 'Tổng quan'); }
 
+  if (SC.noOvTable) return;
   $('ov-table-title').textContent = `Bảng chỉ số ${D.entities.filter((e) => showCode(e.code)).length} ${SC.ent}`;
   const segs = [...new Set(D.entities.map((b) => b.segment).filter(Boolean))];
   $('seg-row').classList.toggle('hidden', !segs.length);
@@ -338,10 +340,17 @@ function renderNganh() {
   segControl($('ng-freq'), st.ngFreq, (v) => { st.ngFreq = v; renderNganh(); });
   const yr = st.ngFreq === 'Y';
   const nShow = XL.codes.filter(showCode).length;
-  $('ng-title').textContent = `So sánh ${nShow} ${SC.ent} — ${yr ? 'Năm ' + XL.yearNganh : XL.quarterNganh}`;
+  $('ng-title').textContent = `Tổng quan ${nShow} ${SC.ent} — ${yr ? 'Năm ' + XL.yearNganh : XL.quarterNganh}`;
   $('ng-sub').textContent = 'Mỗi biểu đồ xếp từ cao xuống thấp · nét đứt: trung bình ngành' + (nShow < XL.codes.length ? ` (tính trên đủ ${XL.codes.length} ${SC.ent})` : ' (theo file dữ liệu)');
   const grid = $('ng-charts'); grid.replaceChildren(); dropCharts('ng-');
-  XL.nganh.filter((c) => xlShow('Ngành', c.key)).map((c) => (yr && c.y ? { ...c, ...c.y } : c)).forEach((c, i) => {
+  // sổ chọn chỉ số (giống ngành Chứng khoán): "Tất cả" hoặc 1 biểu đồ
+  const list = XL.nganh.filter((c) => xlShow('Ngành', c.key));
+  if (st.ngSel && !list.some((c) => c.key === st.ngSel)) st.ngSel = '';
+  const sel = $('ng-metric');
+  sel.replaceChildren(el('option', { value: '' }, `Tất cả chỉ số (${list.length})`), ...list.map((c) => el('option', { value: c.key }, nm(c.title))));
+  sel.value = st.ngSel || ''; sel.onchange = () => { st.ngSel = sel.value; renderNganh(); };
+  grid.classList.toggle('g2', !st.ngSel);
+  list.filter((c) => !st.ngSel || c.key === st.ngSel).map((c) => (yr && c.y ? { ...c, ...c.y } : c)).forEach((c, i) => {
     const { cats, arrs: [v] } = pickCodes(c.cats, [c.v]);
     const parts = [{ kind: 'bar', grouping: 'clustered', series: [{ name: nm(c.sub), data: v, unit: c.unit }] }];
     if (c.tb != null && !SC.noTB) parts.push({ kind: 'line', series: [{ name: 'TB ngành', data: cats.map(() => c.tb), unit: c.unit, tb: true }] });
@@ -433,6 +442,27 @@ function drawKpi(grid, code, group) {
   });
 }
 
+// Tăng trưởng huy động / tín dụng: thay đường % trong file bằng 2 đường tự tính YoY và YTD (bấm chú thích để bật/tắt)
+const GROW = [{ title: 'Tăng trưởng huy động', bars: [67, 68, 69] }, { title: 'Tăng trưởng tín dụng', bars: [76, 77] }];
+function growLines(c, parts, code, yr, k) {
+  const g = GROW.find((x) => x.title === c.title && c.parts.some((p) => p.kind === 'bar' && x.bars.every((r) => p.series.some((s) => s.row === r))));
+  if (!g) return;
+  const full = (row) => { const r = XL.rows[row], d = yr ? r.y : r.v; return d[code] || d['*'] || []; };
+  const ser = g.bars.map(full), n = Math.max(...ser.map((a) => a.length));
+  const tot = Array.from({ length: n }, (_, i) => (ser.every((a) => a[i] == null) ? null : ser.reduce((x, a) => x + (a[i] || 0), 0)));
+  const off = (L, j) => (j >= 0 && L[j] ? 1 : 0);
+  const gr = (a, b) => (a == null || !b ? null : a / b - 1);
+  const lab = yr ? XL.years.map(String) : XL.quarters, sh = lab.length - n; // số liệu canh phải theo nhãn kỳ
+  const yoy = tot.map((v, i) => gr(v, tot[i - (yr ? 1 : 4)]));
+  const ytd = yr ? null : tot.map((v, i) => { const q = lab[i + sh] || '', y = +q.slice(3); const j = lab.indexOf('Q4/' + (y - 1)) - sh; return off(lab, j + sh) ? gr(v, tot[j]) : null; });
+  const line = parts.find((p) => p.kind === 'line');
+  // ngành NH báo tăng trưởng từ đầu năm: YTD là đường chính; YoY mặc định ẩn, bấm chú thích để bật
+  const S = [];
+  if (ytd) S.push({ name: 'Tăng trưởng YTD (%)', data: ytd.slice(-k), unit: '%', toggle: true });
+  S.push({ name: 'Tăng trưởng YoY (%)', data: yoy.slice(-k), unit: '%', toggle: true, defHidden: !!ytd });
+  if (line) line.series = S; else parts.push({ kind: 'line', grouping: 'standard', sec: false, series: S });
+}
+
 function renderDetailXL(code) {
   if (kpiNeedsLoad(code)) { ensureKpi(code).then(() => { if (st.ent === code) renderDetail(); }); }
   const order = D.categories.map((c) => c.name);
@@ -461,6 +491,7 @@ function renderDetailXL(code) {
       series: p.series.filter((x) => !noTB(x)).map((x) => ({ name: x.tb ? 'TB ngành' : nm(x.name), data: val(x.row), unit: XL.rows[x.row].unit, tb: x.tb })) }))
       .filter((p) => p.series.length);
     if (!parts.length) return;
+    growLines(c, parts, code, yr, k);
     const s0 = trimLabels(Q.slice(-k), parts.flatMap((p) => p.series.filter((x) => !x.tb).map((x) => x.data)));
     parts.forEach((p) => p.series.forEach((x) => { x.data = x.data.slice(s0); }));
     xlDraw(grid, 'bc-' + i, { title: c.title, labels: Q.slice(-k).slice(s0), parts });

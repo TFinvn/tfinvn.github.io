@@ -1,9 +1,9 @@
 // Cấu hình ngành Bất động sản
 
 export default {
-  cmpAll: true, slug: 'bat-dong-san', key: 'realestate', label: 'Bất động sản', title: 'Toàn cảnh ngành Bất động sản', ent: 'doanh nghiệp',
+  cmpAll: true, noOvTable: true, slug: 'bat-dong-san', key: 'realestate', label: 'Bất động sản', title: 'Toàn cảnh ngành Bất động sản', ent: 'doanh nghiệp',
   refLabel: 'Trung vị ngành',
-  tabs: [['tong-quan', 'Tổng quan'], ['chi-tiet', 'Chi tiết'], ['bctc', 'Báo cáo tài chính'], ['so-sanh', 'So sánh']],
+  tabs: [['tong-quan', 'Ngành'], ['chi-tiet', 'Chi tiết'], ['bctc', 'Báo cáo tài chính'], ['so-sanh', 'So sánh']],
   bctc: 'realestate_bctc', // biểu đồ theo File Sản xuất cho 15 mã BĐS
   note: 'Đường so sánh là trung vị của các doanh nghiệp (tránh bị doanh nghiệp quy mô lớn kéo lệch). ROE, ROA chỉ có theo năm. Số liệu tính từ BCTC.',
   def: 'NLG', cmp: ['NLG', 'KDH', 'DXG'], cmpMetric: 'Tổng nợ vay/VCSH', rank: 'Người mua trả tiền trước',

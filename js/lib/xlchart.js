@@ -1,6 +1,6 @@
 // Vẽ biểu đồ theo định nghĩa lấy từ file Excel: cột / đường / vùng; cụm, chồng, chồng 100%; 2 trục khi khác đơn vị.
-import { fmt } from './format.js?v=202612102153';
-import { C, draw, chartCard, axisOpts, xCat, legendItem } from './charts.js?v=202612102153';
+import { fmt } from './format.js?v=202612131051';
+import { C, draw, charts, chartCard, axisOpts, xCat, legendItem } from './charts.js?v=202612131051';
 
 // Bảng màu cố định (đủ cho 16 mã) — mã nào cũng giữ một màu
 export const PAL = [...C.s, '#5B6B82', '#D4A017', '#2E7D5B', '#B03A6F', '#6C8EBF', '#8C6D46', '#3B3F8F', '#7FA36B', '#C0504D', '#4BACC6'];
@@ -46,7 +46,7 @@ export function xlDraw(grid, id, spec) {
     p.series.forEach((s, si) => {
       const color = s.color;
       const yAxisID = onLeft(p, s) ? 'y' : 'y1';
-      const base = { label: s.name, data: s.data, unit: s.unit, raw: s.raw, rawUnit: s.rawUnit, yAxisID };
+      const base = { label: s.name, data: s.data, unit: s.unit, raw: s.raw, rawUnit: s.rawUnit, yAxisID, toggle: s.toggle, hidden: !!s.toggle && ((spec.title + '|' + s.name) in VIS ? !VIS[spec.title + '|' + s.name] : !!s.defHidden) };
       if (p.kind === 'bar') {
         sets.push({ ...base, type: 'bar', backgroundColor: color, hoverBackgroundColor: alpha(color, 0.8), borderRadius: stacked ? 0 : 3,
           borderWidth: stacked ? { top: 1 } : 0, borderColor: C.surface, maxBarThickness: 30, categoryPercentage: 0.8, barPercentage: 0.9,
@@ -100,8 +100,17 @@ export function xlDraw(grid, id, spec) {
       } } } },
     },
   }, { head, rows });
+  // đường có toggle (vd. tăng trưởng YoY / YTD): bấm chú thích để bật/tắt, nhớ trong phiên
+  const lgs = card.querySelectorAll('.legend > *'), ch = charts[id];
+  sets.forEach((d, i) => {
+    const it = lgs[i]; if (!d.toggle || !it || !ch) return;
+    it.style.cursor = 'pointer'; it.title = 'Bấm để bật/tắt'; it.style.opacity = d.hidden ? 0.35 : 1;
+    it.onclick = () => { const key = spec.title + '|' + d.label, vis = ch.isDatasetVisible(i); ch.setDatasetVisibility(i, !vis); ch.update();
+      VIS[key] = !vis; it.style.opacity = vis ? 0.35 : 1; };
+  });
   return true;
 }
+const VIS = {}; // bật/tắt đường do người xem chọn trong phiên (ghi đè mặc định)
 
 // Cắt các kỳ đầu không có số liệu
 export function trimLabels(labels, arrays) {

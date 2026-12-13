@@ -1,10 +1,10 @@
 // Mục SỐ LIỆU: /so-lieu/<ngành>/<tong-quan|chi-tiet|so-sanh>
-import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612132208';
-import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612132208';
-import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612132208';
-import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612132208';
-import { navigate, setUrl, link } from '../router.js?v=202612132208';
-import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612132208';
+import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612132214';
+import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612132214';
+import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612132214';
+import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612132214';
+import { navigate, setUrl, link } from '../router.js?v=202612132214';
+import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612132214';
 
 export const TABS = [['tong-quan', 'Ngành'], ['chi-tiet', 'Chi tiết'], ['so-sanh', 'So sánh']];
 const cache = {}, ST = {};
@@ -204,7 +204,7 @@ function sbSearch() {
   const dl = el('datalist', { id: 'sb-codes' });
   dl.replaceChildren(...D.entities.map((e) => el('option', { value: e.code }, e.name || '')));
   const msg = el('span', { class: 'code-msg' });
-  const inp = el('input', { type: 'text', class: 'code-input', list: 'sb-codes', placeholder: 'Nhập mã, vd: ' + (codes[0] || 'HPG'), maxlength: '6', autocomplete: 'off', spellcheck: 'false', 'aria-label': 'Nhập mã cổ phiếu để xem chi tiết' });
+  const inp = el('input', { type: 'text', class: 'code-input', list: 'sb-codes', placeholder: 'Nhập mã, ví dụ: ' + (codes[0] || 'HPG'), maxlength: '6', autocomplete: 'off', spellcheck: 'false', 'aria-label': 'Nhập mã cổ phiếu để xem chi tiết' });
   const go = (final) => {
     const v = inp.value.trim().toUpperCase(); msg.textContent = '';
     if (!v) return;
@@ -565,7 +565,7 @@ function codeSearch(box, codes, code, pick) {
   let inp = box.querySelector('input');
   if (!inp) {
     const msg = el('span', { class: 'code-msg' });
-    inp = el('input', { type: 'text', class: 'code-input', placeholder: 'Nhập mã cổ phiếu, vd: HPG', maxlength: '6', autocomplete: 'off', spellcheck: 'false', 'aria-label': 'Mã cổ phiếu' });
+    inp = el('input', { type: 'text', class: 'code-input', placeholder: 'Nhập mã cổ phiếu, ví dụ: HPG', maxlength: '6', autocomplete: 'off', spellcheck: 'false', 'aria-label': 'Mã cổ phiếu' });
     const go = (final) => {
       const v = inp.value.trim().toUpperCase(); msg.textContent = '';
       if (!v) return;

@@ -1,6 +1,6 @@
 // Mục "Cập nhật BCTC": thả file *_BCTC_*.xlsx tải từ Vietcap -> tính lại trên trình duyệt (Pyodide + công thức file Excel)
 // -> xem trước -> đẩy tất cả file dữ liệu lên GitHub trong 1 lần commit.
-import { $, el } from './lib/dom.js?v=202612132208';
+import { $, el } from './lib/dom.js?v=202612132214';
 
 const ENGINE = ['xleval.py', 'xlcalc.py', 'dlc_calc.py', 'yearly.py', 'vietcap_fill.py', 'production.py', 'update.py', 'realestate.py', 'fin.py', 'admin_api.py'];
 const DATA = ['data/engine/production_model.json', 'data/engine/bank_model.json', 'data/engine/securities_model.json',
@@ -190,7 +190,7 @@ async function addFiles(list) {
       if (isBctc(vc)) f.vc = vc;
       else if ((f.kpi = parseKpi(vc))) { /* file KPI riêng */ }
       else f.err = 'Không phải file BCTC Vietcap, cũng không phải file KPI riêng (sheet Data: hàng 1 năm, hàng 2 tháng/quý)';
-      if (!code) f.err = 'Không đọc được mã từ tên file (cần bắt đầu bằng mã, vd. MWG_….xlsx)';
+      if (!code) f.err = 'Không đọc được mã từ tên file (cần bắt đầu bằng mã, ví dụ MWG_….xlsx)';
     } catch (e) { f.err = e.message; }
     FILES = FILES.filter((x) => !(x.code === code && !!x.kpi === !!f.kpi)); FILES.push(f);
   }

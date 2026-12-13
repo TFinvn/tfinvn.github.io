@@ -1,6 +1,6 @@
 // CHART: biểu đồ giá cổ phiếu (nến + MA + RSI/MACD + P/E, P/B) và thông tin mã.
 // Giá & P/E, P/B: VNDirect (gọi thẳng từ trình duyệt). Khuyến nghị CTCK: Simplize. Thư viện vẽ: TradingView Lightweight Charts (vendor/).
-import { el } from '../lib/dom.js?v=202612132208';
+import { el } from '../lib/dom.js?v=202612132214';
 
 const PRICE = 'https://dchart-api.vndirect.com.vn/dchart/history';
 const FINFO = 'https://api-finfo.vndirect.com.vn/v4';
@@ -176,7 +176,7 @@ export async function render(root, { query }) {
   root.innerHTML = '';
   const main = h('main', { class: 'ch-page' });
   root.appendChild(main);
-  const search = h('input', { class: 'ch-search', placeholder: 'Nhập mã, vd. FPT, VNINDEX', value: code0, list: 'ch-codes', 'aria-label': 'Mã cổ phiếu', autocomplete: 'off' });
+  const search = h('input', { class: 'ch-search', placeholder: 'Nhập mã, ví dụ: FPT, VNINDEX', value: code0, list: 'ch-codes', 'aria-label': 'Mã cổ phiếu', autocomplete: 'off' });
   const dl = h('datalist', { id: 'ch-codes' });
   const head = h('div', { class: 'ch-top' }, h('h1', {}, 'Chart'), search, dl);
   const tools = h('div', { class: 'ch-tools' });

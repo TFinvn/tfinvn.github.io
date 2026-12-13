@@ -1,7 +1,7 @@
 // HÀNG HÓA: giá lấy trực tiếp từ WiChart mỗi lần mở trang; danh sách mặt hàng ở content/commodities.json
-import { el, getJSON } from '../lib/dom.js?v=202612131051';
-import { C, draw, chartCard, lineDs, xCat, legendItem, dropCharts } from '../lib/charts.js?v=202612131051';
-import { PAL } from '../lib/xlchart.js?v=202612131051';
+import { el, getJSON } from '../lib/dom.js?v=202612132159';
+import { C, draw, chartCard, lineDs, xCat, legendItem, dropCharts } from '../lib/charts.js?v=202612132159';
+import { PAL } from '../lib/xlchart.js?v=202612132159';
 
 const API = 'https://api.wichart.vn/vietnambiz/vi-mo?key=hanghoa&name=';
 const cache = {}; // giữ dữ liệu trong phiên, chuyển trang không tải lại
@@ -11,7 +11,15 @@ const num = (v) => (v == null ? '–' : nfd(Math.abs(v) < 100 ? 2 : 0).format(v)
 const dmy = (t) => { const d = new Date(t + 7 * 3600e3); return `${String(d.getUTCDate()).padStart(2, '0')}/${String(d.getUTCMonth() + 1).padStart(2, '0')}/${d.getUTCFullYear()}`; };
 const RANGES = [['3T', 92], ['6T', 183], ['1N', 366], ['Tất cả', 1e9]];
 
+const INV = 'https://api.investing.com/api/financialdata/'; // mặt hàng có "inv": giá đóng cửa ngày từ Investing (vd. Baltic Dry Index)
 async function load(item) {
+  if (!cache[item.code] && item.inv) {
+    cache[item.code] = fetch(`${INV}${item.inv}/historical/chart/?period=MAX&interval=P1D&pointscount=120`).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then((j) => {
+        const data = (j.data || []).filter((p) => p[4] != null).map((p) => [p[0], p[4]]).sort((a, b) => a[0] - b[0]);
+        return { title: item.name, updated: data.length ? dmy(data[data.length - 1][0]) : '', series: data.length ? [{ name: item.name, unit: item.unit || '', data }] : [] };
+      });
+  }
   if (!cache[item.code]) {
     cache[item.code] = fetch(API + item.code).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((j) => {
       const c = j.chart || {};

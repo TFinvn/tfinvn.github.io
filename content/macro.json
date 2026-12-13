@@ -1,0 +1,163 @@
+{
+  "title": "Vĩ mô Việt Nam",
+  "intro": "Số liệu cập nhật mỗi khi mở trang. Bấm vào từng ô để xem biểu đồ lịch sử.",
+  "source": "Nguồn dữ liệu: WiChart (tổng hợp từ Cục Thống kê, Ngân hàng Nhà nước, Bộ Tài chính). Kỳ số liệu ghi trên từng ô.",
+  "groups": [
+    {
+      "name": "",
+      "items": [
+        {
+          "code": "gdp",
+          "name": "GDP",
+          "main": 2,
+          "scale": 1000,
+          "unit": "nghìn tỷ đồng",
+          "series": [
+            "GDP giá hiện hành",
+            "GDP giá so sánh",
+            "Tăng trưởng GDP"
+          ]
+        },
+        {
+          "code": "iip",
+          "name": "IIP",
+          "series": [
+            "Tăng trưởng sản xuất công nghiệp"
+          ]
+        },
+        {
+          "code": "pmi",
+          "name": "PMI",
+          "unit": "điểm"
+        },
+        {
+          "code": "hhdv",
+          "name": "Tổng mức bán lẻ hàng hóa và dịch vụ",
+          "main": 1,
+          "scale": 1000,
+          "unit": "nghìn tỷ đồng"
+        },
+        {
+          "code": "tn",
+          "name": "Thất nghiệp",
+          "pct": true
+        },
+        {
+          "code": "vdtptxh",
+          "name": "Vốn đầu tư phát triển xã hội",
+          "main": 1,
+          "unit": "nghìn tỷ đồng"
+        },
+        {
+          "code": "vdtnsnn",
+          "name": "Vốn đầu tư từ ngân sách nhà nước",
+          "main": 1,
+          "scale": 1000,
+          "unit": "nghìn tỷ đồng"
+        },
+        {
+          "code": "fdi",
+          "name": "FDI",
+          "main": 1
+        },
+        {
+          "code": "cctm",
+          "name": "Cán cân thương mại",
+          "main": 2,
+          "diff": true
+        },
+        {
+          "code": "cpi",
+          "name": "CPI",
+          "pct": true,
+          "series": [
+            "Lạm phát CPI (so cùng kỳ)"
+          ]
+        },
+        {
+          "code": "ctt",
+          "name": "Cung tiền tệ",
+          "scale": 1000,
+          "unit": "nghìn tỷ đồng"
+        },
+        {
+          "code": "hd",
+          "name": "Tổng tiền gửi trong nền kinh tế",
+          "scale": 1000,
+          "unit": "nghìn tỷ đồng"
+        },
+        {
+          "code": "td",
+          "name": "Tổng tín dụng trong nền kinh tế",
+          "scale": 1000,
+          "unit": "nghìn tỷ đồng",
+          "series": [
+            "Tổng tín dụng",
+            "Tăng trưởng"
+          ]
+        },
+        {
+          "code": "nvttm",
+          "name": "OMO",
+          "main": 2,
+          "unit": "tỷ đồng",
+          "diff": true,
+          "series": [
+            "Ròng tín phiếu NHNN",
+            "Ròng OMO",
+            "Bơm/hút ròng của NHNN"
+          ]
+        },
+        {
+          "code": "lslnh",
+          "name": "Lãi suất liên ngân hàng",
+          "pct": true,
+          "series": [
+            "Qua đêm",
+            "Kỳ hạn 1 tuần",
+            "Kỳ hạn 2 tuần"
+          ]
+        },
+        {
+          "code": "lshd",
+          "name": "Lãi suất huy động",
+          "main": 2,
+          "pct": true,
+          "series": [
+            "Kỳ hạn 1-3 tháng (NHTM lớn)",
+            "Kỳ hạn 6-9 tháng (NHTM lớn)",
+            "Kỳ hạn 13 tháng (NHTM lớn)"
+          ]
+        },
+        {
+          "code": "dhtg",
+          "name": "Tỷ giá",
+          "unit": "đồng/USD"
+        },
+        {
+          "code": "dtnh",
+          "name": "Dự trữ ngoại hối"
+        },
+        {
+          "code": "cctt",
+          "name": "Cán cân thanh toán",
+          "diff": true
+        },
+        {
+          "code": "tcns",
+          "name": "Ngân sách nhà nước",
+          "main": 2,
+          "scale": 1000,
+          "unit": "nghìn tỷ đồng",
+          "diff": true
+        },
+        {
+          "code": "ncp",
+          "name": "Nợ công",
+          "scale": 1000,
+          "unit": "nghìn tỷ đồng"
+        }
+      ]
+    }
+  ]
+}

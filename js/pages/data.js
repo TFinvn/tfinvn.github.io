@@ -1,11 +1,11 @@
 // Mục SỐ LIỆU: /so-lieu/<ngành>/<tong-quan|chi-tiet|so-sanh>
-import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612152226';
-import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612152226';
-import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612152226';
-import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612152226';
-import { navigate, setUrl, link } from '../router.js?v=202612152226';
-import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612152226';
-import { withAbbr } from '../lib/abbr.js?v=202612152226';
+import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612152243';
+import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612152243';
+import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612152243';
+import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612152243';
+import { navigate, setUrl, link } from '../router.js?v=202612152243';
+import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612152243';
+import { withAbbr } from '../lib/abbr.js?v=202612152243';
 
 export const TABS = [['tong-quan', 'Ngành'], ['chi-tiet', 'Chi tiết'], ['so-sanh', 'So sánh']];
 const cache = {}, ST = {};
@@ -571,14 +571,36 @@ function renderXepHang() {
   const grid = $('rk-charts'); grid.replaceChildren(); dropCharts('rk-');
   // sổ chọn chỉ số (giống ngành Chứng khoán): "Tất cả" hoặc 1 biểu đồ
   const RK = VIEW['Xếp hạng'] ? 'Xếp hạng' : 'Ngành'; // bật/tắt, thứ tự riêng cho phần xếp hạng (Admin › Xếp hạng)
-  const list = xlOrder(RK, XL.nganh.filter((c) => xlShow(RK, c.key)));
+  // gộp các chỉ số cộng dồn được thành cột chồng; bỏ 4 chỉ số kỳ hạn cho vay (đã có ở tab Cơ cấu)
+  const RK_DROP = ['Cho vay Ngắn hạn', 'Cho vay Trung hạn', 'Cho vay Dài hạn', 'Cho vay Trung và Dài hạn'];
+  const RK_STACK = [{ key: 'Nợ xấu và nợ nhóm 2', of: ['Tỷ lệ nợ xấu', 'Nợ nhóm 2'], sub: 'Nợ nhóm 2–5 trên dư nợ cho vay · xếp theo tổng' },
+    { key: 'CIR và chi phí dự phòng / TOI', of: ['Tỷ lệ chi phí trên doanh thu', 'Chi phí dự phòng / Thu nhập hoạt động'], sub: 'Phần thu nhập hoạt động bị chi phí và dự phòng lấy đi · xếp theo tổng' }];
+  const byK = Object.fromEntries(XL.nganh.map((c) => [c.key, c]));
+  const items = []; XL.nganh.forEach((c) => {
+    if (RK_DROP.includes(c.key)) return;
+    const g = RK_STACK.find((x) => x.of.includes(c.key));
+    if (!g) items.push(c); else if (!items.some((x) => x.key === g.key)) items.push({ key: g.key, title: g.key, stack: g });
+  });
+  const list = xlOrder(RK, items.filter((c) => xlShow(RK, c.key)));
   if (st.rkSel && !list.some((c) => c.key === st.rkSel)) st.rkSel = '';
   const sel = $('rk-metric');
-  sel.replaceChildren(el('option', { value: '' }, `Tất cả chỉ số (${list.length})`), ...list.map((c) => el('option', { value: c.key }, withAbbr(nm(c.title)))));
+  sel.replaceChildren(el('option', { value: '' }, `Tất cả chỉ số (${list.length})`), ...list.map((c) => el('option', { value: c.key }, c.stack ? c.title : withAbbr(nm(c.title)))));
   sel.value = st.rkSel || ''; sel.onchange = () => { st.rkSel = sel.value; renderCompare(); };
   grid.classList.toggle('g2', !st.rkSel);
 
-  list.filter((c) => !st.rkSel || c.key === st.rkSel).map((c) => (yr && c.y ? { ...c, ...c.y } : c)).forEach((c, i) => {
+  list.filter((c) => !st.rkSel || c.key === st.rkSel).forEach((c0, i) => {
+    if (c0.stack) { // cột chồng: giá trị từng mã của các chỉ số thành phần, xếp theo tổng
+      const ms = c0.stack.of.map((k) => byK[k]).filter(Boolean).map((m) => (yr && m.y ? { ...m, ...m.y } : m));
+      const val = ms.map((m) => Object.fromEntries(m.cats.map((k, j) => [k, m.v[j]])));
+      const codes = [...new Set(ms.flatMap((m) => m.cats))].sort((a, b) => val.reduce((t, o) => t + (o[b] || 0), 0) - val.reduce((t, o) => t + (o[a] || 0), 0));
+      const { cats, arrs } = pickCodes(codes, val.map((o) => codes.map((k) => o[k] ?? null)));
+      const parts = [{ kind: 'bar', grouping: 'stacked', series: ms.map((m, j) => ({ name: nm(m.sub), data: arrs[j], unit: '%' })) }];
+      const tbs = ms.map((m) => { const tw = tbW(m.sub, yr); return tw ? tw[tw.length - 1] : m.tb; });
+      if (tbs.every((x) => x != null) && !SC.noTB) parts.push({ kind: 'line', series: [{ name: 'TB ngành (tổng)', data: cats.map(() => tbs.reduce((a, b) => a + b, 0)), unit: '%', tb: true }] });
+      xlDraw(grid, 'rk-' + i, { title: c0.title, sub: c0.stack.sub, labels: cats, parts, allLabels: true });
+      return;
+    }
+    const c = yr && c0.y ? { ...c0, ...c0.y } : c0;
     const { cats, arrs: [v] } = pickCodes(c.cats, [c.v]);
     const parts = [{ kind: 'bar', grouping: 'clustered', series: [{ name: nm(c.sub), data: v, unit: c.unit }] }];
     const tw = tbW(c.sub, yr), tbv = tw ? tw[tw.length - 1] : c.tb;

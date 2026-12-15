@@ -1,10 +1,10 @@
 // Mục SỐ LIỆU: /so-lieu/<ngành>/<tong-quan|chi-tiet|so-sanh>
-import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612152132';
-import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612152132';
-import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612152132';
-import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612152132';
-import { navigate, setUrl, link } from '../router.js?v=202612152132';
-import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612152132';
+import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612152148';
+import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612152148';
+import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612152148';
+import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612152148';
+import { navigate, setUrl, link } from '../router.js?v=202612152148';
+import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612152148';
 
 export const TABS = [['tong-quan', 'Ngành'], ['chi-tiet', 'Chi tiết'], ['so-sanh', 'So sánh']];
 const cache = {}, ST = {};
@@ -44,6 +44,7 @@ const TEMPLATE = `
   </section>
   <section id="p-nganh" class="hidden">
     <div class="filters"><span class="flabel">Kỳ</span><div class="seg" id="ng-freq"><button data-v="Q">Theo quý</button><button data-v="Y">Theo năm</button></div></div>
+    <div class="filters hidden" id="ng-range-row"><span class="flabel">Khoảng</span><div class="seg" id="ng-range"><button data-v="3">3 năm</button><button data-v="5">5 năm</button><button data-v="99">Tất cả</button></div></div>
     <div class="page-h"><div><h2 id="ng-title"></h2><p id="ng-sub"></p></div>
       <select id="ng-metric" aria-label="Chọn chỉ số"></select></div>
     <div class="grid g2" id="ng-charts"></div>
@@ -359,7 +360,13 @@ function renderNganh() {
   sel.replaceChildren(el('option', { value: '' }, `Tất cả chỉ số (${all.length})`), ...[grp('Chỉ tiêu chính', all.filter(isTn)), grp('Các chỉ số khác', all.filter((c) => !isTn(c)))].filter((g) => g.children.length));
   sel.value = st.ngSel || ''; sel.onchange = () => { st.ngSel = sel.value; renderNganh(); };
   grid.classList.toggle('g2', !st.ngSel);
-  all.filter((c) => !st.ngSel || c.key === st.ngSel).forEach((c, i) => xlDraw(grid, 'ng-' + i, { title: c.title.replace('Toàn ngành · ', ''), sub: c.sub, labels: T.q, parts: c.parts }));
+  // khoảng hiển thị: mặc định 3 năm (12 quý gần nhất); tăng trưởng đã tính trên đủ dữ liệu rồi mới cắt
+  $('ng-range-row').classList.remove('hidden');
+  if (!st.ngRange) st.ngRange = 3;
+  segControl($('ng-range'), st.ngRange, (v) => { st.ngRange = +v; renderNganh(); });
+  const k = Math.min(T.q.length, st.ngRange * 4), cut = (a) => a.slice(-k);
+  all.filter((c) => !st.ngSel || c.key === st.ngSel).forEach((c, i) => xlDraw(grid, 'ng-' + i, { title: c.title.replace('Toàn ngành · ', ''), sub: c.sub, labels: cut(T.q),
+    parts: c.parts.map((p) => ({ ...p, series: p.series.map((x) => ({ ...x, data: cut(x.data) })) })) }));
 }
 
 function renderRank() {

@@ -1,6 +1,6 @@
 // Nền tảng biểu đồ dùng chung: màu, plugin (crosshair, đường TB, watermark), thẻ biểu đồ, xem bảng
-import { el, $, buildTable } from './dom.js?v=202612152148';
-import { fmt, fmtAxis } from './format.js?v=202612152148';
+import { el, $, buildTable } from './dom.js?v=202612152201';
+import { fmt, fmtAxis } from './format.js?v=202612152201';
 
 const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 export const C = {
@@ -149,7 +149,8 @@ function openZoom(id) {
   const ov = el('div', { class: 'zoom-ov', id: 'chart-zoom' }), box = el('div', { class: 'zoom-box' });
   const bar = el('div', { class: 'zoom-bar' });
   const dl = el('button', { class: 'zoom-btn' }, 'Tải ảnh (PNG)'), x = el('button', { class: 'zoom-x', 'aria-label': 'Đóng' }, '×');
-  bar.append(dl, x);
+  const cp = el('button', { class: 'zoom-btn ghost' }, 'Sao chép ảnh');
+  bar.append(cp, dl, x);
   const cv = el('canvas'), wrap = el('div', { class: 'zoom-chart' }); wrap.appendChild(cv);
   box.append(bar, wrap); ov.appendChild(box); document.body.appendChild(ov); document.body.classList.add('no-scroll');
   const o = src.config.options || {};
@@ -170,6 +171,18 @@ function openZoom(id) {
     a.download = `TFin_${slug}.png`;
     a.href = framed(cv).toDataURL('image/png'); a.click();
   };
+  // Sao chép ảnh: chép đúng ảnh có viền khung (giống ảnh tải về)
+  cp.onclick = () => framed(cv).toBlob(async (b) => {
+    try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': b })]); } catch (err) { /* trình duyệt không cho chép: bỏ qua */ }
+  }, 'image/png');
+  // Chuột phải -> "Sao chép hình ảnh" của trình duyệt: đặt tạm ảnh có viền lên trên biểu đồ để trình duyệt chép ảnh đó
+  wrap.addEventListener('mousedown', (e) => {
+    if (e.button !== 2 || wrap.querySelector('.zoom-img')) return;
+    const img = el('img', { class: 'zoom-img', alt: name, src: framed(cv).toDataURL('image/png') });
+    const drop = () => img.remove();
+    img.addEventListener('mouseleave', drop); img.addEventListener('click', drop); setTimeout(drop, 8000);
+    wrap.appendChild(img);
+  });
   x.onclick = closeZoom;
   ov.addEventListener('click', (e) => { if (e.target === ov) closeZoom(); });
 }

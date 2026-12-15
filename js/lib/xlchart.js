@@ -1,6 +1,6 @@
 // Vẽ biểu đồ theo định nghĩa lấy từ file Excel: cột / đường / vùng; cụm, chồng, chồng 100%; 2 trục khi khác đơn vị.
-import { fmt } from './format.js?v=202612152201';
-import { C, draw, charts, chartCard, axisOpts, xCat, legendItem } from './charts.js?v=202612152201';
+import { fmt } from './format.js?v=202612152226';
+import { C, draw, charts, chartCard, axisOpts, xCat, legendItem } from './charts.js?v=202612152226';
 
 // Bảng màu cố định (đủ cho 16 mã) — mã nào cũng giữ một màu
 export const PAL = [...C.s, '#5B6B82', '#D4A017', '#2E7D5B', '#B03A6F', '#6C8EBF', '#8C6D46', '#3B3F8F', '#7FA36B', '#C0504D', '#4BACC6'];
@@ -104,9 +104,9 @@ export function xlDraw(grid, id, spec) {
   const lgs = card.querySelectorAll('.legend > *'), ch = charts[id];
   sets.forEach((d, i) => {
     const it = lgs[i]; if (!d.toggle || !it || !ch) return;
-    it.style.cursor = 'pointer'; it.title = 'Bấm để bật/tắt'; it.style.opacity = d.hidden ? 0.35 : 1;
+    it.style.cursor = 'pointer'; it.title = 'Bấm để bật/tắt'; it.style.opacity = d.hidden ? 0.35 : 1; it.style.textDecoration = d.hidden ? 'line-through' : '';
     it.onclick = () => { const key = spec.title + '|' + d.label, vis = ch.isDatasetVisible(i); ch.setDatasetVisibility(i, !vis); ch.update();
-      VIS[key] = !vis; it.style.opacity = vis ? 0.35 : 1; };
+      VIS[key] = !vis; it.style.opacity = vis ? 0.35 : 1; it.style.textDecoration = vis ? 'line-through' : ''; };
   });
   return true;
 }

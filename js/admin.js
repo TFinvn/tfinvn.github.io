@@ -1,9 +1,10 @@
 // Trang quản trị TFin (bản GitHub Pages): bật/tắt biểu đồ, lưu thẳng config/display.json vào kho GitHub
-import { $, el } from './lib/dom.js?v=202612152201';
-import { initPosts, showList, isDirty } from './admin-posts.js?v=202612152201';
-import { initFormulas } from './admin-formulas.js?v=202612152201';
-import { initBctc, renderSaved } from './admin-bctc.js?v=202612152201';
-import { initKafi, loadKafi, kafiDirty } from './admin-kafi.js?v=202612152201';
+import { $, el } from './lib/dom.js?v=202612152226';
+import { withAbbr } from './lib/abbr.js?v=202612152226';
+import { initPosts, showList, isDirty } from './admin-posts.js?v=202612152226';
+import { initFormulas } from './admin-formulas.js?v=202612152226';
+import { initBctc, renderSaved } from './admin-bctc.js?v=202612152226';
+import { initKafi, loadKafi, kafiDirty } from './admin-kafi.js?v=202612152226';
 
 const SECTOR_LABEL = { 'ngan-hang': 'Ngân hàng', 'chung-khoan': 'Chứng khoán', 'bat-dong-san': 'Bất động sản', 'san-xuat': 'Sản xuất' };
 const FILE = 'config/display.json';
@@ -135,7 +136,7 @@ function render() {
     card.appendChild(el('h3', {}, tab));
     const plain = el('div', { class: 'chk-grid' });
     const canOrder = ORDER_TABS.includes(tab); // danh sách biểu đồ có thứ tự trên web: kéo-thả để đổi thứ tự
-    for (const [k, v] of Object.entries(items)) if (typeof v === 'boolean') { const lab = chk(k, items, k, [curSector, tab, k]); if (canOrder) dragFlat(lab, items, k, tab); plain.appendChild(lab); }
+    for (const [k, v] of Object.entries(items)) if (typeof v === 'boolean') { const lab = chk(withAbbr(k), items, k, [curSector, tab, k]); if (canOrder) dragFlat(lab, items, k, tab); plain.appendChild(lab); }
     if (plain.children.length) card.appendChild(plain);
     for (const [k, v] of Object.entries(items)) {
       if (typeof v !== 'object' || v === null) continue; // nhóm lồng: "Biểu đồ chỉ số"

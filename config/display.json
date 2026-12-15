@@ -117,14 +117,14 @@
         "Tăng trưởng": {
           "Tăng trưởng huy động": true,
           "Tăng trưởng huy động từng mảng": true,
-          "Tăng trưởng Huy động & Tín dụng": true,
-          "Tăng trưởng thu nhập ngoài lãi": true,
-          "Tăng trưởng tín dụng": true,
           "Tăng trưởng tiền gửi": true,
+          "Tăng trưởng tín dụng": true,
           "Tăng trưởng tín dụng (2)": true,
+          "Tăng trưởng Huy động & Tín dụng": true,
           "Tăng trưởng thu nhập lãi thuần": true,
-          "Tăng trưởng cho vay theo thời hạn YoY": true,
-          "Tăng trưởng cho vay theo thời hạn YTD": true
+          "Tăng trưởng thu nhập ngoài lãi": true,
+          "Tăng trưởng cho vay theo thời hạn YTD": true,
+          "Tăng trưởng cho vay theo thời hạn YoY": true
         },
         "Cơ cấu cho vay": {
           "Chênh lệch Cho vay và Tiền gửi của khách hàng": true,
@@ -136,8 +136,8 @@
           "Thu nhập hoạt động": true,
           "Cơ cấu thu nhập hoạt động": true,
           "Thu nhập ngoài lãi": true,
-          "Lợi nhuận trước thuế": true,
-          "Tăng trưởng LNTT": true
+          "Tăng trưởng LNTT": true,
+          "Lợi nhuận trước thuế": true
         },
         "Chất lượng tài sản": {
           "Nợ xấu - NPL": true,
@@ -224,14 +224,14 @@
         "Cơ cấu cho vay": {
           "Cho vay KHCN (%)": true,
           "Cho vay KHDN (%)": true,
+          "Cho vay Ngắn hạn (%)": true,
+          "Cho vay Trung hạn (%)": true,
+          "Cho vay Dài hạn (%)": true,
           "Cho vay Bất động sản và tư vấn (%)": true,
           "Cho vay Xây dựng (%)": true,
           "Cho vay Sản xuất (%)": true,
           "Cho vay Thương mại (%)": true,
-          "Cho vay Dịch vụ cộng đồng và cá nhân (%)": true,
-          "Cho vay Ngắn hạn (%)": true,
-          "Cho vay Trung hạn (%)": true,
-          "Cho vay Dài hạn (%)": true
+          "Cho vay Dịch vụ cộng đồng và cá nhân (%)": true
         },
         "An toàn vốn": {
           "CAR (%)": true,

@@ -1,10 +1,10 @@
 // Mục SỐ LIỆU: /so-lieu/<ngành>/<tong-quan|chi-tiet|so-sanh>
-import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612132256';
-import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612132256';
-import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612132256';
-import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612132256';
-import { navigate, setUrl, link } from '../router.js?v=202612132256';
-import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612132256';
+import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612152132';
+import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612152132';
+import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612152132';
+import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612152132';
+import { navigate, setUrl, link } from '../router.js?v=202612152132';
+import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612152132';
 
 export const TABS = [['tong-quan', 'Ngành'], ['chi-tiet', 'Chi tiết'], ['so-sanh', 'So sánh']];
 const cache = {}, ST = {};
@@ -74,6 +74,14 @@ const TEMPLATE = `
     <div class="grid g3" id="bc2-charts"></div>
   </section>
   <section id="p-so-sanh" class="hidden">
+    <div class="filters hidden" id="cmp-mode-row"><span class="flabel">Kiểu</span><div class="seg" id="cmp-mode"><button data-v="t">Theo thời gian</button><button data-v="r">Xếp hạng các ngân hàng</button></div></div>
+    <div id="cmp-rank" class="hidden">
+    <div class="filters"><span class="flabel">Kỳ</span><div class="seg" id="rk-freq"><button data-v="Q">Theo quý</button><button data-v="Y">Theo năm</button></div></div>
+    <div class="page-h"><div><h2 id="rk-title"></h2><p id="rk-sub"></p></div>
+      <select id="rk-metric" aria-label="Chọn chỉ số xếp hạng"></select></div>
+    <div class="grid g2" id="rk-charts"></div>
+    </div>
+    <div id="cmp-time">
     <div class="page-h"><div><h2 id="cmp-h"></h2><p id="cmp-hint">Chọn tối đa 3 mã và một chỉ số.</p></div></div>
     <div class="filters"><span class="flabel">Mã</span><div class="chips" id="cmp-chips"></div></div>
     <div class="filters">
@@ -90,6 +98,7 @@ const TEMPLATE = `
     </div>
     <div id="cmp-table-block"><div class="section-t">Chỉ số kỳ gần nhất</div>
     <div class="card tbl-wrap"><table id="cmp-table"></table></div></div>
+    </div>
   </section>
 </main>`;
 
@@ -102,7 +111,28 @@ const ent = (code) => D.entities.find((e) => e.code === code) || { code, name: c
 const LB = () => new Set(SC.lowerBetter || []);
 const unitOf = (n) => (SC.unitOverride || {})[n] || (D.meta[n] || {}).unit || (n.includes('%') ? '%' : 'tỷ');
 const short = (n) => n.replace(/ \(%\)$/, '');
-const S = (n, code) => ((D.series[n] || {})[code]) || [];
+// Ngân hàng: "TB ngành" của các tỷ lệ = bình quân có trọng số theo quy mô (giống tab Ngành), thay cho trung bình cộng trong file
+const TBW = new Map();
+function tbW(n, yearly) {
+  if (SC.key !== 'bank' || !XL || !XL.rows || !XL.rows['103'] || unitOf(n) !== '%') return null;
+  const k = (yearly ? 'Y|' : 'Q|') + n;
+  if (TBW.has(k)) return TBW.get(k);
+  let out = null;
+  const T = bankTotals();
+  if (T && !yearly && D.series[n]) {
+    const a = aggSeries(T, n, '%');
+    out = D.quarters.map((q) => { const i = XL.quarters.indexOf(q.replace(' ', '/')); return i < 0 ? null : a[i]; });
+  } else if (T && yearly && D.seriesY && D.seriesY[n] && !AGG_G[n]) {
+    const w = AGG_W[n] || ['103'], R = XL.rows;
+    out = D.years.map((y, j) => { const i = XL.quarters.indexOf('Q4/' + y); if (i < 0) return null; let num = 0, den = 0;
+      XL.codes.forEach((c) => { const x = (D.seriesY[n][c] || [])[j], wt = Array.isArray(w) ? w.reduce((u, r) => u + (((R[r] && R[r].v[c]) || [])[i] || 0), 0) : null;
+        const wt2 = wt != null ? wt : (() => { const di = D.quarters.indexOf('Q4 ' + y), a = (D.series[w] || {})[c]; return a && di >= 0 ? a[di] : null; })();
+        if (x != null && wt2) { num += x * wt2; den += wt2; } });
+      return den ? num / den : null; });
+  }
+  TBW.set(k, out); return out;
+}
+const S = (n, code) => (code === 'TB' && tbW(n)) || ((D.series[n] || {})[code]) || [];
 const last = (n, code, back = 0) => { const a = S(n, code); return a[a.length - 1 - back] ?? null; };
 const lastQ = () => qLabel(D.quarters[D.quarters.length - 1]);
 export function sumEnt(data, n, back = 0) {
@@ -120,7 +150,7 @@ function view(n, code, freq, range) {
   const Y = D.seriesY || {};
   if ((freq === 'Y' && Y[n]) || (!D.series[n] && Y[n])) {
     const k = Math.min(D.years.length, range);
-    return { labels: D.years.slice(-k), values: (Y[n][code] || []).slice(-k), yearly: true };
+    return { labels: D.years.slice(-k), values: ((code === 'TB' && tbW(n, true)) || Y[n][code] || []).slice(-k), yearly: true };
   }
   const arr = S(n, code), Q = D.quarters;
   if (freq === 'Q') { const k = Math.min(Q.length, range * 4); return { labels: Q.slice(-k).map(qLabel), values: arr.slice(-k) }; }
@@ -177,6 +207,7 @@ export async function render(root, { slug, tab, query }) {
   root.innerHTML = TEMPLATE;
   SC = sc; D = await loadSector(sc.key);
   XL = sc.xl ? await loadSector(sc.xl) : null; // biểu đồ dựng theo file Excel
+  TBW.clear();
   // thêm mốc thời gian theo phút để thấy ngay thay đổi từ trang quản trị (không bị bộ nhớ đệm giữ bản cũ)
   if (!CFG) CFG = await getJSON(`config/display.json?t=${Math.floor(Date.now() / 60000)}`).catch(() => ({}));
   VIEW = CFG[sc.slug] || {};
@@ -282,6 +313,55 @@ function renderOverview() {
   renderOvTable();
 }
 
+// Tab Ngành (Ngân hàng): chỉ số CHUNG của cả ngành theo quý — số tiền: tổng các ngân hàng; tỷ lệ: bình quân có trọng số theo quy mô
+const W_EA = ['103', '104', '105', '106'], W_FUND = ['67', '68', '69'];
+const AGG_W = { 'NIM (%)': W_EA, 'YOEA (%)': W_EA, 'ROA (%)': W_EA, 'Lãi dự thu / Tổng tài sản (%)': W_EA, 'COF (%)': W_FUND, 'CASA (%)': ['67'],
+  'LDR (%)': ['67'], 'Tiền gửi của TCTD khác / Nợ phải trả': W_FUND, 'LLR (%)': ['130', '131', '132'],
+  'ROE (%)': 'VCSH thuộc về công ty mẹ', 'CIR (%)': 'Tổng thu nhập hoạt động (TOI)', 'Chi phí dự phòng / TOI (%)': 'Tổng thu nhập hoạt động (TOI)' };
+const AGG_G = { 'Tăng trưởng NII YoY (%)': ['Thu nhập lãi thuần (NII)', 4], 'Tăng trưởng TOI YoY (%)': ['Tổng thu nhập hoạt động (TOI)', 4],
+  'Tăng trưởng LNTT YoY (%)': ['Lợi nhuận trước thuế (PBT)', 4], 'Tăng trưởng tín dụng YTD (%)': [['103'], 'ytd'], 'Tăng trưởng tiền gửi YTD (%)': [['67'], 'ytd'] };
+function aggSeries(T, name, unit) {
+  const Q = XL.quarters, C0 = XL.codes, R = XL.rows || {};
+  const di = Q.map((q) => D.quarters.indexOf(q.replace('/', ' ')));
+  const dv = (n, c, i) => { const a = D.series[n] && D.series[n][c]; return a && di[i] >= 0 ? a[di[i]] : null; };
+  const rv = (r, c, i) => { const a = R[r] && R[r].v[c]; return a ? a[i] : null; };
+  const dsum = (n) => Q.map((_, i) => C0.reduce((t, c) => t + (dv(n, c, i) || 0), 0) || null);
+  const rsum = (rs) => Q.map((_, i) => C0.reduce((t, c) => t + rs.reduce((u, r) => u + (rv(r, c, i) || 0), 0), 0) || null);
+  if (AGG_G[name]) { const [src, k] = AGG_G[name], a = Array.isArray(src) ? rsum(src) : dsum(src); return k === 'ytd' ? T.ytd(a) : T.ch(a, k); }
+  if (unit !== '%') return dsum(name);
+  const w = AGG_W[name] || ['103'];
+  return Q.map((_, i) => { let n = 0, d = 0;
+    C0.forEach((c) => { const x = dv(name, c, i), wt = Array.isArray(w) ? w.reduce((u, r) => u + (rv(r, c, i) || 0), 0) : dv(w, c, i);
+      if (x != null && wt) { n += x * wt; d += wt; } });
+    return d ? n / d : null; });
+}
+function renderNganh() {
+  $('ng-freq').parentElement.classList.add('hidden');
+  const grid = $('ng-charts'); grid.replaceChildren(); dropCharts('ng-');
+  const T = bankTotals();
+  if (!T) return;
+  if (!SYS_TD) sysCredit().then(() => { if (!$('p-nganh').classList.contains('hidden')) renderNganh(); });
+  const n = XL.codes.length, last = T.q[T.q.length - 1];
+  $('ng-title').textContent = `Toàn ngành ${n} ${SC.ent} — theo quý, đến ${last}`;
+  $('ng-sub').textContent = `Số tiền: tổng ${n} ${SC.ent} · tỷ lệ: bình quân có trọng số theo quy mô · xếp hạng từng ${SC.ent} xem ở tab So sánh`;
+  const tn = tnCharts(T, SYS_TD || {});
+  const more = xlOrder('Ngành', XL.nganh.filter((c) => xlShow('Ngành', c.key))).map((c) => {
+    const data = aggSeries(T, c.sub, c.unit), t = nm(c.title);
+    const parts = c.unit === '%' ? [{ kind: 'line', series: [{ name: nm(c.sub), data, unit: '%', ci: 0 }] }]
+      : [{ kind: 'bar', grouping: 'clustered', series: [{ name: nm(c.sub), data, unit: c.unit, ci: 0 }] }, { kind: 'line', series: [{ name: 'Tăng trưởng YoY', data: T.ch(data, 4), unit: '%', ci: 3, dash: [5, 3] }] }];
+    return { key: c.key, title: t, sub: c.unit === '%' ? (/^Tăng trưởng/.test(c.sub) ? `tính trên tổng ${n} ${SC.ent}` : 'tỷ lệ · bình quân có trọng số') : undefined, parts };
+  });
+  // bật/tắt và thứ tự: theo trang quản trị (Ngân hàng › Ngành) — biểu đồ mới chưa có trong cài đặt thì hiện, xếp sau
+  const all = xlOrder('Ngành', [...tn, ...more].filter((c) => xlShow('Ngành', c.key)));
+  if (st.ngSel && !all.some((c) => c.key === st.ngSel)) st.ngSel = '';
+  const sel = $('ng-metric'), isTn = (c) => c.key.startsWith('Toàn ngành · ');
+  const grp = (label, items) => { const g = el('optgroup', { label }); g.append(...items.map((c) => el('option', { value: c.key }, c.title.replace('Toàn ngành · ', '')))); return g; };
+  sel.replaceChildren(el('option', { value: '' }, `Tất cả chỉ số (${all.length})`), ...[grp('Chỉ tiêu chính', all.filter(isTn)), grp('Các chỉ số khác', all.filter((c) => !isTn(c)))].filter((g) => g.children.length));
+  sel.value = st.ngSel || ''; sel.onchange = () => { st.ngSel = sel.value; renderNganh(); };
+  grid.classList.toggle('g2', !st.ngSel);
+  all.filter((c) => !st.ngSel || c.key === st.ngSel).forEach((c, i) => xlDraw(grid, 'ng-' + i, { title: c.title.replace('Toàn ngành · ', ''), sub: c.sub, labels: T.q, parts: c.parts }));
+}
+
 function renderRank() {
   const n = st.rank, unit = unitOf(n), lb = LB().has(n);
   const rows = D.entities.filter((b) => showCode(b.code)).map((b) => ({ code: b.code, v: last(n, b.code) })).filter((r) => r.v != null).sort((a, b) => (lb ? a.v - b.v : b.v - a.v));
@@ -360,28 +440,86 @@ function pickCodes(cats, arrs) {
   return { cats: keep.map((i) => cats[i]), arrs: arrs.map((a) => keep.map((i) => a[i])) };
 }
 
-function renderNganh() {
+/* ===== Toàn ngành theo quý (chỉ ngành Ngân hàng): cộng gộp các ngân hàng trong file dữ liệu ===== */
+// Tự tính lại mỗi khi file dữ liệu có quý mới. Tín dụng toàn hệ thống lấy từ NHNN qua WiChart.
+let SYS_TD = null; // { 'Q3/2026': số dư tỷ đồng }
+async function sysCredit() {
+  if (SYS_TD) return SYS_TD;
+  try {
+    const j = await fetch('https://api.wichart.vn/vietnambiz/vi-mo?name=td').then((r) => r.json());
+    const s = ((j.chart && j.chart.series) || j.series || [])[0], m = {};
+    (s ? s.data : []).forEach(([t, v]) => { const d = new Date(t + 7 * 3600e3), mo = d.getUTCMonth() + 1;
+      if (mo % 3 === 0) m[`Q${mo / 3}/${d.getUTCFullYear()}`] = v; });
+    SYS_TD = m;
+  } catch (e) { SYS_TD = {}; }
+  return SYS_TD;
+}
+function bankTotals() {
+  const R = XL.rows || {}, Q = XL.quarters, C0 = XL.codes;
+  if (!R['103'] || !R['129']) return null;
+  const val = (r, c, i) => { const a = (R[r] && R[r].v[c]) || []; return a[i] == null ? null : a[i]; };
+  const sum = (rs, i) => C0.reduce((t, c) => t + rs.reduce((u, r) => u + (val(r, c, i) || 0), 0), 0);
+  const wavg = (r, ws, i) => { let n = 0, d = 0; C0.forEach((c) => { const x = val(r, c, i), w = ws.reduce((u, k) => u + (val(k, c, i) || 0), 0); if (x != null && w) { n += x * w; d += w; } }); return d ? n / d : null; };
+  const T = { q: Q, L: [], npl: [], g2: [], dp: [], nim: [], cof: [] };
+  Q.forEach((_, i) => { T.L.push(sum(['103'], i)); T.npl.push(sum(['130', '131', '132'], i)); T.g2.push(sum(['129'], i));
+    T.dp.push(-sum(['54'], i)); T.nim.push(wavg('4', ['103', '104', '105', '106'], i)); T.cof.push(wavg('10', ['67', '68', '69'], i)); });
+  const ch = (a, k) => a.map((v, i) => (i >= k && a[i - k] ? v / a[i - k] - 1 : null));
+  const ytd = (a) => a.map((v, i) => { const y = +Q[i].slice(-4), j = Q.indexOf('Q4/' + (y - 1)); return j >= 0 && a[j] ? v / a[j] - 1 : null; });
+  T.cc = T.dp.map((v, i) => (i ? (v * 4) / ((T.L[i] + T.L[i - 1]) / 2) : null));
+  Object.assign(T, { ch, ytd });
+  return T;
+}
+// danh sách biểu đồ toàn ngành (xếp đầu sổ chọn chỉ số)
+function tnCharts(T, sys) {
+  const bar = (name, data, ci = 0) => ({ name, data, unit: 'tỷ', ci });
+  const ln = (name, data, ci, dash) => ({ name, data, unit: '%', ci, dash });
+  const combo = (bars, lines) => [{ kind: 'bar', grouping: 'clustered', series: bars }, { kind: 'line', series: lines }];
+  const g = (a) => [ln('Tăng trưởng QoQ', T.ch(a, 1), 2), ln('Tăng trưởng YoY', T.ch(a, 4), 3, [5, 3])];
+  const out = [
+    { key: 'Toàn ngành · Dư nợ tín dụng và tăng trưởng', title: 'Toàn ngành · Dư nợ tín dụng và tăng trưởng', parts: combo([bar('Dư nợ cho vay KH', T.L)], [...g(T.L), ln('Tăng trưởng YTD', T.ytd(T.L), 4, [2, 3])]) },
+  ];
+  const S = T.q.map((q) => (sys[q] == null ? null : sys[q]));
+  if (S.some((v) => v != null)) {
+    const last = S.map((v, i) => [v, i]).filter((x) => x[0] != null).pop(), sh = T.L[last[1]] / last[0];
+    out.push({ key: 'Toàn ngành · Tín dụng niêm yết so với toàn hệ thống', title: 'Toàn ngành · Tín dụng niêm yết so với toàn hệ thống',
+      sub: `tỷ đồng (trục trái) · tỷ lệ (trục phải) · niêm yết chiếm ${fmt(sh, '%')} hệ thống (${T.q[last[1]]})`,
+      parts: combo([bar(`${XL.codes.length} NH niêm yết`, T.L, 0), bar('Toàn hệ thống (NHNN)', S, 1)], [ln('YoY niêm yết', T.ch(T.L, 4), 2), ln('YoY toàn hệ thống', T.ch(S, 4), 3, [5, 3])]) });
+  }
+  out.push(
+    { key: 'Toàn ngành · Nợ xấu (nhóm 3–5) và tăng trưởng', title: 'Toàn ngành · Nợ xấu (nhóm 3–5) và tăng trưởng', parts: combo([bar('Dư nợ xấu', T.npl)], g(T.npl)) },
+    { key: 'Toàn ngành · Nợ nhóm 2 và tăng trưởng', title: 'Toàn ngành · Nợ nhóm 2 và tăng trưởng', parts: combo([bar('Dư nợ nhóm 2', T.g2)], g(T.g2)) },
+    { key: 'Toàn ngành · Chi phí trích lập dự phòng và tăng trưởng', title: 'Toàn ngành · Chi phí trích lập dự phòng và tăng trưởng', parts: combo([bar('Trích lập dự phòng', T.dp)], g(T.dp)) },
+    { key: 'Toàn ngành · Chi phí tín dụng (trích lập năm hóa / dư nợ)', title: 'Toàn ngành · Chi phí tín dụng (trích lập năm hóa / dư nợ)', parts: [{ kind: 'line', series: [ln('Chi phí tín dụng', T.cc, 0)] }] },
+    { key: 'Toàn ngành · NIM và chi phí vốn (COF)', title: 'Toàn ngành · NIM và chi phí vốn (COF)', sub: 'tỷ lệ · bình quân có trọng số theo quy mô', parts: [{ kind: 'line', series: [ln('NIM', T.nim, 0), ln('COF', T.cof, 2, [5, 3])] }] },
+  );
+  return out;
+}
+
+function renderXepHang() {
   const hasY = XL.nganh.some((c) => c.y);
-  $('ng-freq').parentElement.classList.toggle('hidden', !hasY);
-  if (!st.ngFreq || !hasY) st.ngFreq = 'Q';
-  segControl($('ng-freq'), st.ngFreq, (v) => { st.ngFreq = v; renderNganh(); });
-  const yr = st.ngFreq === 'Y';
+  $('rk-freq').parentElement.classList.toggle('hidden', !hasY);
+  if (!st.rkFreq || !hasY) st.rkFreq = 'Q';
+  segControl($('rk-freq'), st.rkFreq, (v) => { st.rkFreq = v; renderCompare(); });
+  const yr = st.rkFreq === 'Y';
   const nShow = XL.codes.filter(showCode).length;
-  $('ng-title').textContent = `Tổng quan ${nShow} ${SC.ent} — ${yr ? 'Năm ' + XL.yearNganh : XL.quarterNganh}`;
-  $('ng-sub').textContent = 'Mỗi biểu đồ xếp từ cao xuống thấp · nét đứt: trung bình ngành' + (nShow < XL.codes.length ? ` (tính trên đủ ${XL.codes.length} ${SC.ent})` : ' (theo file dữ liệu)');
-  const grid = $('ng-charts'); grid.replaceChildren(); dropCharts('ng-');
+  $('rk-title').textContent = `Xếp hạng ${nShow} ${SC.ent} — ${yr ? 'Năm ' + XL.yearNganh : XL.quarterNganh}`;
+  $('rk-sub').textContent = 'Mỗi biểu đồ xếp từ cao xuống thấp · nét đứt: trung bình ngành (tỷ lệ: bình quân có trọng số theo quy mô)' + (nShow < XL.codes.length ? ` (tính trên đủ ${XL.codes.length} ${SC.ent})` : ' (theo file dữ liệu)');
+  const grid = $('rk-charts'); grid.replaceChildren(); dropCharts('rk-');
   // sổ chọn chỉ số (giống ngành Chứng khoán): "Tất cả" hoặc 1 biểu đồ
-  const list = xlOrder('Ngành', XL.nganh.filter((c) => xlShow('Ngành', c.key)));
-  if (st.ngSel && !list.some((c) => c.key === st.ngSel)) st.ngSel = '';
-  const sel = $('ng-metric');
+  const RK = VIEW['Xếp hạng'] ? 'Xếp hạng' : 'Ngành'; // bật/tắt, thứ tự riêng cho phần xếp hạng (Admin › Xếp hạng)
+  const list = xlOrder(RK, XL.nganh.filter((c) => xlShow(RK, c.key)));
+  if (st.rkSel && !list.some((c) => c.key === st.rkSel)) st.rkSel = '';
+  const sel = $('rk-metric');
   sel.replaceChildren(el('option', { value: '' }, `Tất cả chỉ số (${list.length})`), ...list.map((c) => el('option', { value: c.key }, nm(c.title))));
-  sel.value = st.ngSel || ''; sel.onchange = () => { st.ngSel = sel.value; renderNganh(); };
-  grid.classList.toggle('g2', !st.ngSel);
-  list.filter((c) => !st.ngSel || c.key === st.ngSel).map((c) => (yr && c.y ? { ...c, ...c.y } : c)).forEach((c, i) => {
+  sel.value = st.rkSel || ''; sel.onchange = () => { st.rkSel = sel.value; renderCompare(); };
+  grid.classList.toggle('g2', !st.rkSel);
+
+  list.filter((c) => !st.rkSel || c.key === st.rkSel).map((c) => (yr && c.y ? { ...c, ...c.y } : c)).forEach((c, i) => {
     const { cats, arrs: [v] } = pickCodes(c.cats, [c.v]);
     const parts = [{ kind: 'bar', grouping: 'clustered', series: [{ name: nm(c.sub), data: v, unit: c.unit }] }];
-    if (c.tb != null && !SC.noTB) parts.push({ kind: 'line', series: [{ name: 'TB ngành', data: cats.map(() => c.tb), unit: c.unit, tb: true }] });
-    xlDraw(grid, 'ng-' + i, { title: nm(c.title), labels: cats, parts, allLabels: true });
+    const tw = tbW(c.sub, yr), tbv = tw ? tw[tw.length - 1] : c.tb;
+    if (tbv != null && !SC.noTB) parts.push({ kind: 'line', series: [{ name: 'TB ngành', data: cats.map(() => tbv), unit: c.unit, tb: true }] });
+    xlDraw(grid, 'rk-' + i, { title: nm(c.title), labels: cats, parts, allLabels: true });
   });
 }
 
@@ -643,6 +781,15 @@ function renderDetail() {
 // màu cố định theo mã (khi cho chọn không giới hạn) hoặc theo thứ tự chọn (tối đa 3)
 const colOf = (code) => (SC.cmpAll ? PAL[D.entities.findIndex((e) => e.code === code) % PAL.length] : C.s[st.cmpColor[code]]);
 function renderCompare() {
+  // Ngân hàng: thêm kiểu "Xếp hạng các ngân hàng" (các biểu đồ từng ngân hàng tại một kỳ, trước nằm ở tab Ngành)
+  const canRank = !!(XL && XL.nganh && XL.nganh.length && SC.key === 'bank');
+  $('cmp-mode-row').classList.toggle('hidden', !canRank);
+  if (!canRank) st.cmpMode = 't';
+  segControl($('cmp-mode'), st.cmpMode || 't', (v) => { st.cmpMode = v; renderCompare(); });
+  const rk = st.cmpMode === 'r';
+  $('cmp-rank').classList.toggle('hidden', !rk); $('cmp-time').classList.toggle('hidden', rk);
+  if (rk) { dropCharts('cmp-'); return renderXepHang(); }
+  dropCharts('rk-');
   $('cmp-h').textContent = `So sánh ${SC.ent}`;
   const ENT = D.entities.filter((e) => showCode(e.code));
   if (ENT.length) {

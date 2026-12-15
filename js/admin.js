@@ -1,9 +1,9 @@
 // Trang quản trị TFin (bản GitHub Pages): bật/tắt biểu đồ, lưu thẳng config/display.json vào kho GitHub
-import { $, el } from './lib/dom.js?v=202612132256';
-import { initPosts, showList, isDirty } from './admin-posts.js?v=202612132256';
-import { initFormulas } from './admin-formulas.js?v=202612132256';
-import { initBctc, renderSaved } from './admin-bctc.js?v=202612132256';
-import { initKafi, loadKafi, kafiDirty } from './admin-kafi.js?v=202612132256';
+import { $, el } from './lib/dom.js?v=202612152132';
+import { initPosts, showList, isDirty } from './admin-posts.js?v=202612152132';
+import { initFormulas } from './admin-formulas.js?v=202612152132';
+import { initBctc, renderSaved } from './admin-bctc.js?v=202612152132';
+import { initKafi, loadKafi, kafiDirty } from './admin-kafi.js?v=202612152132';
 
 const SECTOR_LABEL = { 'ngan-hang': 'Ngân hàng', 'chung-khoan': 'Chứng khoán', 'bat-dong-san': 'Bất động sản', 'san-xuat': 'Sản xuất' };
 const FILE = 'config/display.json';
@@ -160,7 +160,7 @@ function render() {
   }
 }
 /* ---- kéo-thả đổi thứ tự trong danh sách phẳng (Ngân hàng: Ngành, Cơ cấu) ---- */
-const ORDER_TABS = ['Ngành', 'Cơ cấu'], ORDER_KEYS = ['Chỉ số', 'Biểu đồ chỉ số'];
+const ORDER_TABS = ['Ngành', 'Xếp hạng', 'Cơ cấu'], ORDER_KEYS = ['Chỉ số', 'Biểu đồ chỉ số'];
 let DRAGF = null; // { items, key }
 function dragFlat(lab, items, key) {
   lab.draggable = true; lab.classList.add('drag');

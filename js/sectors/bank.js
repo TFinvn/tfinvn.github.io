@@ -2,7 +2,7 @@
 
 export default {
   slug: 'ngan-hang', key: 'bank', label: 'Ngân hàng', title: 'Toàn cảnh ngành Ngân hàng', ent: 'ngân hàng',
-  refLabel: 'TB ngành', note: 'Các tỷ lệ (NIM, ROE, ROA, CIR…) tính theo 4 quý gần nhất.',
+  refLabel: 'TB ngành', note: 'Các tỷ lệ (NIM, ROE, ROA, CIR…) tính theo 4 quý gần nhất. Số toàn ngành và TB ngành của các tỷ lệ: bình quân có trọng số theo quy mô (từ 2022).',
   tabs: [['nganh', 'Ngành'], ['co-cau', 'Cơ cấu'], ['chi-tiet', 'Chi tiết'], ['so-sanh', 'So sánh']], // bỏ Tổng quan, dựng theo các sheet Excel
   xl: 'bank_charts', excelTB: true, cmpAll: true,
   def: 'MBB', cmp: ['MBB', 'TCB', 'VPB'], cmpMetric: 'ROE (%)', rank: 'ROE (%)',

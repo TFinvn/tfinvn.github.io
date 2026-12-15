@@ -1,6 +1,6 @@
 // Vẽ biểu đồ theo định nghĩa lấy từ file Excel: cột / đường / vùng; cụm, chồng, chồng 100%; 2 trục khi khác đơn vị.
-import { fmt } from './format.js?v=202612132256';
-import { C, draw, charts, chartCard, axisOpts, xCat, legendItem } from './charts.js?v=202612132256';
+import { fmt } from './format.js?v=202612152132';
+import { C, draw, charts, chartCard, axisOpts, xCat, legendItem } from './charts.js?v=202612152132';
 
 // Bảng màu cố định (đủ cho 16 mã) — mã nào cũng giữ một màu
 export const PAL = [...C.s, '#5B6B82', '#D4A017', '#2E7D5B', '#B03A6F', '#6C8EBF', '#8C6D46', '#3B3F8F', '#7FA36B', '#C0504D', '#4BACC6'];
@@ -20,7 +20,7 @@ const isStack = (p) => p.kind !== 'line' && (p.grouping === 'stacked' || p.group
 export function xlDraw(grid, id, spec) {
   // màu theo thứ tự gốc (đảo thứ tự vẫn giữ màu từng chỉ tiêu)
   let c0 = 0;
-  const colored = spec.parts.map((p) => ({ ...p, series: p.series.map((s) => ({ ...s, color: s.tb ? C.ref : PAL[c0++ % PAL.length] })) }));
+  const colored = spec.parts.map((p) => ({ ...p, series: p.series.map((s) => ({ ...s, color: s.tb ? C.ref : (s.ci != null ? PAL[s.ci] : PAL[c0++ % PAL.length]) })) }));
   const canRev = colored.some((p) => isStack(p) && p.series.length > 1);
   const rot = canRev ? (REV[spec.title] || 0) : 0, rev = rot > 0;
   const parts = colored.map((p) => (rot && isStack(p) ? { ...p, series: rotate(p.series, rot % p.series.length) } : p)).map((p) => {
@@ -58,7 +58,7 @@ export function xlDraw(grid, id, spec) {
       } else {
         sets.push({ ...base, type: 'line', borderColor: color, backgroundColor: color, borderWidth: 2, pointRadius: 0, pointHoverRadius: 4,
           pointHoverBorderWidth: 2, pointHoverBorderColor: C.surface, tension: 0.25, spanGaps: true,
-          borderDash: s.tb ? [5, 4] : [], stack: 'l' + pi + '-' + si, order: s.tb ? -1 : 0 });
+          borderDash: s.tb ? [5, 4] : (s.dash || []), stack: 'l' + pi + '-' + si, order: s.tb ? -1 : 0 });
       }
     });
   });

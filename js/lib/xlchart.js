@@ -1,6 +1,6 @@
 // Vẽ biểu đồ theo định nghĩa lấy từ file Excel: cột / đường / vùng; cụm, chồng, chồng 100%; 2 trục khi khác đơn vị.
-import { fmt } from './format.js?v=202612162124';
-import { C, draw, charts, chartCard, axisOpts, xCat, legendItem } from './charts.js?v=202612162124';
+import { fmt } from './format.js?v=202612162139';
+import { C, draw, charts, chartCard, axisOpts, xCat, legendItem } from './charts.js?v=202612162139';
 
 // Bảng màu cố định (đủ cho 16 mã) — mã nào cũng giữ một màu
 export const PAL = [...C.s, '#5B6B82', '#D4A017', '#2E7D5B', '#B03A6F', '#6C8EBF', '#8C6D46', '#3B3F8F', '#7FA36B', '#C0504D', '#4BACC6'];
@@ -48,13 +48,14 @@ export function xlDraw(grid, id, spec) {
   const u1 = p1.series[0].unit;
   const right = parts.flatMap((p) => p.series.filter((s) => !onLeft(p, s)));
   const u2 = right.length ? right[0].unit : undefined;
-  const sets = [];
+  const sets = [], nSer = parts.reduce((t, p) => t + p.series.length, 0);
   parts.forEach((p, pi) => {
     const stacked = p.grouping === 'stacked' || p.grouping === 'percentStacked';
     p.series.forEach((s, si) => {
       const color = s.color;
       const yAxisID = onLeft(p, s) ? 'y' : 'y1';
-      const base = { label: s.name, data: s.data, unit: s.unit, raw: s.raw, rawUnit: s.rawUnit, yAxisID, toggle: s.toggle, hidden: !!s.toggle && ((spec.title + '|' + s.name) in VIS ? !VIS[spec.title + '|' + s.name] : !!s.defHidden) };
+      const tg = s.toggle != null ? !!s.toggle : nSer > 1 && !s.tb; // mọi chart có từ 2 chỉ tiêu: bấm chú thích để bật/tắt (gạch ngang) — Khoa 16/12
+      const base = { label: s.name, data: s.data, unit: s.unit, raw: s.raw, rawUnit: s.rawUnit, yAxisID, toggle: tg, hidden: tg && ((spec.title + '|' + s.name) in VIS ? !VIS[spec.title + '|' + s.name] : !!s.defHidden) };
       if (p.kind === 'bar') {
         sets.push({ ...base, type: 'bar', backgroundColor: color, hoverBackgroundColor: alpha(color, 0.8), borderRadius: stacked ? 0 : 3,
           borderWidth: stacked ? { top: 1 } : 0, borderColor: C.surface, maxBarThickness: 30, categoryPercentage: 0.8, barPercentage: 0.9,

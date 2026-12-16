@@ -1,11 +1,11 @@
 // Mục SỐ LIỆU: /so-lieu/<ngành>/<tong-quan|chi-tiet|so-sanh>
-import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612162115';
-import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612162115';
-import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612162115';
-import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612162115';
-import { navigate, setUrl, link } from '../router.js?v=202612162115';
-import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612162115';
-import { withAbbr, RENAME } from '../lib/abbr.js?v=202612162115';
+import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612162124';
+import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612162124';
+import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612162124';
+import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612162124';
+import { navigate, setUrl, link } from '../router.js?v=202612162124';
+import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612162124';
+import { withAbbr, RENAME } from '../lib/abbr.js?v=202612162124';
 
 export const TABS = [['tong-quan', 'Ngành'], ['chi-tiet', 'Chi tiết'], ['so-sanh', 'So sánh']];
 const cache = {}, ST = {};
@@ -1019,7 +1019,9 @@ function renderDetail() {
 
 /* ================= SO SÁNH ================= */
 // màu cố định theo mã (khi cho chọn không giới hạn) hoặc theo thứ tự chọn (tối đa 3)
-const colOf = (code) => (SC.cmpAll ? PAL[D.entities.findIndex((e) => e.code === code) % PAL.length] : C.s[st.cmpColor[code]]);
+// So sánh theo thời gian: mỗi mã 1 màu tương phản rõ (mã thứ 1 xanh rừng, 2 cam, 3 xanh dương sáng, 4 than đen…) — Khoa 16/12
+const CMP_PAL = ['#227C45', '#D9785A', '#1E88E5', '#2B2B2B', '#7A5C9E', '#C2185B', '#E3B505', '#5DAE6E', '#8C6D46', '#4BACC6']; // xanh rừng, cam, xanh dương sáng, than đen, tím, hồng, vàng tươi…
+const colOf = (code) => CMP_PAL[(st.cmpColor[code] ?? Math.max(0, st.cmp.indexOf(code))) % CMP_PAL.length];
 function renderCompare() {
   // Ngân hàng: thêm kiểu "Xếp hạng các ngân hàng" (các biểu đồ từng ngân hàng tại một kỳ, trước nằm ở tab Ngành)
   const canRank = !!((XL && XL.nganh && XL.nganh.length && SC.key === 'bank') || SC.key === 'securities' || SC.key === 'realestate');
@@ -1047,7 +1049,7 @@ function renderCompare() {
       else {
         if (!SC.cmpAll && st.cmp.length >= 3) { const out = st.cmp.shift(); delete st.cmpColor[out]; }
         const used = new Set(Object.values(st.cmpColor));
-        st.cmpColor[x.code] = [0, 1, 2].find((k) => !used.has(k)); st.cmp.push(x.code);
+        let k = 0; while (used.has(k)) k++; st.cmpColor[x.code] = k; st.cmp.push(x.code);
       }
       renderCompare();
     };

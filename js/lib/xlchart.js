@@ -1,6 +1,6 @@
 // Vẽ biểu đồ theo định nghĩa lấy từ file Excel: cột / đường / vùng; cụm, chồng, chồng 100%; 2 trục khi khác đơn vị.
-import { fmt } from './format.js?v=202612162025';
-import { C, draw, charts, chartCard, axisOpts, xCat, legendItem } from './charts.js?v=202612162025';
+import { fmt } from './format.js?v=202612162040';
+import { C, draw, charts, chartCard, axisOpts, xCat, legendItem } from './charts.js?v=202612162040';
 
 // Bảng màu cố định (đủ cho 16 mã) — mã nào cũng giữ một màu
 export const PAL = [...C.s, '#5B6B82', '#D4A017', '#2E7D5B', '#B03A6F', '#6C8EBF', '#8C6D46', '#3B3F8F', '#7FA36B', '#C0504D', '#4BACC6'];
@@ -21,6 +21,14 @@ export function xlDraw(grid, id, spec) {
   // màu theo thứ tự gốc (đảo thứ tự vẫn giữ màu từng chỉ tiêu)
   let c0 = 0;
   const colored = spec.parts.map((p) => ({ ...p, series: p.series.map((s) => ({ ...s, color: s.tb ? C.ref : (s.ci != null ? PAL[s.ci] : PAL[c0++ % PAL.length]) })) }));
+  // đường vẽ nét liền nên cần màu tương phản: không dùng xanh lá sáng cho đường; chart có cột (xanh) thì đường cũng không dùng xanh rừng
+  // → đổi sang màu chưa dùng trong chart (cam, xanh dương xám, than đen)
+  {
+    const hasBar = colored.some((p) => p.kind === 'bar'), bad = hasBar ? [PAL[0], PAL[1], PAL[4], PAL[5]] : [PAL[1], PAL[4], PAL[5]]; // vàng (lẫn cam), tím (lẫn xanh dương) không dùng cho đường; đường thứ 3 = than đen (Khoa chọn A 16/12)
+    const used = new Set(colored.flatMap((p) => p.series.map((s) => s.color))), alt = [PAL[2], PAL[3], '#2B2B2B', '#C2185B', '#E3B505'].filter((c) => !used.has(c));
+    const barC = new Set(colored.filter((p) => p.kind === 'bar').flatMap((p) => p.series.map((s) => s.color))); // đường trùng màu một cột cũng đổi
+    colored.filter((p) => p.kind !== 'bar').forEach((p) => p.series.forEach((s) => { if (!s.tb && (bad.includes(s.color) || barC.has(s.color)) && alt.length) s.color = alt.shift(); }));
+  }
   const canRev = colored.some((p) => isStack(p) && p.series.length > 1);
   const rot = canRev ? (REV[spec.title] || 0) : 0, rev = rot > 0;
   const parts = colored.map((p) => (rot && isStack(p) ? { ...p, series: rotate(p.series, rot % p.series.length) } : p)).map((p) => {
@@ -58,7 +66,7 @@ export function xlDraw(grid, id, spec) {
       } else {
         sets.push({ ...base, type: 'line', borderColor: color, backgroundColor: color, borderWidth: 2, pointRadius: 0, pointHoverRadius: 4,
           pointHoverBorderWidth: 2, pointHoverBorderColor: C.surface, tension: 0.25, spanGaps: true,
-          borderDash: s.tb ? [5, 4] : (s.dash || []), stack: 'l' + pi + '-' + si, order: s.tb ? -1 : 0 });
+          borderDash: s.tb ? [5, 4] : [], /* chỉ đường TB ngành nét đứt (Khoa 16/12: mọi đường khác nét liền) */ stack: 'l' + pi + '-' + si, order: s.tb ? -1 : 0 });
       }
     });
   });

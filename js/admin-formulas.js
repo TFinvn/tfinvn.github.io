@@ -1,5 +1,5 @@
 // Mục "Công thức": tra cứu toàn bộ công thức tính số liệu trên web (theo từng ngành) + tải về file Excel.
-import { $, el } from './lib/dom.js?v=202612162025';
+import { $, el } from './lib/dom.js?v=202612162040';
 
 let F = null, sec = 0;
 

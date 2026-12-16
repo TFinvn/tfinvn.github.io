@@ -1,7 +1,7 @@
 // HÀNG HÓA: giá lấy trực tiếp từ WiChart mỗi lần mở trang; danh sách mặt hàng ở content/commodities.json
-import { el, getJSON } from '../lib/dom.js?v=202612152243';
-import { C, draw, chartCard, lineDs, xCat, legendItem, dropCharts } from '../lib/charts.js?v=202612152243';
-import { PAL } from '../lib/xlchart.js?v=202612152243';
+import { el, getJSON } from '../lib/dom.js?v=202612162018';
+import { C, draw, chartCard, lineDs, xCat, legendItem, dropCharts } from '../lib/charts.js?v=202612162018';
+import { PAL } from '../lib/xlchart.js?v=202612162018';
 
 const API = 'https://api.wichart.vn/vietnambiz/vi-mo?key=hanghoa&name=';
 const cache = {}; // giữ dữ liệu trong phiên, chuyển trang không tải lại
@@ -35,7 +35,7 @@ async function load(item) {
 }
 
 export async function render(root, { query }) {
-  document.title = 'Hàng hóa — TFin';
+  document.title = 'Hàng hóa — Thủy Trần Invest';
   document.getElementById('foot-note').textContent = '';
   const K = await getJSON(`content/commodities.json?t=${Math.floor(Date.now() / 60000)}`);
   root.innerHTML = '<main><div class="page-h"><div><h1></h1><p></p></div></div><div id="cm-groups"></div>'

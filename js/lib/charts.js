@@ -1,6 +1,6 @@
 // Nền tảng biểu đồ dùng chung: màu, plugin (crosshair, đường TB, watermark), thẻ biểu đồ, xem bảng
-import { el, $, buildTable } from './dom.js?v=202612152243';
-import { fmt, fmtAxis } from './format.js?v=202612152243';
+import { el, $, buildTable } from './dom.js?v=202612162018';
+import { fmt, fmtAxis } from './format.js?v=202612162018';
 
 const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 export const C = {
@@ -47,15 +47,16 @@ const refLine = {
 };
 // Logo TFin mờ chìm dưới mọi biểu đồ — vẽ trước dữ liệu nên không che số liệu
 const WM = new Image();
-WM.src = 'assets/img/tfin-logo.png';
+WM.src = 'assets/img/logo.png'; // logo đầy đủ (biểu tượng + chữ THUY TRAN INVEST)
 WM.onload = () => Object.values(charts).forEach((c) => c.draw());
 const watermark = {
   id: 'watermark',
   beforeDatasetsDraw(chart, _, opts) {
     if (!WM.complete || !WM.naturalWidth) return;
     const { left, top, width, height } = chart.chartArea;
-    const w = Math.min(width * 0.5, 320), h = w * WM.naturalHeight / WM.naturalWidth;
-    if (h > height * 0.6) return;
+    let w = Math.min(width * 0.4, 260), h = w * WM.naturalHeight / WM.naturalWidth;
+    if (h > height * 0.6) { h = height * 0.6; w = h * WM.naturalWidth / WM.naturalHeight; }
+    if (w < 60) return;
     const ctx = chart.ctx; ctx.save(); ctx.globalAlpha = opts.opacity ?? 0.08;
     ctx.drawImage(WM, left + (width - w) / 2, top + (height - h) / 2, w, h); ctx.restore();
   },
@@ -125,7 +126,7 @@ export function chartCard(box, id, title, sub, legendHtml, tall) {
 const bgWhite = { id: 'bgWhite', beforeDraw(ch) { const c = ch.ctx; c.save(); c.globalCompositeOperation = 'destination-over'; c.fillStyle = '#fff'; c.fillRect(0, 0, ch.width, ch.height); c.restore(); } };
 let zoomChart = null;
 // Ảnh tải về: bo góc + viền mỏng xanh navy TFin, nền trắng
-const FRAME = '#0C1F3D'; // --navy-900 (màu chủ đạo TFin)
+const FRAME = '#14452A'; // màu thương hiệu Thủy Trần Invest
 function framed(src) {
   const k = src.width / src.clientWidth || 2, pad = Math.round(14 * k), rad = Math.round(16 * k), lw = Math.max(2, Math.round(1.5 * k));
   const out = document.createElement('canvas'); out.width = src.width + pad * 2; out.height = src.height + pad * 2;
@@ -168,7 +169,7 @@ function openZoom(id) {
     const a = document.createElement('a');
     const slug = name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, (m) => (m === 'đ' ? 'd' : 'D'))
       .replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '');
-    a.download = `TFin_${slug}.png`;
+    a.download = `ThuyTranInvest_${slug}.png`;
     a.href = framed(cv).toDataURL('image/png'); a.click();
   };
   // Sao chép ảnh: chép đúng ảnh có viền khung (giống ảnh tải về)

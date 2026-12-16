@@ -1,6 +1,6 @@
 // CHART: biểu đồ giá cổ phiếu (nến + MA + RSI/MACD + P/E, P/B) và thông tin mã.
 // Giá & P/E, P/B: VNDirect (gọi thẳng từ trình duyệt). Khuyến nghị CTCK: Simplize. Thư viện vẽ: TradingView Lightweight Charts (vendor/).
-import { el } from '../lib/dom.js?v=202612152243';
+import { el } from '../lib/dom.js?v=202612162018';
 
 const PRICE = 'https://dchart-api.vndirect.com.vn/dchart/history';
 const FINFO = 'https://api-finfo.vndirect.com.vn/v4';
@@ -170,7 +170,7 @@ function loadLib() { // thư viện biểu đồ chỉ tải khi mở trang Char
 export async function render(root, { query }) {
   dispose();
   const libP = loadLib().catch(() => null);
-  document.title = 'Chart — TFin';
+  document.title = 'Chart — Thủy Trần Invest';
   const foot = document.getElementById('foot-note'); if (foot) foot.textContent = '';
   const code0 = (query.get('ma') || 'FPT').toUpperCase();
   root.innerHTML = '';

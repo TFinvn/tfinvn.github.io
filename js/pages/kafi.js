@@ -1,5 +1,5 @@
 // KAFI: bảng so sánh các gói ở trên, bấm vào từng gói để xem chi tiết — nội dung ở content/kafi.json
-import { el, getJSON } from '../lib/dom.js?v=202612152243';
+import { el, getJSON } from '../lib/dom.js?v=202612162018';
 
 // tạo phần tử có con (chuỗi hoặc phần tử)
 const h = (tag, attrs, ...kids) => { const e = el(tag, attrs); kids.forEach((k) => e.append(k)); return e; };
@@ -15,7 +15,7 @@ function detail(p) {
 }
 
 export async function render(root) {
-  document.title = 'KAFI — TFin';
+  document.title = 'KAFI — Thủy Trần Invest';
   document.getElementById('foot-note').textContent = '';
   const K = await getJSON(`content/kafi.json?t=${Math.floor(Date.now() / 60000)}`);
   root.innerHTML = '<main><div class="page-h"><div><h1></h1><p></p></div></div>'

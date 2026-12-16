@@ -3,9 +3,9 @@
 export default {
   cmpAll: true, noOvTable: true, slug: 'bat-dong-san', key: 'realestate', label: 'Bất động sản', title: 'Toàn cảnh ngành Bất động sản', ent: 'doanh nghiệp',
   refLabel: 'Trung vị ngành',
-  tabs: [['tong-quan', 'Ngành'], ['chi-tiet', 'Chi tiết'], ['bctc', 'Báo cáo tài chính'], ['so-sanh', 'So sánh']],
-  bctc: 'realestate_bctc', // biểu đồ theo File Sản xuất cho 15 mã BĐS
-  note: 'Đường so sánh là trung vị của các doanh nghiệp (tránh bị doanh nghiệp quy mô lớn kéo lệch). ROE, ROA chỉ có theo năm. Số liệu tính từ BCTC.',
+  tabs: [['nganh', 'Ngành'], ['chi-tiet', 'Chi tiết'], ['so-sanh', 'So sánh']],
+  bctc: 'realestate_bctc', bctcAsDetail: true, // tab Chi tiết = bộ biểu đồ BCTC (File Sản xuất) + nhóm Sức khỏe tài chính
+  note: 'Nhóm doanh nghiệp BĐS đang theo dõi, không phải toàn ngành. Số liệu tính từ BCTC.',
   def: 'NLG', cmp: ['NLG', 'KDH', 'DXG'], cmpMetric: 'Tổng nợ vay/VCSH', rank: 'Người mua trả tiền trước',
   lowerBetter: ['Tổng nợ vay/VCSH', 'Nợ phải trả/TTS', '(Phải thu ngắn + dài)/Tổng tài sản'],
   ovKpis: [], // tạm để trống — chờ chốt nội dung (dữ liệu chỉ gồm 13 DN, không đại diện toàn ngành)

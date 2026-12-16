@@ -6,4 +6,6 @@ export const ABBR = {
   'Tỷ lệ nợ xấu': 'NPL', 'Dư nợ cho vay / Tổng tiền gửi': 'LDR', 'Dự phòng rủi ro': 'LLR',
 };
 // "Tỷ lệ nợ xấu" -> "Tỷ lệ nợ xấu (NPL)"; tên đã có sẵn viết tắt thì giữ nguyên
-export const withAbbr = (t) => (ABBR[t] ? `${t} (${ABBR[t]})` : t);
+// đổi tên hiển thị (không đổi khóa dữ liệu)
+export const RENAME = { 'Take rate môi giới (%)': 'Take rate môi giới, gồm phái sinh (%)', 'Take rate môi giới': 'Take rate môi giới, gồm phái sinh' };
+export const withAbbr = (t) => (RENAME[t] ? RENAME[t] : ABBR[t] ? `${t} (${ABBR[t]})` : t);

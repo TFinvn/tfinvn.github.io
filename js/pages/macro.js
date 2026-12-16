@@ -1,7 +1,7 @@
 // VĨ MÔ: số liệu vĩ mô Việt Nam lấy trực tiếp từ WiChart mỗi lần mở trang; danh sách chỉ số ở content/macro.json
-import { el, getJSON } from '../lib/dom.js?v=202612152243';
-import { dropCharts } from '../lib/charts.js?v=202612152243';
-import { xlDraw } from '../lib/xlchart.js?v=202612152243';
+import { el, getJSON } from '../lib/dom.js?v=202612162018';
+import { dropCharts } from '../lib/charts.js?v=202612162018';
+import { xlDraw } from '../lib/xlchart.js?v=202612162018';
 
 const API = 'https://api.wichart.vn/vietnambiz/vi-mo?name=';
 const cache = {};
@@ -42,7 +42,7 @@ async function load(it) {
 const fmtV = (v, u) => (v == null ? '–' : u === '%' ? nfd(2).format(v * 100) + '%' : nfd(Math.abs(v) < 100 ? 2 : 0).format(v));
 
 export async function render(root, { query }) {
-  document.title = 'Vĩ mô — TFin';
+  document.title = 'Vĩ mô — Thủy Trần Invest';
   document.getElementById('foot-note').textContent = '';
   const K = await getJSON(`content/macro.json?t=${Math.floor(Date.now() / 60000)}`);
   root.innerHTML = '<main><div class="page-h"><div><h1></h1><p></p></div></div><div id="vm-groups"></div>'

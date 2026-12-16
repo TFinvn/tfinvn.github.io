@@ -1,7 +1,7 @@
 // BÀI VIẾT & ĐẦU TƯ: cùng một khuôn — danh sách lấy từ content/<mục>/index.json, nội dung từng bài là file Markdown
-import { el, getJSON } from '../lib/dom.js?v=202612152243';
-import { fmtDate } from '../lib/format.js?v=202612152243';
-import { postItem } from './home.js?v=202612152243';
+import { el, getJSON } from '../lib/dom.js?v=202612162018';
+import { fmtDate } from '../lib/format.js?v=202612162018';
+import { postItem } from './home.js?v=202612162018';
 
 export const SECTIONS = {
   'bai-viet': { dir: 'posts', title: 'Bài viết', intro: 'Phân tích, nhận định thị trường và kiến thức đầu tư.', empty: 'Chưa có bài viết nào. Bài mới sẽ xuất hiện tại đây.' },
@@ -18,7 +18,7 @@ export async function loadIndex(sec) {
 
 export async function renderList(root, key, { query }) {
   const sec = SECTIONS[key];
-  document.title = `${sec.title} — TFin`;
+  document.title = `${sec.title} — Thủy Trần Invest`;
   document.getElementById('foot-note').textContent = '';
   const items = await loadIndex(sec);
   const cats = [...new Set(items.map((p) => p.category).filter(Boolean))];
@@ -47,7 +47,7 @@ export async function renderItem(root, key, { slug }) {
     root.innerHTML = `<main><div class="card empty"><h2>Không tìm thấy nội dung</h2><a class="btn" href="#/${key}">Quay lại ${sec.title}</a></div></main>`;
     return;
   }
-  document.title = `${p.title} — TFin`;
+  document.title = `${p.title} — Thủy Trần Invest`;
   root.innerHTML = '<main class="article-wrap"><a class="back"></a><article class="card article"><div class="post-meta"></div><h1></h1><div class="article-body"></div></article></main>';
   const back = root.querySelector('.back'); back.href = `#/${key}`; back.textContent = `← ${sec.title}`;
   root.querySelector('.post-meta').textContent = [p.date && fmtDate(p.date), p.category].filter(Boolean).join(' · ');

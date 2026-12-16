@@ -1,9 +1,9 @@
 // TRANG CHỦ: tổng hợp nhanh các ngành + lối vào Bài viết (Đầu tư là tab riêng trên menu)
-import { el } from '../lib/dom.js?v=202612152243';
-import { fmt, withUnit, qLabel, pctChg, chgHtml, fmtDate } from '../lib/format.js?v=202612152243';
-import { SECTORS } from '../sectors/index.js?v=202612152243';
-import { loadSector, sumEnt } from './data.js?v=202612152243';
-import { loadIndex, SECTIONS } from './content.js?v=202612152243';
+import { el } from '../lib/dom.js?v=202612162018';
+import { fmt, withUnit, qLabel, pctChg, chgHtml, fmtDate } from '../lib/format.js?v=202612162018';
+import { SECTORS } from '../sectors/index.js?v=202612162018';
+import { loadSector, sumEnt } from './data.js?v=202612162018';
+import { loadIndex, SECTIONS } from './content.js?v=202612162018';
 
 // Mỗi ngành một "biến số sống còn" — chỉnh nội dung tại đây
 const FOCUS = [
@@ -18,7 +18,7 @@ const FOCUS = [
 ];
 
 export async function render(root) {
-  document.title = 'TFin — Dữ liệu & phân tích đầu tư';
+  document.title = 'Thủy Trần Invest — Dữ liệu & phân tích đầu tư';
   document.getElementById('foot-note').textContent = '';
   root.innerHTML = `
   <main class="home">
@@ -37,17 +37,17 @@ export async function render(root) {
       <div><div class="section-t" style="margin-top:0">Bài viết mới</div><div id="home-posts"></div></div>
     </div>
     <section class="about" id="ve-tfin">
-      <div class="section-t">Về TFin</div>
+      <div class="section-t">Về Thủy Trần Invest</div>
       <div class="grid g3">
         <details class="card about-card">
           <summary><div class="about-letter">T</div><div><h3>Trust</h3><div class="about-slogan">Tin vào số liệu</div></div><span class="about-more">Xem thêm</span></summary>
-          <p>Mọi quyết định tài chính đều bắt đầu từ niềm tin, và niềm tin phải đến từ số liệu thật. TFin tổng hợp báo cáo của các doanh nghiệp ngân hàng, chứng khoán, bất động sản, sản xuất... thành biểu đồ rõ ràng, có nguồn gốc. Bạn tự nhìn, tự so sánh, tự kết luận, không cần nghe lời đồn hay "tin nội bộ". Uy tín không đến từ lời hứa, mà từ từng con số được trình bày minh bạch.</p>
+          <p>Mọi quyết định tài chính đều bắt đầu từ niềm tin, và niềm tin phải đến từ số liệu thật. Thủy Trần Invest tổng hợp báo cáo của các doanh nghiệp ngân hàng, chứng khoán, bất động sản, sản xuất... thành biểu đồ rõ ràng, có nguồn gốc. Bạn tự nhìn, tự so sánh, tự kết luận, không cần nghe lời đồn hay "tin nội bộ". Uy tín không đến từ lời hứa, mà từ từng con số được trình bày minh bạch.</p>
         </details>
         <details class="card about-card">
           <summary><div class="about-letter">F</div><div><h3>Finance</h3><div class="about-slogan">Hiểu về tài chính</div></div><span class="about-more">Xem thêm</span></summary>
           <p>Tài chính không chỉ dành cho người trong ngành, cũng không chỉ xoay quanh chứng khoán. Tài chính hiện diện trong mọi quyết định liên quan đến tiền bạc: từ chi tiêu, tiết kiệm, vay mua nhà, mua xe đến lựa chọn đầu tư vào cổ phiếu, trái phiếu, vàng, chứng chỉ quỹ hay bất động sản.</p>
           <p>Rộng hơn, đó còn là câu chuyện về doanh nghiệp, ngành nghề và kinh tế vĩ mô: lãi suất, tỷ giá, lạm phát, tín dụng và chính sách Nhà nước – những yếu tố định hình dòng tiền và cơ hội đầu tư.</p>
-          <p>TFin ra đời để giúp bạn hiểu tài chính một cách đơn giản. Không có một công thức tài chính đúng cho tất cả, chỉ có lựa chọn phù hợp nhất với từng người.</p>
+          <p>Thủy Trần Invest ra đời để giúp bạn hiểu tài chính một cách đơn giản. Không có một công thức tài chính đúng cho tất cả, chỉ có lựa chọn phù hợp nhất với từng người.</p>
         </details>
         <details class="card about-card">
           <summary><div class="about-letter">in</div><div><h3>Independence</h3><div class="about-slogan">Tự do để nói Không</div></div><span class="about-more">Xem thêm</span></summary>

@@ -241,8 +241,46 @@
     }
   },
   "chung-khoan": {
+    "Ngành": {
+      "Doanh thu hoạt động và LNTT": true,
+      "Doanh thu theo mảng": true,
+      "Lợi nhuận theo mảng": true,
+      "Dư nợ margin": true,
+      "Room margin: đã cho vay so với có thể cho vay": true,
+      "Lợi suất margin, chi phí vốn và margin spread": true,
+      "Tài sản tự doanh": true,
+      "Cơ cấu danh mục tự doanh": true,
+      "Mảng môi giới": true,
+      "ROE (quý)": true
+    },
+    "Xếp hạng": {
+      "Tăng trưởng LNTT YoY (%)": true,
+      "Tỷ trọng DT môi giới (%)": true,
+      "Tăng trưởng tài sản tự doanh (%)": true,
+      "ROA (%)": true,
+      "ROE (%)": true,
+      "Tăng trưởng doanh thu YoY (%)": true,
+      "Biên LN môi giới (%)": true,
+      "Tăng trưởng LNST YoY (%)": true,
+      "Dư nợ margin": true,
+      "Biên LNTT (%)": true,
+      "Biên LN tự doanh (%)": true,
+      "Margin spread (%)": true,
+      "Tăng trưởng margin (%)": true,
+      "Biên LNST (%)": true,
+      "Biên lợi nhuận gộp (%)": true,
+      "Tỷ lệ margin ĐANG CHO VAY (%)": true,
+      "LN môi giới": true,
+      "LN cho vay": true,
+      "LN tự doanh": true,
+      "Margin rate (%)": true,
+      "Funding cost (%)": true,
+      "Take rate cổ phiếu (%)": true,
+      "Take rate môi giới (%)": true,
+      "Tự doanh / VCSH": true,
+      "Tổng tài sản / VCSH (%)": true
+    },
     "Tổng quan": {
-      "Xếp hạng theo chỉ số": true,
       "Bảng chỉ số": true
     },
     "Mã hiển thị": {
@@ -271,8 +309,6 @@
     },
     "Chi tiết": {
       "Ô số liệu": false,
-      "Lợi nhuận theo mảng": true,
-      "Quy mô quý gần nhất": true,
       "Biểu đồ": {
         "Sinh lời": {
           "Doanh thu từng mảng": true,
@@ -358,8 +394,8 @@
         "Môi giới": {
           "Tỷ trọng DT môi giới (%)": true,
           "Biên LN môi giới (%)": true,
-          "Take rate môi giới (%)": true,
           "Take rate cổ phiếu (%)": true,
+          "Take rate môi giới (%)": true,
           "LN môi giới": true
         },
         "Tự doanh": {
@@ -609,12 +645,30 @@
     }
   },
   "bat-dong-san": {
-    "Tổng quan": {
-      "Xếp hạng theo chỉ số": true
+    "Ngành": {
+      "Người mua trả tiền trước": true,
+      "Hàng tồn kho": true,
+      "Doanh thu thuần và LNST": true,
+      "Biên lợi nhuận": true,
+      "Nợ vay và nợ vay / VCSH": true,
+      "Tiền mặt và tiền / nợ ngắn hạn": true,
+      "Nợ phải trả / Tổng tài sản": true,
+      "Doanh thu chưa thực hiện": true
+    },
+    "Xếp hạng": {
+      "Người mua trả tiền trước": true,
+      "Tăng trưởng người mua trả tiền trước (QoQ)": true,
+      "Doanh thu thuần": true,
+      "Lợi nhuận sau thuế": true,
+      "Hàng tồn kho": true,
+      "Hàng tồn kho/Tổng tài sản": true,
+      "Tiền mặt/Nợ ngắn hạn": true,
+      "Tổng nợ vay/VCSH": true,
+      "Nợ phải trả/TTS": true
     },
     "Mã hiển thị": {
       "Mã": {
-        "Tab Tổng quan, So sánh": {
+        "Tab Ngành, So sánh": {
           "BCM": true,
           "CEO": true,
           "DIG": true,
@@ -637,48 +691,6 @@
       }
     },
     "Chi tiết": {
-      "Ô số liệu": false,
-      "Biểu đồ chỉ số": {
-        "Kết quả kinh doanh": {
-          "Doanh thu thuần": true,
-          "Lợi nhuận gộp": true,
-          "Lợi nhuận từ HĐKD": true,
-          "Lợi nhuận sau thuế": true,
-          "LNTT": true,
-          "ROE": true,
-          "ROA": true
-        },
-        "Bán hàng & tồn kho": {
-          "Người mua trả tiền trước": true,
-          "Tăng trưởng người mua trả tiền trước (QoQ)": true,
-          "Hàng tồn kho": true,
-          "Hàng tồn kho/Tổng tài sản": true,
-          "DT chưa thực hiện ngắn hạn": true,
-          "DT chưa thực hiện dài hạn": true
-        },
-        "Sức khỏe tài chính": {
-          "Tiền mặt/Nợ ngắn hạn": true,
-          "Tổng nợ vay/VCSH": true,
-          "Nợ phải trả/TTS": true,
-          "(Tiền mặt + đầu tư ngắn hạn)/Tổng tài sản": true,
-          "(Phải thu ngắn + dài)/Tổng tài sản": true
-        },
-        "Bảng cân đối": {
-          "Tiền và tương đương tiền": true,
-          "Các khoản phải thu": true,
-          "Phải thu ngắn hạn": true,
-          "Phải thu dài hạn": true,
-          "Tài sản cố định": true,
-          "NỢ PHẢI TRẢ": true,
-          "Vốn chủ sở hữu": true,
-          "Nợ ngắn hạn": true,
-          "Nợ dài hạn": true,
-          "Vay ngắn hạn": true,
-          "Vay dài hạn": true
-        }
-      }
-    },
-    "Báo cáo tài chính": {
       "Biểu đồ": {
         "Kết quả kinh doanh": {
           "Biểu đồ doanh thu và lợi nhuận": true,
@@ -718,6 +730,12 @@
           "Đầu tư tài chính ngắn hạn và dài hạn": true,
           "Tỷ lệ nợ/VCSH": true,
           "Cơ cấu nguồn nợ vay": true
+        },
+        "Sức khỏe tài chính": {
+          "Tiền mặt / Nợ ngắn hạn": true,
+          "(Tiền mặt + đầu tư ngắn hạn) / Tổng tài sản": true,
+          "Hàng tồn kho / Tổng tài sản": true,
+          "Nợ phải trả / Tổng tài sản": true
         }
       }
     },

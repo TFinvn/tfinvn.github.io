@@ -1,25 +1,25 @@
 :root {
   color-scheme: light;
   /* Bảng màu navy nhiều tầng (tạm theo tông KAFI) */
-  --navy-50: #EEF3FA; --navy-100: #D6E2F3; --navy-200: #ADC5E7; --navy-300: #7FA3D6; --navy-400: #5583C4;
-  --navy-500: #3366AD; --navy-600: #234F91; --navy-700: #1A3D73; --navy-800: #132E57; --navy-900: #0C1F3D;
-  --bg: #F3F6FB;
+  --navy-50: #EDF5EF; --navy-100: #D3E8D9; --navy-200: #A8D1B4; --navy-300: #78B78D; --navy-400: #4E9C69;
+  --navy-500: #2E8B53; --navy-600: #227C45; --navy-700: #1B6438; --navy-800: #164E30; --navy-900: #0F3320; /* tông xanh Thủy Trần Invest (tên biến giữ nguyên) */
+  --bg: #F4F7F4;
   --surface-1: #ffffff;
-  --border: #DCE4EF;
-  --grid: #E8EEF6;
-  --text-primary: #0C1F3D;
-  --text-secondary: #4A5B73;
-  --text-muted: #7D8BA0;
-  --brand: var(--navy-900);
+  --border: #DCE6DF;
+  --grid: #E7EEE9;
+  --text-primary: #16261D;
+  --text-secondary: #4B5D52;
+  --text-muted: #83918A;
+  --brand: #14452A;
   --brand-2: var(--navy-800);
-  --accent: var(--navy-600);
+  --accent: #227C45;
   /* Màu biểu đồ: theo thứ tự cố định, đã kiểm tra mù màu */
-  --series-1: #1F4E96;
-  --series-2: #2A8BD0;
-  --series-3: #C08A1E;
-  --series-4: #1A9488;
-  --series-5: #8A4FB0;
-  --series-6: #C9572E;
+  --series-1: #227C45;
+  --series-2: #D9785A;
+  --series-3: #4A79A0;
+  --series-4: #5DAE6E;
+  --series-5: #7A5C9E;
+  --series-6: #B8903F;
   --ref: #9AA6B6;
   --up: #0a7a3d;
   --down: #c03535;
@@ -36,7 +36,7 @@ button, select, input { font: inherit; color: inherit; }
 .logo { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.15; }
 .logo b { font-size: 16px; letter-spacing: .2px; }
 .logo span { font-size: 12px; color: var(--navy-200); }
-.logo img { height: 34px; width: auto; display: block; margin-bottom: 2px; }
+.logo img { height: 46px; width: auto; display: block; margin-bottom: 2px; }
 .tabs { display: flex; gap: 4px; margin-left: 12px; }
 .tab { background: transparent; border: 0; color: var(--text-secondary); padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; }
 .tab:hover { background: var(--navy-50); color: var(--navy-800); }
@@ -336,19 +336,19 @@ a.focus-card:hover { border-color: var(--navy-300); transform: translateY(-1px);
 .cm-src { margin-top: 12px; }
 
 .code-search { display: flex; align-items: center; gap: 12px; margin-right: 12px; }
-.code-input { width: 240px; padding: 9px 14px; border: 1px solid var(--border); border-radius: 999px; font: inherit; font-size: 15px; font-weight: 600; text-transform: uppercase; color: #0f2747; background: #fff; outline: none; }
+.code-input { width: 240px; padding: 9px 14px; border: 1px solid var(--border); border-radius: 999px; font: inherit; font-size: 15px; font-weight: 600; text-transform: uppercase; color: #14452A; background: #fff; outline: none; }
 .code-input::placeholder { text-transform: none; font-weight: 400; color: #8a94a6; }
-.code-input:focus { border-color: #0f2747; box-shadow: 0 0 0 3px rgba(15,39,71,.12); }
+.code-input:focus { border-color: #14452A; box-shadow: 0 0 0 3px rgba(20,69,42,.12); }
 .code-msg { font-size: 13px; color: #b42318; }
 .chart-box canvas { cursor: zoom-in; }
 body.no-scroll { overflow: hidden; }
 .zoom-ov { position: fixed; inset: 0; z-index: 100; background: rgba(15, 39, 71, .55); display: flex; align-items: center; justify-content: center; padding: 24px; }
 .zoom-box { background: #fff; border-radius: 14px; width: min(1200px, 100%); height: min(760px, 100%); display: flex; flex-direction: column; padding: 14px 18px 18px; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
 .zoom-bar { display: flex; justify-content: flex-end; align-items: center; gap: 10px; }
-.zoom-btn { background: #0f2747; color: #fff; border: 0; border-radius: 8px; padding: 8px 14px; font: inherit; font-weight: 600; font-size: 14px; cursor: pointer; }
-.zoom-btn:hover { background: #1b3a66; }
-.zoom-btn.ghost { background: #fff; color: #0f2747; border: 1px solid #0f2747; }
-.zoom-btn.ghost:hover { background: #eef2f8; }
+.zoom-btn { background: #14452A; color: #fff; border: 0; border-radius: 8px; padding: 8px 14px; font: inherit; font-weight: 600; font-size: 14px; cursor: pointer; }
+.zoom-btn:hover { background: #1B6438; }
+.zoom-btn.ghost { background: #fff; color: #14452A; border: 1px solid #14452A; }
+.zoom-btn.ghost:hover { background: #EDF5EF; }
 .zoom-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #fff; z-index: 2; }
 .zoom-x { background: none; border: 0; font-size: 28px; line-height: 1; color: #5b6678; cursor: pointer; padding: 0 4px; }
 .zoom-chart { position: relative; flex: 1; min-height: 0; border: 1.5px solid var(--navy-900); border-radius: 14px; padding: 10px; overflow: hidden; }
@@ -424,7 +424,7 @@ body.no-scroll { overflow: hidden; }
 .nn-hd { letter-spacing: .03em; }
 .nn-hd .muted { font-weight: 400; letter-spacing: 0; font-size: 12px; }
 .nn-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 6px 0 10px; }
-.nn-box { background: #F3F6FA; border-radius: 8px; padding: 8px 6px; text-align: center; }
+.nn-box { background: #F1F6F2; border-radius: 8px; padding: 8px 6px; text-align: center; }
 .nn-lab { font-size: 12px; color: #64748B; }
 .nn-vol { font-weight: 700; font-size: 14px; margin: 2px 0; }
 .nn-vol.up { color: #16A34A; } .nn-vol.down { color: #DC2626; }

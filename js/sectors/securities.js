@@ -1,12 +1,12 @@
 // Cấu hình ngành Chứng khoán
-import { el, tableCard } from '../lib/dom.js?v=202612162051';
-import { fmt, nf0, nf2, qLabel } from '../lib/format.js?v=202612162051';
-import { C, draw, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612162051';
+import { el, tableCard } from '../lib/dom.js?v=202612162056';
+import { fmt, nf0, nf2, qLabel } from '../lib/format.js?v=202612162056';
+import { C, draw, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612162056';
 
 export default {
   slug: 'chung-khoan', key: 'securities', label: 'Chứng khoán', title: 'Toàn cảnh ngành Chứng khoán', ent: 'công ty chứng khoán',
   refLabel: 'TB ngành', excelTB: false, noTB: true, // bỏ trung bình ngành (danh sách CTCK không đại diện toàn ngành)
-  tabs: [['nganh', 'Ngành'], ['chi-tiet', 'Chi tiết'], ['so-sanh', 'So sánh']],
+  tabs: [['chi-tiet', 'Chi tiết'], ['so-sanh', 'So sánh']], // bỏ tab Ngành (16/12 Khoa: 18 CTCK không đại diện ngành, không cộng gộp)
   cmpAll: true, xl: 'securities_charts', note: 'ROE, ROA, biên lợi nhuận tính theo từng quý (chưa quy năm).',
   def: 'SSI', cmp: ['SSI', 'VCK', 'KAI'], cmpMetric: 'Margin spread (%)', rank: 'ROE (%)', lowerBetter: ['Funding cost (%)'],
   combos: [{ bar: 'Dư nợ margin', line: 'Tỷ lệ margin ĐANG CHO VAY (%)', title: 'Dư nợ margin & tỷ lệ margin đang cho vay', lineLabel: 'Tỷ lệ margin đang cho vay' }],

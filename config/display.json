@@ -241,18 +241,6 @@
     }
   },
   "chung-khoan": {
-    "Ngành": {
-      "Doanh thu hoạt động và LNTT": true,
-      "Doanh thu theo mảng": true,
-      "Lợi nhuận theo mảng": true,
-      "Dư nợ margin": true,
-      "Room margin: đã cho vay so với có thể cho vay": true,
-      "Lợi suất margin, chi phí vốn và margin spread": true,
-      "Tài sản tự doanh": true,
-      "Cơ cấu danh mục tự doanh": true,
-      "Mảng môi giới": true,
-      "ROE (quý)": true
-    },
     "Xếp hạng": {
       "Tăng trưởng LNTT YoY (%)": true,
       "Tỷ trọng DT môi giới (%)": true,
@@ -645,16 +633,6 @@
     }
   },
   "bat-dong-san": {
-    "Ngành": {
-      "Người mua trả tiền trước": true,
-      "Hàng tồn kho": true,
-      "Doanh thu thuần và LNST": true,
-      "Biên lợi nhuận": true,
-      "Nợ vay và nợ vay / VCSH": true,
-      "Tiền mặt và tiền / nợ ngắn hạn": true,
-      "Nợ phải trả / Tổng tài sản": true,
-      "Doanh thu chưa thực hiện": true
-    },
     "Xếp hạng": {
       "Người mua trả tiền trước": true,
       "Tăng trưởng người mua trả tiền trước (QoQ)": true,
@@ -668,7 +646,7 @@
     },
     "Mã hiển thị": {
       "Mã": {
-        "Tab Ngành, So sánh": {
+        "Tab So sánh": {
           "BCM": true,
           "CEO": true,
           "DIG": true,

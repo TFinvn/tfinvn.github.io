@@ -3,7 +3,7 @@
 export default {
   cmpAll: true, noOvTable: true, slug: 'bat-dong-san', key: 'realestate', label: 'Bất động sản', title: 'Toàn cảnh ngành Bất động sản', ent: 'doanh nghiệp',
   refLabel: 'Trung vị ngành',
-  tabs: [['nganh', 'Ngành'], ['chi-tiet', 'Chi tiết'], ['so-sanh', 'So sánh']],
+  tabs: [['chi-tiet', 'Chi tiết'], ['so-sanh', 'So sánh']], // bỏ tab Ngành (16/12 Khoa: 18 DN không đại diện ngành, không cộng gộp)
   bctc: 'realestate_bctc', bctcAsDetail: true, // tab Chi tiết = bộ biểu đồ BCTC (File Sản xuất) + nhóm Sức khỏe tài chính
   note: 'Nhóm doanh nghiệp BĐS đang theo dõi, không phải toàn ngành. Số liệu tính từ BCTC.',
   def: 'NLG', cmp: ['NLG', 'KDH', 'DXG'], cmpMetric: 'Tổng nợ vay/VCSH', rank: 'Người mua trả tiền trước',

@@ -1,6 +1,6 @@
 // Vẽ biểu đồ theo định nghĩa lấy từ file Excel: cột / đường / vùng; cụm, chồng, chồng 100%; 2 trục khi khác đơn vị.
-import { fmt } from './format.js?v=202612162110';
-import { C, draw, charts, chartCard, axisOpts, xCat, legendItem } from './charts.js?v=202612162110';
+import { fmt } from './format.js?v=202612162115';
+import { C, draw, charts, chartCard, axisOpts, xCat, legendItem } from './charts.js?v=202612162115';
 
 // Bảng màu cố định (đủ cho 16 mã) — mã nào cũng giữ một màu
 export const PAL = [...C.s, '#5B6B82', '#D4A017', '#2E7D5B', '#B03A6F', '#6C8EBF', '#8C6D46', '#3B3F8F', '#7FA36B', '#C0504D', '#4BACC6'];
@@ -27,7 +27,7 @@ export function xlDraw(grid, id, spec) {
     const hasBar = colored.some((p) => p.kind === 'bar'), bad = hasBar ? [PAL[0], PAL[1], PAL[3], PAL[4], PAL[5]] : [PAL[1], PAL[3], PAL[4], PAL[5]]; // vàng (lẫn cam), tím (lẫn xanh dương) không dùng cho đường; đường thứ 3 = than đen (Khoa chọn A 16/12)
     const used = new Set(colored.flatMap((p) => p.series.map((s) => s.color))), alt = [PAL[2], '#1E88E5', '#2B2B2B', '#C2185B', '#E3B505'].filter((c) => !used.has(c));
     const barC = new Set(colored.filter((p) => p.kind === 'bar').flatMap((p) => p.series.map((s) => s.color))); // đường trùng màu một cột cũng đổi
-    colored.filter((p) => p.kind !== 'bar').forEach((p) => p.series.forEach((s) => { if (!s.tb && (bad.includes(s.color) || barC.has(s.color)) && alt.length) s.color = alt.shift(); }));
+    colored.filter((p) => p.kind === 'line').forEach((p) => p.series.forEach((s) => { if (!s.tb && (bad.includes(s.color) || barC.has(s.color)) && alt.length) s.color = alt.shift(); })); // chỉ áp cho đường, không áp cho vùng (area) — vùng giữ bảng màu gốc
   }
   const canRev = colored.some((p) => isStack(p) && p.series.length > 1);
   const rot = canRev ? (REV[spec.title] || 0) : 0, rev = rot > 0;

@@ -15,11 +15,11 @@
   --accent: #227C45;
   /* Màu biểu đồ: theo thứ tự cố định, đã kiểm tra mù màu */
   --series-1: #227C45;
-  --series-2: #D9785A;
-  --series-3: #4A79A0;
-  --series-4: #5DAE6E;
-  --series-5: #7A5C9E;
-  --series-6: #B8903F;
+  --series-2: #5DAE6E;
+  --series-3: #D9785A;
+  --series-4: #4A79A0;
+  --series-5: #B8903F;
+  --series-6: #7A5C9E;
   --ref: #9AA6B6;
   --up: #0a7a3d;
   --down: #c03535;

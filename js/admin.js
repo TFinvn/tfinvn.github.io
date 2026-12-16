@@ -1,10 +1,10 @@
 // Trang quản trị TFin (bản GitHub Pages): bật/tắt biểu đồ, lưu thẳng config/display.json vào kho GitHub
-import { $, el } from './lib/dom.js?v=202612162018';
-import { withAbbr } from './lib/abbr.js?v=202612162018';
-import { initPosts, showList, isDirty } from './admin-posts.js?v=202612162018';
-import { initFormulas } from './admin-formulas.js?v=202612162018';
-import { initBctc, renderSaved } from './admin-bctc.js?v=202612162018';
-import { initKafi, loadKafi, kafiDirty } from './admin-kafi.js?v=202612162018';
+import { $, el } from './lib/dom.js?v=202612162025';
+import { withAbbr } from './lib/abbr.js?v=202612162025';
+import { initPosts, showList, isDirty } from './admin-posts.js?v=202612162025';
+import { initFormulas } from './admin-formulas.js?v=202612162025';
+import { initBctc, renderSaved } from './admin-bctc.js?v=202612162025';
+import { initKafi, loadKafi, kafiDirty } from './admin-kafi.js?v=202612162025';
 
 const SECTOR_LABEL = { 'ngan-hang': 'Ngân hàng', 'chung-khoan': 'Chứng khoán', 'bat-dong-san': 'Bất động sản', 'san-xuat': 'Sản xuất' };
 const FILE = 'config/display.json';

@@ -1,6 +1,6 @@
 // CHART: biểu đồ giá cổ phiếu (nến + MA + RSI/MACD + P/E, P/B) và thông tin mã.
 // Giá & P/E, P/B: VNDirect (gọi thẳng từ trình duyệt). Khuyến nghị CTCK: Simplize. Thư viện vẽ: TradingView Lightweight Charts (vendor/).
-import { el } from '../lib/dom.js?v=202612162040';
+import { el } from '../lib/dom.js?v=202612162044';
 
 const PRICE = 'https://dchart-api.vndirect.com.vn/dchart/history';
 const FINFO = 'https://api-finfo.vndirect.com.vn/v4';
@@ -97,7 +97,7 @@ function fgnBars(pts) {
   for (let v = lo; v <= hi + st / 2; v += st) { add('line', { x1: L, x2: L + pw, y1: y(v), y2: y(v), stroke: v === 0 ? '#64748B' : '#EEF1F6', 'stroke-width': 1 }); add('text', { x: W - 2, y: y(v) + 3.5, 'text-anchor': 'end', class: 'ax' }, nf(0).format(v)); }
   pts.forEach(([d, v], i) => {
     const x = L + i * bw + bw * 0.18, top = y(Math.max(v, 0)), hgt = Math.max(1, Math.abs(y(v) - y(0)));
-    const r = add('rect', { x, y: top, width: bw * 0.64, height: hgt, fill: v >= 0 ? '#26A69A' : '#EF5350', rx: 1 });
+    const r = add('rect', { x, y: top, width: bw * 0.64, height: hgt, fill: v >= 0 ? 'rgba(22,163,74,.55)' : 'rgba(220,38,38,.55)', rx: 1 }); // cùng màu cột khối lượng
     const t = document.createElementNS(NS, 'title'); t.textContent = `${dmy(d)}: ${v > 0 ? '+' : ''}${nf(1).format(v)} tỷ`; r.appendChild(t);
     if (i % 2 === 0) add('text', { x: L + i * bw + bw / 2, y: H - 6, 'text-anchor': 'middle', class: 'ax' }, d.slice(8, 10) + '/' + d.slice(5, 7));
   });

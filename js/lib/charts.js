@@ -1,6 +1,6 @@
 // Nền tảng biểu đồ dùng chung: màu, plugin (crosshair, đường TB, watermark), thẻ biểu đồ, xem bảng
-import { el, $, buildTable } from './dom.js?v=202612171855';
-import { fmt, fmtAxis } from './format.js?v=202612171855';
+import { el, $, buildTable } from './dom.js?v=202612171910';
+import { fmt, fmtAxis } from './format.js?v=202612171910';
 
 const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 export const C = {
@@ -158,11 +158,14 @@ function openZoom(id) {
   zoomChart = new Chart(cv, {
     type: src.config.type,
     data: { labels: [...src.data.labels], datasets: src.data.datasets.map((d) => ({ ...d, data: [...d.data] })) },
+    // khung phóng to: chữ trục, chú thích, dòng phụ to lên tương ứng (Khoa 17/12)
     options: { ...o, devicePixelRatio: 2, layout: { padding: { top: 16, right: 20, bottom: 14, left: 18 } },
+      scales: Object.fromEntries(Object.entries(o.scales || {}).map(([k, sc]) => [k, { ...sc, ticks: { ...(sc.ticks || {}),
+        font: { ...((sc.ticks && sc.ticks.font) || {}), size: Math.round((((sc.ticks && sc.ticks.font && sc.ticks.font.size) || 11) * 1.35)) } } }])),
       plugins: { ...(o.plugins || {}),
-        title: { display: true, text: name, align: 'start', color: C.text, font: { size: 18, weight: '700' }, padding: { bottom: 2 } },
-        subtitle: { display: !!sub, text: sub, align: 'start', color: C.text2, font: { size: 12 }, padding: { bottom: 10 } },
-        legend: { display: true, position: 'top', align: 'start', labels: { boxWidth: 12, boxHeight: 12, color: C.text2, padding: 14 } } } },
+        title: { display: true, text: name, align: 'start', color: C.text, font: { size: 20, weight: '700' }, padding: { bottom: 2 } },
+        subtitle: { display: !!sub, text: sub, align: 'start', color: C.text2, font: { size: 14 }, padding: { bottom: 10 } },
+        legend: { display: true, position: 'top', align: 'start', labels: { boxWidth: 14, boxHeight: 14, color: C.text2, padding: 16, font: { size: 14 } } } } },
     plugins: [bgWhite],
   });
   dl.onclick = () => {

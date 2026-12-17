@@ -1,11 +1,11 @@
 // Mục SỐ LIỆU: /so-lieu/<ngành>/<tong-quan|chi-tiet|so-sanh>
-import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612172122';
-import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612172122';
-import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612172122';
-import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612172122';
-import { navigate, setUrl, link } from '../router.js?v=202612172122';
-import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612172122';
-import { withAbbr, RENAME } from '../lib/abbr.js?v=202612172122';
+import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612172145';
+import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612172145';
+import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612172145';
+import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612172145';
+import { navigate, setUrl, link } from '../router.js?v=202612172145';
+import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612172145';
+import { withAbbr, RENAME } from '../lib/abbr.js?v=202612172145';
 
 export const TABS = [['tong-quan', 'Ngành'], ['chi-tiet', 'Chi tiết'], ['so-sanh', 'So sánh']];
 const cache = {}, ST = {};

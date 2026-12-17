@@ -113,3 +113,8 @@ textarea { resize: vertical; }
 @media (max-width: 720px) { .kf-grid { grid-template-columns: 1fr; } }
 #bc-check .bad { color: var(--down); }
 #bc-check .warn { color: #a26b00; }
+/* Thẻ "Tải nhanh BCTC từ Vietcap" */
+.bc-vc { margin-bottom: 14px; }
+.bc-vc h3 { margin: 0 0 6px; }
+.bc-vc p { margin: 6px 0; line-height: 1.55; }
+.bc-vc-btn { display: inline-block; margin-left: 6px; padding: 6px 14px; border-radius: 8px; background: #227C45; color: #fff !important; font-weight: 700; text-decoration: none; cursor: grab; }

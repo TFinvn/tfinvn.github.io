@@ -118,3 +118,8 @@ textarea { resize: vertical; }
 .bc-vc h3 { margin: 0 0 6px; }
 .bc-vc p { margin: 6px 0; line-height: 1.55; }
 .bc-vc-btn { display: inline-block; margin-left: 6px; padding: 6px 14px; border-radius: 8px; background: #227C45; color: #fff !important; font-weight: 700; text-decoration: none; cursor: grab; }
+/* Thẻ File KPI riêng: ô tải lên + nút cập nhật riêng */
+.kp-drop { padding: 18px 16px; margin: 10px 0; }
+.kp-drop b { font-size: 15px; }
+.kp-drop span { display: block; font-size: 13px; color: var(--text-muted); margin-top: 4px; }
+.kp-bar { display: flex; justify-content: flex-end; align-items: center; gap: 12px; margin-top: 10px; }

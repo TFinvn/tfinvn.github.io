@@ -1,6 +1,6 @@
 // Mục "Cập nhật BCTC": thả file *_BCTC_*.xlsx tải từ Vietcap -> tính lại trên trình duyệt (Pyodide + công thức file Excel)
 // -> xem trước -> đẩy tất cả file dữ liệu lên GitHub trong 1 lần commit.
-import { $, el } from './lib/dom.js?v=202612172213';
+import { $, el } from './lib/dom.js?v=202612172233';
 
 const ENGINE = ['xleval.py', 'xlcalc.py', 'dlc_calc.py', 'yearly.py', 'vietcap_fill.py', 'production.py', 'update.py', 'realestate.py', 'fin.py', 'admin_api.py'];
 const DATA = ['data/engine/production_model.json', 'data/engine/bank_model.json', 'data/engine/securities_model.json',
@@ -284,8 +284,8 @@ json.dumps(admin_api.run(json.loads(JOBS), lambda p: _d[p]), ensure_ascii=False)
 }
 
 // file KPI riêng -> data/kpi/<MÃ>.json (giữ phần biểu đồ đã dựng) + data/kpi/index.json
-async function kpiFiles() {
-  const K = FILES.filter((f) => !f.err && f.kpi); if (!K.length) return {};
+async function kpiFiles(list = FILES) {
+  const K = list.filter((f) => !f.err && f.kpi); if (!K.length) return {};
   const out = {}, g = await ctx.api.get('data/kpi/index.json'), idx = g ? JSON.parse(g.text) : { codes: [] };
   for (const f of K) {
     const p = `data/kpi/${f.code}.json`, old = await ctx.api.get(p), o = old ? JSON.parse(old.text) : {};
@@ -302,8 +302,8 @@ async function kpiFiles() {
    Mỗi mã giữ 1 bản mới nhất. */
 const SRC = 'data/source/index.json';
 const toB64 = async (file) => { const b = new Uint8Array(await file.arrayBuffer()); let x = ''; for (let i = 0; i < b.length; i += 0x8000) x += String.fromCharCode(...b.subarray(i, i + 0x8000)); return btoa(x); };
-async function sourceFiles() {
-  const K = FILES.filter((f) => !f.err && f.kpi); if (!K.length) return [];
+async function sourceFiles(list = FILES) {
+  const K = list.filter((f) => !f.err && f.kpi); if (!K.length) return [];
   const g = await ctx.api.get(SRC), idx = g ? JSON.parse(g.text) : { files: [] }, now = new Date().toISOString().slice(0, 10), out = [];
   for (const f of K) {
     const path = `data/source/kpi/${f.code}.xlsx`;
@@ -315,9 +315,74 @@ async function sourceFiles() {
   out.push({ path: SRC, text: JSON.stringify(idx, null, 1) });
   return out;
 }
+/* Thẻ "File KPI riêng" (Khoa 17/12): ô tải lên + nút Cập nhật lên web RIÊNG, tách khỏi phần BCTC Vietcap ở trên.
+   File KPI không cần bộ tính — đọc file, lưu số + file gốc, xong. */
+let KFILES = []; // [{ file, code, kpi?, err? }]
+let SAVED = { files: [] };
+async function addKpi(list) {
+  for (const file of list) {
+    if (!/\.xlsx$/i.test(file.name)) { KFILES.push({ file, code: codeOf(file.name), err: 'Chỉ nhận file .xlsx' }); continue; }
+    const code = codeOf(file.name), f = { file, code };
+    try {
+      const vc = await readXlsx(file);
+      if (isBctc(vc)) f.err = 'Đây là file BCTC Vietcap — thả ở ô "Cập nhật BCTC" phía trên';
+      else if (!(f.kpi = parseKpi(vc))) f.err = 'Không đọc được số liệu — cần sheet Data: hàng 1 năm, hàng 2 tháng/quý, cột A tên chỉ tiêu';
+      if (!code) f.err = 'Tên file phải bắt đầu bằng mã, ví dụ MWG_so_luong_cua_hang.xlsx';
+    } catch (e) { f.err = e.message; }
+    KFILES = KFILES.filter((x) => x.code !== code); KFILES.push(f);
+  }
+  KFILES.sort((a, b) => (a.code || '').localeCompare(b.code || ''));
+  drawSaved();
+}
+async function pushKpi() {
+  const ok = KFILES.filter((f) => !f.err && f.kpi); if (!ok.length) return;
+  const btn = $('kp-push'), msg = $('kp-msg'); btn.disabled = true; msg.textContent = 'Đang đẩy lên GitHub…';
+  try {
+    const kf = await kpiFiles(ok), src = await sourceFiles(ok);
+    await ctx.commitFiles(Object.keys(kf).map((p) => ({ path: p, text: kf[p] })).concat(src), `TFin: cập nhật KPI ${ok.map((f) => f.code).join(', ')}`);
+    const noCh = ok.filter((f) => f.noCharts).map((f) => f.code);
+    ctx.toast(noCh.length ? `Đã lưu số liệu ${noCh.join(', ')} — mã này chưa có biểu đồ KPI, nhờ dựng biểu đồ để hiện lên web` : 'Đã cập nhật — web đổi số sau khoảng 1–3 phút');
+    const done = ok.map((f) => f.code).join(', ');
+    KFILES = []; await renderSaved(); $('kp-msg').textContent = `Đã cập nhật ${done} — web đổi số sau khoảng 1–3 phút.`;
+  } catch (e) { ctx.toast(e.message); btn.disabled = false; msg.textContent = ''; }
+}
 export async function renderSaved() {
   const box = $('bc-saved'); if (!box) return;
-  let idx = null; try { const g = await ctx.api.get(SRC); idx = g ? JSON.parse(g.text) : { files: [] }; } catch (e) { idx = { files: [] }; }
+  try { const g = await ctx.api.get(SRC); SAVED = g ? JSON.parse(g.text) : { files: [] }; } catch (e) { SAVED = { files: [] }; }
+  drawSaved();
+}
+function drawSaved() {
+  const box = $('bc-saved'); if (!box) return;
+  const idx = SAVED;
+  // ô tải lên riêng
+  const inp = el('input', { type: 'file', accept: '.xlsx', multiple: '', hidden: '' });
+  inp.onchange = () => { addKpi([...inp.files]); inp.value = ''; };
+  const dz = el('div', { class: 'bc-drop kp-drop', tabindex: '0', role: 'button', 'aria-label': 'Tải lên file KPI riêng' });
+  dz.append(el('b', {}, 'Tải lên file KPI riêng'), el('span', {}, 'kéo-thả hoặc bấm để chọn file .xlsx (MÃ_….xlsx) — file mới tự thay bản cũ cùng mã'), inp);
+  dz.onclick = (e) => { if (e.target !== inp) inp.click(); };
+  dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.classList.add('over'); });
+  dz.addEventListener('dragleave', () => dz.classList.remove('over'));
+  dz.addEventListener('drop', (e) => { e.preventDefault(); dz.classList.remove('over'); addKpi([...e.dataTransfer.files]); });
+  // file chờ cập nhật
+  const pend = el('div', {});
+  if (KFILES.length) {
+    const pt = el('table', { class: 'bc-tbl' }), ph = el('tr');
+    ['Mã', 'File chờ cập nhật', 'Số liệu', ''].forEach((x) => ph.appendChild(el('th', {}, x))); pt.appendChild(ph);
+    KFILES.forEach((f, i) => {
+      const tr = el('tr'), old = idx.files.find((x) => x.code === f.code);
+      tr.append(el('td', { class: 'b' }, f.code || '?'), el('td', { class: 'muted' }, f.file.name));
+      tr.appendChild(f.err ? el('td', { class: 'bad' }, f.err)
+        : el('td', {}, `${f.kpi.n} chỉ tiêu · đến ${f.kpi.asOf}${old ? ` (bản đang lưu: đến ${old.asOf || '?'})` : ' · mã mới'}`));
+      const x = el('button', { class: 'mini', type: 'button' }, 'Bỏ'); x.onclick = () => { KFILES.splice(i, 1); drawSaved(); };
+      tr.appendChild(el('td', {})).appendChild(x); pt.appendChild(tr);
+    });
+    pend.appendChild(pt);
+  }
+  const ok = KFILES.filter((f) => !f.err && f.kpi).length;
+  const pushBtn = el('button', { class: 'btn', id: 'kp-push', type: 'button' }, ok ? `Cập nhật ${ok} file lên web` : 'Cập nhật lên web');
+  pushBtn.disabled = !ok; pushBtn.onclick = pushKpi;
+  const bar = el('div', { class: 'kp-bar' }); bar.append(el('span', { id: 'kp-msg', class: 'muted' }, ''), pushBtn);
+  // bảng file đã lưu
   const t = el('table', { class: 'bc-tbl' }), h = el('tr');
   ['Mã', 'File', 'Số liệu đến', 'Cập nhật', ''].forEach((x) => h.appendChild(el('th', {}, x))); t.appendChild(h);
   idx.files.forEach((x) => {
@@ -326,9 +391,10 @@ export async function renderSaved() {
     const a = el('a', { class: 'mini', href: `${x.path}?t=${Date.now()}`, download: x.name }, 'Tải về');
     tr.appendChild(el('td', {})).appendChild(a); t.appendChild(tr);
   });
-  box.replaceChildren(el('h3', {}, 'File đã lưu'),
-    el('p', { class: 'note' }, idx.files.length ? 'Bản mới nhất của từng file KPI riêng. Tải về, điền thêm số, thả lại ô bên trên rồi bấm Cập nhật lên web — bản mới tự thay bản cũ.' : 'Chưa có file nào được lưu. File KPI riêng thả lên sẽ tự được cất ở đây.'));
-  if (idx.files.length) box.appendChild(t);
+  box.replaceChildren(el('h3', {}, 'File KPI riêng'),
+    el('p', { class: 'note' }, 'Số liệu riêng từng mã (sản lượng, số cửa hàng…). Tải về bản đang lưu → điền thêm số trong sheet Data (giữ nguyên tên chỉ tiêu cột A) → tải lên lại ở ô dưới → bấm Cập nhật lên web. Không cần Tính lại.'),
+    dz, pend, bar, el('h3', { style: 'margin-top:16px' }, 'File đã lưu'));
+  box.appendChild(idx.files.length ? t : el('p', { class: 'note' }, 'Chưa có file nào được lưu.'));
 }
 
 async function push() {

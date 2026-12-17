@@ -1,6 +1,6 @@
 // Mục "Cập nhật BCTC": thả file *_BCTC_*.xlsx tải từ Vietcap -> tính lại trên trình duyệt (Pyodide + công thức file Excel)
 // -> xem trước -> đẩy tất cả file dữ liệu lên GitHub trong 1 lần commit.
-import { $, el } from './lib/dom.js?v=202612172145';
+import { $, el } from './lib/dom.js?v=202612172155';
 
 const ENGINE = ['xleval.py', 'xlcalc.py', 'dlc_calc.py', 'yearly.py', 'vietcap_fill.py', 'production.py', 'update.py', 'realestate.py', 'fin.py', 'admin_api.py'];
 const DATA = ['data/engine/production_model.json', 'data/engine/bank_model.json', 'data/engine/securities_model.json',
@@ -235,7 +235,7 @@ function checkResult(res, old) {
     const OD = old[p] ? JSON.parse(old[p]) : null;
     ents.filter((c) => codes.has(c)).forEach((c) => {
       const j = lastOf(c);
-      if (j >= 0 && j < n) warn.push({ lv: 'warn', code: c, msg: `${SEC_NAME[sec]} · mới có số đến ${Q[j].replace(' ', '/')}, ngành đã có ${Q[n].replace(' ', '/')} (file Vietcap có thể chưa cập nhật)` });
+      /* mã chưa có quý mới nhất: không cảnh báo từng mã (mùa báo cáo sẽ ra hàng trăm dòng) — đã gộp ở dòng độ phủ mỗi ngành */
       if (j < 1) return;
       CHK_KEYS[sec].forEach((k) => { const a = anyS(k)[c] || [], v = a[j], u = a[j - 1];
         if (v == null || u == null || Math.abs(u) < 1) return;

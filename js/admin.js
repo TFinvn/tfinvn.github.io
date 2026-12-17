@@ -1,10 +1,11 @@
 // Trang quản trị TFin (bản GitHub Pages): bật/tắt biểu đồ, lưu thẳng config/display.json vào kho GitHub
-import { $, el } from './lib/dom.js?v=202612162139';
-import { withAbbr } from './lib/abbr.js?v=202612162139';
-import { initPosts, showList, isDirty } from './admin-posts.js?v=202612162139';
-import { initFormulas } from './admin-formulas.js?v=202612162139';
-import { initBctc, renderSaved } from './admin-bctc.js?v=202612162139';
-import { initKafi, loadKafi, kafiDirty } from './admin-kafi.js?v=202612162139';
+import { $, el } from './lib/dom.js?v=202612171535';
+import { withAbbr } from './lib/abbr.js?v=202612171535';
+import { initPosts, showList, isDirty } from './admin-posts.js?v=202612171535';
+import { initFormulas } from './admin-formulas.js?v=202612171535';
+import { initBctc, renderSaved } from './admin-bctc.js?v=202612171535';
+import { initMacro, renderMacro } from './admin-macro.js?v=202612171535';
+import { initKafi, loadKafi, kafiDirty } from './admin-kafi.js?v=202612171535';
 
 const SECTOR_LABEL = { 'ngan-hang': 'Ngân hàng', 'chung-khoan': 'Chứng khoán', 'bat-dong-san': 'Bất động sản', 'san-xuat': 'Sản xuất' };
 const FILE = 'config/display.json';
@@ -296,7 +297,7 @@ function showPane(p) {
   $('pane-fx').classList.toggle('hidden', p !== 'fx');
   $('pane-kafi').classList.toggle('hidden', p !== 'kafi');
   if (p === 'kafi') loadKafi().catch((e) => toast(e.message));
-  if (p === 'bctc' && GH) renderSaved(); // danh sách file đã lưu (cần đã kết nối GitHub)
+  if (p === 'bctc' && GH) { renderSaved(); renderMacro(); } // danh sách file đã lưu + tín dụng toàn hệ thống (cần đã kết nối GitHub)
   if (p === 'display' || p === 'bctc' || p === 'fx' || p === 'kafi') { $('pane-posts').classList.add('hidden'); $('pane-editor').classList.add('hidden'); }
   else showList(p);
 }
@@ -308,6 +309,7 @@ $('adm-tabs').addEventListener('click', (e) => {
 });
 initPosts({ api, toast });
 initBctc({ api, toast, commitFiles });
+initMacro({ api, toast });
 initFormulas();
 initKafi({ api, toast });
 

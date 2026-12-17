@@ -1,7 +1,7 @@
 // Cấu hình ngành Chứng khoán
-import { el, tableCard } from '../lib/dom.js?v=202612162139';
-import { fmt, nf0, nf2, qLabel } from '../lib/format.js?v=202612162139';
-import { C, draw, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612162139';
+import { el, tableCard } from '../lib/dom.js?v=202612171535';
+import { fmt, nf0, nf2, qLabel } from '../lib/format.js?v=202612171535';
+import { C, draw, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612171535';
 
 export default {
   slug: 'chung-khoan', key: 'securities', label: 'Chứng khoán', title: 'Toàn cảnh ngành Chứng khoán', ent: 'công ty chứng khoán',
@@ -13,7 +13,7 @@ export default {
   ovKpis: [], // bỏ ô số liệu toàn ngành (dữ liệu không đủ toàn ngành)
   // 19 chỉ số của sheet "Vị thế" (thứ tự như Excel) + các chỉ số đã có
   rankList: ['Tăng trưởng LNTT YoY (%)', 'Tỷ trọng DT môi giới (%)', 'Tăng trưởng tài sản tự doanh (%)', 'ROA (%)', 'ROE (%)',
-    'Tăng trưởng doanh thu YoY (%)', 'Biên LN môi giới (%)', 'Tăng trưởng LNST YoY (%)', 'Dư nợ margin', 'Biên LNTT (%)',
+    'Tăng trưởng doanh thu YoY (%)', 'Biên LN môi giới (%)', 'Tăng trưởng LNST YoY (%)', 'Biên LNTT (%)', // 'Dư nợ margin' đã gộp vào chart Tăng trưởng margin
     'Biên LN tự doanh (%)', 'Margin spread (%)', 'Tăng trưởng margin (%)', 'Biên LNST (%)', 'Biên lợi nhuận gộp (%)',
     'Tỷ lệ margin ĐANG CHO VAY (%)', 'LN môi giới', 'LN cho vay', 'LN tự doanh',
     'Margin rate (%)', 'Funding cost (%)', 'Take rate cổ phiếu (%)', 'Take rate môi giới (%)', 'Tự doanh / VCSH', 'Tổng tài sản / VCSH (%)'],

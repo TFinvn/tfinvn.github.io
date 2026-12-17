@@ -1,6 +1,6 @@
 // Vẽ biểu đồ theo định nghĩa lấy từ file Excel: cột / đường / vùng; cụm, chồng, chồng 100%; 2 trục khi khác đơn vị.
-import { fmt } from './format.js?v=202612162139';
-import { C, draw, charts, chartCard, axisOpts, xCat, legendItem } from './charts.js?v=202612162139';
+import { fmt } from './format.js?v=202612171535';
+import { C, draw, charts, chartCard, axisOpts, xCat, legendItem } from './charts.js?v=202612171535';
 
 // Bảng màu cố định (đủ cho 16 mã) — mã nào cũng giữ một màu
 export const PAL = [...C.s, '#5B6B82', '#D4A017', '#2E7D5B', '#B03A6F', '#6C8EBF', '#8C6D46', '#3B3F8F', '#7FA36B', '#C0504D', '#4BACC6'];
@@ -65,6 +65,9 @@ export function xlDraw(grid, id, spec) {
           pointRadius: 0, pointHoverRadius: 3, tension: 0.2, spanGaps: true, fill: stacked ? (si === 0 ? 'origin' : '-1') : 'origin',
           stack: stacked ? 'a' + pi : 'a' + pi + '-' + si, order: 3 });
       } else {
+        if (s.dots) { // chấm (không nối): dùng cho tỷ lệ trên chart xếp hạng có cột số tiền
+          sets.push({ ...base, type: 'line', showLine: false, borderColor: color, backgroundColor: color, borderWidth: 0, pointRadius: 5, pointHoverRadius: 7,
+            pointBorderColor: C.surface, pointBorderWidth: 1.5, borderDash: [], stack: 'd' + pi + '-' + si, order: -2 }); return; }
         sets.push({ ...base, type: 'line', borderColor: color, backgroundColor: color, borderWidth: 2, pointRadius: 0, pointHoverRadius: 4,
           pointHoverBorderWidth: 2, pointHoverBorderColor: C.surface, tension: 0.25, spanGaps: true,
           borderDash: s.tb ? [5, 4] : [], /* chỉ đường TB ngành nét đứt (Khoa 16/12: mọi đường khác nét liền) */ stack: 'l' + pi + '-' + si, order: s.tb ? -1 : 0 });
@@ -76,7 +79,7 @@ export function xlDraw(grid, id, spec) {
   const unitTxt = (u) => UNIT_TXT[u] || u;
   const sub = spec.sub ?? (u2 ? (u1 === u2 ? `${unitTxt(u1)} · cột: trục trái, đường: trục phải` : `${unitTxt(u1)} (trục trái) · ${unitTxt(u2)} (trục phải)`) : (pct100 ? 'tỷ trọng %' : unitTxt(u1)));
   const legend = sets.map((d) => legendItem(d.type === 'bar' || d.fill ? d.backgroundColor.slice(0, 7) : d.borderColor,
-    d.label, d.type === 'bar' || d.fill ? 'box' : d.borderDash.length ? 'dash' : 'line')).join('');
+    d.label, d.type === 'bar' || d.fill || d.showLine === false ? 'box' : d.borderDash.length ? 'dash' : 'line')).join('');
   const card = chartCard(grid, id, spec.title, sub, legend, spec.tall);
   if (canRev) {
     const b = document.createElement('button');

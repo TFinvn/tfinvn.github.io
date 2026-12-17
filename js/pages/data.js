@@ -1,11 +1,11 @@
 // Mục SỐ LIỆU: /so-lieu/<ngành>/<tong-quan|chi-tiet|so-sanh>
-import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612162139';
-import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612162139';
-import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612162139';
-import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612162139';
-import { navigate, setUrl, link } from '../router.js?v=202612162139';
-import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612162139';
-import { withAbbr, RENAME } from '../lib/abbr.js?v=202612162139';
+import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612171535';
+import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612171535';
+import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612171535';
+import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612171535';
+import { navigate, setUrl, link } from '../router.js?v=202612171535';
+import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612171535';
+import { withAbbr, RENAME } from '../lib/abbr.js?v=202612171535';
 
 export const TABS = [['tong-quan', 'Ngành'], ['chi-tiet', 'Chi tiết'], ['so-sanh', 'So sánh']];
 const cache = {}, ST = {};
@@ -474,9 +474,8 @@ function renderNganh() {
   // các tỷ lệ cùng đơn vị gom thành 1 biểu đồ nhiều đường (khóa mới thay cho các khóa cũ trong cài đặt)
   const MERGE = [{ key: 'Tỷ lệ nợ xấu và nợ nhóm 2', of: ['Tỷ lệ nợ xấu', 'Nợ nhóm 2'] },
     { key: 'Chi phí trên thu nhập hoạt động (CIR, dự phòng / TOI)', of: ['Tỷ lệ chi phí trên doanh thu', 'Chi phí dự phòng / Thu nhập hoạt động'] },
-    { key: 'Dự phòng và trích lập trên dư nợ', of: ['Dự phòng / Cho vay', 'Trích lập/Cho vay'] },
     { key: 'Phụ thuộc vốn liên ngân hàng', of: ['Vay các TCTD khác', 'Tiền gửi của TCTD khác / Nợ phải trả'] }];
-  const DROP = ['Tỷ suất sinh lời trên các tài sản có sinh lãi']; // YOEA đã nằm trong biểu đồ chính YOEA–COF–NIM
+  const DROP = ['Tỷ suất sinh lời trên các tài sản có sinh lãi', 'Trích lập/Cho vay']; // YOEA đã nằm trong biểu đồ chính YOEA–COF–NIM; Trích lập/Cho vay trùng ý với Chi phí tín dụng (Khoa 17/12)
   // tiền gửi + CASA: 1 biểu đồ (cột chồng không kỳ hạn / có kỳ hạn & khác, đường tăng trưởng YoY, YTD và tỷ lệ CASA)
   const DEP = ['Tăng trưởng tiền gửi', 'Tiền gửi không kỳ hạn'], DEP_KEY = 'Tiền gửi khách hàng và CASA';
   const byKey = Object.fromEntries(XL.nganh.map((c) => [c.key, c]));
@@ -519,6 +518,23 @@ function renderNganh() {
       : [{ kind: 'bar', grouping: 'clustered', series: [{ name: nm(c.sub), data, unit: c.unit, ci: 0 }] }, { kind: 'line', series: [{ name: 'Tăng trưởng YoY', data: T.ch(data, 4), unit: '%', ci: 3, dash: [5, 3] }] }];
     return { key: c.key, title: t, sub: c.unit === '%' ? (/^Tăng trưởng/.test(c.sub) ? `tính trên tổng ${n} ${SC.ent}` : 'tỷ lệ · bình quân có trọng số') : undefined, parts };
   });
+  // B54 (Khoa 17/12): các chart tỷ lệ cần quy mô → thêm cột số tiền toàn ngành (trục trái), tỷ lệ giữ là đường (trục phải)
+  {
+    const R = XL.rows, tot = (r) => T.q.map((_, i) => { let t = 0, ok = false; XL.codes.forEach((k) => { const x = ((R[r] && R[r].v[k]) || [])[i]; if (x != null) { t += x; ok = true; } }); return ok ? t : null; });
+    const dSum = (name) => T.q.map((q) => { const j = D.quarters.indexOf(q.replace('/', ' ')); if (j < 0) return null; let t = 0, ok = false;
+      XL.codes.forEach((k) => { const x = ((D.series[name] || {})[k] || [])[j]; if (x != null) { t += x; ok = true; } }); return ok ? t : null; });
+    const abs = (a) => a.map((v) => (v == null ? null : Math.abs(v)));
+    const B = (name, data, ci) => ({ name, data, unit: 'tỷ', ci });
+    const ADD = {
+      'Dư nợ cho vay / Tổng tiền gửi': () => [B('Dư nợ cho vay KH', T.L, 0), B('Tiền gửi khách hàng', tot('67'), 1)],
+      'Chi phí trên thu nhập hoạt động (CIR, dự phòng / TOI)': () => [B('Tổng thu nhập hoạt động (TOI)', dSum('Tổng thu nhập hoạt động (TOI)'), 0), B('Chi phí hoạt động', abs(tot('55')), 1), B('Chi phí trích lập', T.dp, 3)],
+      'Dự phòng rủi ro': () => [B('Số dư dự phòng tổn thất cho vay', dSum('Dự phòng tổn thất cho vay'), 0), B('Dư nợ xấu (nhóm 3–5)', T.npl, 1)],
+      'Lãi dự thu / Tổng tài sản (%)': () => [B('Lãi dự thu', dSum('Lãi dự thu'), 0)],
+    };
+    more.forEach((c) => { const f = ADD[c.key]; if (!f || c.parts.some((p) => p.kind === 'bar')) return;
+      c.parts = [{ kind: 'bar', grouping: 'clustered', series: f() }, ...c.parts.map((p) => ({ ...p, series: p.series.map((x) => ({ ...x, dash: undefined })) }))];
+      c.sub = 'tỷ đồng (cột, trục trái) · tỷ lệ (đường, trục phải) · tỷ lệ bình quân có trọng số'; });
+  }
   // bật/tắt và thứ tự: theo trang quản trị (Ngân hàng › Ngành) — biểu đồ mới chưa có trong cài đặt thì hiện, xếp sau
   const all = xlOrder('Ngành', [...tn, ...more].filter((c) => xlShow('Ngành', c.key)));
   if (st.ngSel && !all.some((c) => c.key === st.ngSel)) st.ngSel = '';
@@ -617,15 +633,20 @@ function pickCodes(cats, arrs) {
 /* ===== Toàn ngành theo quý (chỉ ngành Ngân hàng): cộng gộp các ngân hàng trong file dữ liệu ===== */
 // Tự tính lại mỗi khi file dữ liệu có quý mới. Tín dụng toàn hệ thống lấy từ NHNN qua WiChart.
 let SYS_TD = null; // { 'Q3/2026': số dư tỷ đồng }
+// Tín dụng toàn hệ thống: đọc bản lưu trong kho (data/macro/tin_dung_he_thong.json, Admin cập nhật) trước;
+// WiChart chỉ bổ sung quý mới hơn / cập nhật số WiChart — số "Nhập tay" trong bản lưu luôn được giữ. WiChart lỗi vẫn có số.
 async function sysCredit() {
   if (SYS_TD) return SYS_TD;
+  const m = {}, manual = new Set();
+  try { const f = await getJSON(`data/macro/tin_dung_he_thong.json?t=${Math.floor(Date.now() / 600000)}`);
+    Object.entries(f.q || {}).forEach(([q, r]) => { if (r && r.v != null) { m[q] = r.v; if (r.src === 'Nhập tay') manual.add(q); } }); } catch (e) { /* chưa có bản lưu */ }
   try {
     const j = await fetch('https://api.wichart.vn/vietnambiz/vi-mo?name=td').then((r) => r.json());
-    const s = ((j.chart && j.chart.series) || j.series || [])[0], m = {};
-    (s ? s.data : []).forEach(([t, v]) => { const d = new Date(t + 7 * 3600e3), mo = d.getUTCMonth() + 1;
-      if (mo % 3 === 0) m[`Q${mo / 3}/${d.getUTCFullYear()}`] = v; });
-    SYS_TD = m;
-  } catch (e) { SYS_TD = {}; }
+    const s = ((j.chart && j.chart.series) || j.series || [])[0];
+    (s ? s.data : []).forEach(([t, v]) => { const d = new Date(t + 7 * 3600e3), mo = d.getUTCMonth() + 1, q = `Q${mo / 3}/${d.getUTCFullYear()}`;
+      if (mo % 3 === 0 && v != null && !manual.has(q)) m[q] = v; });
+  } catch (e) { /* WiChart lỗi: dùng bản lưu */ }
+  SYS_TD = m;
   return SYS_TD;
 }
 function bankTotals() {
@@ -639,8 +660,14 @@ function bankTotals() {
     T.dp.push(-sum(['54'], i)); T.nim.push(wavg('4', ['103', '104', '105', '106'], i)); T.cof.push(wavg('10', ['67', '68', '69'], i)); });
   const ch = (a, k) => a.map((v, i) => (i >= k && a[i - k] ? v / a[i - k] - 1 : null));
   const ytd = (a) => a.map((v, i) => { const y = +Q[i].slice(-4), j = Q.indexOf('Q4/' + (y - 1)); return j >= 0 && a[j] ? v / a[j] - 1 : null; });
-  T.cc = T.dp.map((v, i) => (i ? (v * 4) / ((T.L[i] + T.L[i - 1]) / 2) : null));
-  Object.assign(T, { ch, ytd });
+  T.cc = T.dp.map((v, i) => (i ? (v * 4) / ((T.L[i] + T.L[i - 1]) / 2) : null)); // năm hóa theo quý (×4)
+  // chuẩn chính (Khoa 17/12): 4 quý gần nhất = tổng trích lập 4 quý / dư nợ bình quân 5 điểm cuối quý (khớp NIM, ROE… tính theo 4 quý)
+  T.ccT = T.dp.map((_, i) => { if (i < 4) return null; let t = 0, l = 0; for (let k = i - 3; k <= i; k++) { if (T.dp[k] == null) return null; t += T.dp[k]; }
+    for (let k = i - 4; k <= i; k++) { if (!T.L[k]) return null; l += T.L[k]; } return t / (l / 5); });
+  // lũy kế từ đầu năm (số phát sinh) so với cùng kỳ năm trước
+  const cum = (a) => { let t = 0, y0 = null, ok = false; return a.map((v, i) => { const y = Q[i].slice(-4); if (y !== y0) { t = 0; y0 = y; ok = Q[i].startsWith('Q1'); } if (v == null) { ok = false; return null; } t += v; return ok ? t : null; }); };
+  const cumYoY = (a) => { const c = cum(a); return ch(c, 4); };
+  Object.assign(T, { ch, ytd, cumYoY });
   return T;
 }
 // danh sách biểu đồ toàn ngành (xếp đầu sổ chọn chỉ số)
@@ -660,10 +687,12 @@ function tnCharts(T, sys) {
       parts: combo([bar(`${XL.codes.length} NH niêm yết`, T.L, 0), bar('Toàn hệ thống (NHNN)', S, 1)], [ln('YoY niêm yết', T.ch(T.L, 4), 2), ln('YoY toàn hệ thống', T.ch(S, 4), 3, [5, 3])]) });
   }
   out.push(
-    { key: 'Toàn ngành · Nợ xấu (nhóm 3–5) và tăng trưởng', title: 'Toàn ngành · Nợ xấu (nhóm 3–5) và tăng trưởng', parts: combo([bar('Dư nợ xấu', T.npl)], g(T.npl)) },
-    { key: 'Toàn ngành · Nợ nhóm 2 và tăng trưởng', title: 'Toàn ngành · Nợ nhóm 2 và tăng trưởng', parts: combo([bar('Dư nợ nhóm 2', T.g2)], g(T.g2)) },
-    { key: 'Toàn ngành · Chi phí trích lập dự phòng và tăng trưởng', title: 'Toàn ngành · Chi phí trích lập dự phòng và tăng trưởng', parts: combo([bar('Trích lập dự phòng', T.dp)], g(T.dp)) },
-    { key: 'Toàn ngành · Chi phí tín dụng (trích lập năm hóa / dư nợ)', title: 'Toàn ngành · Chi phí tín dụng (trích lập năm hóa / dư nợ)', parts: [{ kind: 'line', series: [ln('Chi phí tín dụng', T.cc, 0)] }] },
+    // số dư (nợ xấu, nhóm 2): thêm YTD = so với cuối năm trước; trích lập là số phát sinh → "lũy kế từ đầu năm so với cùng kỳ" (Khoa 17/12)
+    { key: 'Toàn ngành · Nợ xấu (nhóm 3–5) và tăng trưởng', title: 'Toàn ngành · Nợ xấu (nhóm 3–5) và tăng trưởng', parts: combo([bar('Dư nợ xấu', T.npl)], [...g(T.npl), ln('Tăng trưởng YTD', T.ytd(T.npl), 4)]) },
+    { key: 'Toàn ngành · Nợ nhóm 2 và tăng trưởng', title: 'Toàn ngành · Nợ nhóm 2 và tăng trưởng', parts: combo([bar('Dư nợ nhóm 2', T.g2)], [...g(T.g2), ln('Tăng trưởng YTD', T.ytd(T.g2), 4)]) },
+    { key: 'Toàn ngành · Chi phí trích lập dự phòng và tăng trưởng', title: 'Toàn ngành · Chi phí trích lập dự phòng và tăng trưởng', parts: combo([bar('Trích lập dự phòng', T.dp)], [...g(T.dp), ln('Lũy kế từ đầu năm YoY', T.cumYoY(T.dp), 4)]) },
+    { key: 'Toàn ngành · Chi phí tín dụng (4 quý gần nhất)', title: 'Toàn ngành · Chi phí tín dụng (4 quý gần nhất)', sub: 'tổng trích lập 4 quý gần nhất / dư nợ cho vay bình quân · đường năm hóa theo quý (×4) đang ẩn, bấm chú thích để bật',
+      parts: [{ kind: 'line', series: [ln('Chi phí tín dụng (4 quý gần nhất)', T.ccT, 0), { ...ln('Năm hóa theo quý (×4)', T.cc, 2), toggle: true, defHidden: true }] }] },
     { key: 'Toàn ngành · Lợi suất tài sản (YOEA), chi phí vốn (COF) và NIM', title: 'Toàn ngành · Lợi suất tài sản (YOEA), chi phí vốn (COF) và NIM', sub: 'tỷ lệ · bình quân có trọng số theo quy mô', parts: [{ kind: 'line', series: [ln('NIM', T.nim, 0), ln('COF', T.cof, 2, [5, 3]), ...(T.yoea ? [ln('YOEA', T.yoea, 4, [2, 3])] : [])] }] },
   );
   return out;
@@ -695,10 +724,79 @@ function renderXepHang() {
   const RK_STACK = [{ key: 'Nợ xấu và nợ nhóm 2', of: ['Tỷ lệ nợ xấu', 'Nợ nhóm 2'], sub: 'Nợ nhóm 2–5 trên dư nợ cho vay · xếp theo tổng' },
     { key: 'CIR và chi phí dự phòng / TOI', of: ['Tỷ lệ chi phí trên doanh thu', 'Chi phí dự phòng / Thu nhập hoạt động'], sub: 'Phần thu nhập hoạt động bị chi phí và dự phòng lấy đi · xếp theo tổng' }];
   const byK = Object.fromEntries(NG.map((c) => [c.key, c]));
+  // nợ xấu (nhóm 3–5) và nợ nhóm 2 theo số tiền, từng NH, kỳ đang xếp hạng
+  const RK_ABS = 'Nợ xấu và nợ nhóm 2 (tỷ đồng)';
+  // số tuyệt đối đặt ngay sau chỉ số tỷ lệ/tăng trưởng tương ứng (Khoa 17/12: cần cả con số tuyệt đối)
+  // row: dòng file biểu đồ (mảng = cộng), d: chuỗi dữ liệu từng mã (mảng = cộng), flow: số phát sinh (năm = cả năm), neg: số âm trong file → lấy trị tuyệt đối
+  const RK_AMT = ({
+    bank: [
+      { after: 'Tăng trưởng tín dụng', key: 'Dư nợ cho vay khách hàng (tỷ đồng)', row: ['103'] },
+      { after: 'Tăng trưởng tiền gửi', key: 'Tiền gửi khách hàng (tỷ đồng)', row: ['67'] },
+      { after: 'Tiền gửi không kỳ hạn', key: 'Tiền gửi không kỳ hạn – CASA (tỷ đồng)', row: ['166'] },
+      { after: 'CIR và chi phí dự phòng / TOI', key: 'Chi phí hoạt động (tỷ đồng)', row: ['55'], flow: true, neg: true },
+      { after: 'Tăng trưởng Doanh thu hoạt động', key: 'Tổng thu nhập hoạt động – TOI (tỷ đồng)', d: ['Tổng thu nhập hoạt động (TOI)'], flow: true },
+      { after: 'Tăng trưởng thu nhập lãi thuần', key: 'Thu nhập lãi thuần – NII (tỷ đồng)', d: ['Thu nhập lãi thuần (NII)'], flow: true },
+      { after: 'Tăng trưởng LNTT YoY (%)', key: 'Lợi nhuận trước thuế (tỷ đồng)', d: ['Lợi nhuận trước thuế (PBT)'], flow: true },
+      { after: 'Dự phòng rủi ro', key: 'Dự phòng tổn thất cho vay (tỷ đồng)', d: ['Dự phòng tổn thất cho vay'] },
+      { after: 'Trích lập/Cho vay', key: 'Chi phí trích lập dự phòng (tỷ đồng)', row: ['54'], flow: true, neg: true },
+      { after: 'Tỷ suất sinh lời trên VCSH', key: 'Vốn chủ sở hữu (tỷ đồng)', d: ['VCSH thuộc về công ty mẹ'] },
+      { after: 'Lãi dự thu / Tổng tài sản (%)', key: 'Lãi dự thu (tỷ đồng)', d: ['Lãi dự thu'] },
+      // B53
+      { after: 'NIM (%)', key: 'Thu nhập lãi thuần – NII (tỷ đồng)', d: ['Thu nhập lãi thuần (NII)'], flow: true },
+      { after: 'Dư nợ cho vay / Tổng tiền gửi', key: 'Dư nợ cho vay (tỷ đồng)', row: ['103'], grp: 'clustered' },
+      { after: 'Dư nợ cho vay / Tổng tiền gửi', key: 'Tiền gửi khách hàng (tỷ đồng)', row: ['67'], grp: 'clustered' },
+      { after: 'Tỷ suất sinh lời trên tài sản', key: 'Tài sản sinh lãi (tỷ đồng)', row: ['103', '104', '105', '106'] },
+      { after: 'Chi phí vốn huy động', key: 'Tiền gửi khách hàng (tỷ đồng)', row: ['67'] },
+    ],
+    securities: [
+      { after: 'Tăng trưởng LNTT YoY (%)', key: 'Lợi nhuận trước thuế (tỷ đồng)', row: ['181'], flow: true },
+      { after: 'Tăng trưởng doanh thu YoY (%)', key: 'Doanh thu hoạt động (tỷ đồng)', row: ['180'], flow: true },
+      { after: 'Tỷ trọng DT môi giới (%)', key: 'Doanh thu môi giới (tỷ đồng)', row: ['97'], flow: true },
+      { after: 'Tăng trưởng tài sản tự doanh (%)', key: 'Tài sản tự doanh (tỷ đồng)', d: ['Tài sản tự doanh'] },
+      { after: 'Biên LN tự doanh (%)', key: 'Doanh thu tự doanh (tỷ đồng)', d: ['DT tự doanh'], flow: true },
+      { after: 'ROE (%)', key: 'Vốn chủ sở hữu (tỷ đồng)', d: ['VCSH thuộc về cổ đông công ty mẹ'] },
+      // B53
+      { after: 'Tăng trưởng margin (%)', key: 'Dư nợ margin (tỷ đồng)', d: ['Dư nợ margin'] },
+      { after: 'Margin rate (%)', key: 'Dư nợ margin (tỷ đồng)', d: ['Dư nợ margin'] },
+      { after: 'Margin spread (%)', key: 'Dư nợ margin (tỷ đồng)', d: ['Dư nợ margin'] },
+      { after: 'Tỷ lệ margin ĐANG CHO VAY (%)', key: 'Dư nợ margin (tỷ đồng)', d: ['Dư nợ margin'] },
+      { after: 'Take rate cổ phiếu (%)', key: 'Doanh thu môi giới (tỷ đồng)', row: ['97'], flow: true },
+      { after: 'Take rate môi giới (%)', key: 'Doanh thu môi giới (tỷ đồng)', row: ['97'], flow: true },
+      { after: 'Biên LN môi giới (%)', key: 'Doanh thu môi giới (tỷ đồng)', row: ['97'], flow: true },
+      { after: 'Tự doanh / VCSH', key: 'Tài sản tự doanh (tỷ đồng)', d: ['Tài sản tự doanh'] },
+    ],
+    realestate: [
+      { after: 'Tiền mặt/Nợ ngắn hạn', key: 'Tiền và tương đương tiền (tỷ đồng)', d: ['Tiền và tương đương tiền'] },
+      { after: 'Tổng nợ vay/VCSH', key: 'Tổng nợ vay (tỷ đồng)', d: ['Vay ngắn hạn', 'Vay dài hạn'] },
+      { after: 'Nợ phải trả/TTS', key: 'Nợ phải trả (tỷ đồng)', d: ['NỢ PHẢI TRẢ'] },
+      { after: 'Nợ phải trả/TTS', key: 'Vốn chủ sở hữu (tỷ đồng)', d: ['Vốn chủ sở hữu'] },
+      // B53
+      { after: 'Hàng tồn kho/Tổng tài sản', key: 'Hàng tồn kho (tỷ đồng)', d: ['Hàng tồn kho'] },
+      { after: 'Tăng trưởng người mua trả tiền trước (QoQ)', key: 'Người mua trả tiền trước (tỷ đồng)', d: ['Người mua trả tiền trước'] },
+    ],
+  })[SC.key] || [];
+  const amtOf = (a, code) => {
+    const add = (xs) => { const v = xs.filter((x) => x != null); return v.length ? v.reduce((t, x) => t + x, 0) : null; };
+    let r;
+    if (a.row && !(XL && XL.rows)) return null;
+    if (a.row) { const qLab = fromD ? lastQ().replace(' ', '/') : String(XL.quarterNganh).replace(' ', '/'), iQ = XL.quarters.indexOf(qLab), iY = (XL.years || []).map(String).indexOf(String(XL.yearNganh));
+      r = add(a.row.map((id) => { const o = XL.rows[id]; if (!o) return null; const arr = yr ? (o.y || {})[code] : o.v[code], x = arr ? arr[yr ? iY : iQ] : null; return x == null ? null : x; }));
+    } else {
+      const qs = D.quarters, n = qs.length - 1;
+      r = add(a.d.map((dn) => { if (yr && a.flow) { const arr = ((D.seriesY || {})[dn] || {})[code], j = D.years.map(String).indexOf(String(XL.yearNganh)); return arr && j >= 0 ? arr[j] : null; }
+        const i = yr ? qs.indexOf('Q4 ' + XL.yearNganh) : n, arr = (D.series[dn] || {})[code]; return arr && i >= 0 ? arr[i] : null; }));
+    }
+    return r == null ? null : a.neg ? Math.abs(r) : r; };
+  const absOf = (code) => { const R = XL.rows, iQ = XL.quarters.indexOf(String(XL.quarterNganh).replace(' ', '/')), iY = (XL.years || []).map(String).indexOf(String(XL.yearNganh));
+    const g = (r) => { const o = R[r]; if (!o) return null; const a = yr ? (o.y || {})[code] : o.v[code], x = a ? a[yr ? iY : iQ] : null; return x == null ? null : x; };
+    const n = ['130', '131', '132'].map(g); return { g2: g('129'), npl: n.every((x) => x == null) ? null : n.reduce((t, x) => t + (x || 0), 0) }; };
   const items = []; NG.forEach((c) => {
     if (RK_DROP.includes(c.key)) return;
     const g = RK_STACK.find((x) => x.of.includes(c.key));
-    if (!g) items.push(c); else if (!items.some((x) => x.key === g.key)) items.push({ key: g.key, title: g.key, stack: g });
+    if (!g) items.push(c); else if (!items.some((x) => x.key === g.key)) {
+      items.push({ key: g.key, title: g.key, stack: g });
+      if (g.key === 'Nợ xấu và nợ nhóm 2' && XL && XL.rows && XL.rows['129']) items.push({ key: RK_ABS, title: RK_ABS, abs: true }); // số tuyệt đối (Khoa 17/12)
+    }
   });
   const list = xlOrder(RK, items.filter((c) => xlShow(RK, c.key)));
   if (st.rkSel && !list.some((c) => c.key === st.rkSel)) st.rkSel = '';
@@ -708,12 +806,29 @@ function renderXepHang() {
   grid.classList.toggle('g2', !st.rkSel);
 
   list.filter((c) => !st.rkSel || c.key === st.rkSel).forEach((c0, i) => {
+    if (c0.amt) {
+      const codes = (fromD ? D.entities.map((e) => e.code) : XL.codes).filter((k) => amtOf(c0.amt, k) != null).sort((a, b) => amtOf(c0.amt, b) - amtOf(c0.amt, a));
+      const { cats, arrs: [v] } = pickCodes(codes, [codes.map((k) => amtOf(c0.amt, k))]);
+      xlDraw(grid, 'rk-' + i, { title: c0.title, sub: c0.amt.flow ? (yr ? 'tỷ đồng · cả năm' : 'tỷ đồng · trong quý') : 'tỷ đồng · số dư cuối kỳ', labels: cats, allLabels: true,
+        parts: [{ kind: 'bar', grouping: 'clustered', series: [{ name: c0.title.replace(' (tỷ đồng)', ''), data: v, unit: 'tỷ' }] }] });
+      return;
+    }
+    if (c0.abs) {
+      const A = Object.fromEntries(XL.codes.map((k) => [k, absOf(k)]));
+      const codes = XL.codes.filter((k) => A[k].g2 != null || A[k].npl != null).sort((a, b) => ((A[b].g2 || 0) + (A[b].npl || 0)) - ((A[a].g2 || 0) + (A[a].npl || 0)));
+      const { cats, arrs } = pickCodes(codes, [codes.map((k) => A[k].g2), codes.map((k) => A[k].npl)]);
+      xlDraw(grid, 'rk-' + i, { title: c0.title, sub: 'tỷ đồng · nợ nhóm 2 + nợ xấu (nhóm 3–5) · xếp theo tổng', labels: cats, allLabels: true,
+        parts: [{ kind: 'bar', grouping: 'stacked', series: [{ name: 'Nợ nhóm 2', data: arrs[0], unit: 'tỷ', ci: 1 }, { name: 'Nợ xấu (nhóm 3–5)', data: arrs[1], unit: 'tỷ', ci: 0 }] }] });
+      return;
+    }
     if (c0.stack) { // cột chồng: giá trị từng mã của các chỉ số thành phần, xếp theo tổng
       const ms = c0.stack.of.map((k) => byK[k]).filter(Boolean).map((m) => (yr && m.y ? { ...m, ...m.y } : m));
       const val = ms.map((m) => Object.fromEntries(m.cats.map((k, j) => [k, m.v[j]])));
       const codes = [...new Set(ms.flatMap((m) => m.cats))].sort((a, b) => val.reduce((t, o) => t + (o[b] || 0), 0) - val.reduce((t, o) => t + (o[a] || 0), 0));
       const { cats, arrs } = pickCodes(codes, val.map((o) => codes.map((k) => o[k] ?? null)));
-      const parts = [{ kind: 'bar', grouping: 'stacked', series: ms.map((m, j) => ({ name: nm(m.sub), data: arrs[j], unit: '%' })) }];
+      const isNpl = c0.key === 'Nợ xấu và nợ nhóm 2' && XL && XL.rows && XL.rows['129'];
+      const rawOf = (m) => (isNpl ? cats.map((k) => { const a = absOf(k); return /nhóm 2/i.test(m.sub) ? a.g2 : a.npl; }) : undefined); // di chuột thấy cả số tiền
+      const parts = [{ kind: 'bar', grouping: 'stacked', series: ms.map((m, j) => ({ name: nm(m.sub), data: arrs[j], unit: '%', raw: rawOf(m), rawUnit: 'tỷ' })) }];
       const tbs = ms.map((m) => { const tw = tbW(m.sub, yr); return tw ? tw[tw.length - 1] : m.tb; });
       if (tbs.every((x) => x != null) && !SC.noTB) parts.push({ kind: 'line', series: [{ name: 'TB ngành (tổng)', data: cats.map(() => tbs.reduce((a, b) => a + b, 0)), unit: '%', tb: true }] });
       xlDraw(grid, 'rk-' + i, { title: c0.title, sub: c0.stack.sub, labels: cats, parts, allLabels: true });
@@ -721,10 +836,16 @@ function renderXepHang() {
     }
     const c = yr && c0.y ? { ...c0, ...c0.y } : c0;
     const { cats, arrs: [v] } = pickCodes(c.cats, [c.v]);
-    const parts = [{ kind: 'bar', grouping: 'clustered', series: [{ name: nm(c.sub), data: v, unit: c.unit }] }];
+    const am = RK_AMT.filter((a) => a.after === c0.key && c.unit !== 'tỷ');
+    // có số tiền đi kèm (Khoa 17/12): cột = số tiền (trục trái), chấm = tỷ lệ (trục phải), vẫn xếp theo tỷ lệ
+    const parts = am.length
+      ? [{ kind: 'bar', grouping: am.length > 1 && !am[0].grp ? 'stacked' : 'clustered', series: am.map((a, j) => ({ name: a.key.replace(' (tỷ đồng)', ''), data: cats.map((k) => amtOf(a, k)), unit: 'tỷ', ci: j })) },
+        { kind: 'line', series: [{ name: nm(c.sub), data: v, unit: c.unit, ci: 2, dots: true, toggle: false }] }]
+      : [{ kind: 'bar', grouping: 'clustered', series: [{ name: nm(c.sub), data: v, unit: c.unit }] }];
     const tw = tbW(c.sub, yr), tbv = tw ? tw[tw.length - 1] : c.tb;
     if (tbv != null && !SC.noTB) parts.push({ kind: 'line', series: [{ name: 'TB ngành', data: cats.map(() => tbv), unit: c.unit, tb: true }] });
-    xlDraw(grid, 'rk-' + i, { title: withAbbr(nm(c.title)), labels: cats, parts, allLabels: true });
+    xlDraw(grid, 'rk-' + i, { title: withAbbr(nm(c.title)), labels: cats, parts, allLabels: true,
+      sub: am.length ? `cột: ${am.map((a) => a.key.replace(' (tỷ đồng)', '').toLowerCase()).join(' + ')} (tỷ đồng, trục trái) · chấm: ${short(nm(c.sub))} (trục phải) · xếp theo chấm` : undefined });
   });
   const tbl = fromD && !SC.noOvTable && show('Tổng quan', 'Bảng chỉ số');
   $('rk-table-block').classList.toggle('hidden', !tbl);

@@ -1,11 +1,11 @@
 // Mục SỐ LIỆU: /so-lieu/<ngành>/<tong-quan|chi-tiet|so-sanh>
-import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612172312';
-import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612172312';
-import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612172312';
-import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612172312';
-import { navigate, setUrl, link } from '../router.js?v=202612172312';
-import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612172312';
-import { withAbbr, RENAME } from '../lib/abbr.js?v=202612172312';
+import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612172316';
+import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612172316';
+import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612172316';
+import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612172316';
+import { navigate, setUrl, link } from '../router.js?v=202612172316';
+import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612172316';
+import { withAbbr, RENAME } from '../lib/abbr.js?v=202612172316';
 
 export const TABS = [['tong-quan', 'Ngành'], ['chi-tiet', 'Chi tiết'], ['so-sanh', 'So sánh']];
 const cache = {}, ST = {};
@@ -1232,7 +1232,7 @@ function renderCompare() {
   // Ngân hàng: thêm kiểu "Xếp hạng các ngân hàng" (các biểu đồ từng ngân hàng tại một kỳ, trước nằm ở tab Ngành)
   const canRank = !!((XL && XL.nganh && XL.nganh.length && SC.key === 'bank') || SC.key === 'securities' || SC.key === 'realestate');
   $('cmp-mode-row').classList.toggle('hidden', !canRank);
-  if (!canRank) st.cmpMode = 't';
+  if (!canRank) st.cmpMode = 't'; else if (!st.cmpMode) st.cmpMode = 'r'; // B74 (Khoa 17/12): mặc định Xếp hạng
   segControl($('cmp-mode'), st.cmpMode || 't', (v) => { st.cmpMode = v; renderCompare(); });
   const rk = st.cmpMode === 'r';
   $('cmp-rank').classList.toggle('hidden', !rk); $('cmp-time').classList.toggle('hidden', rk);

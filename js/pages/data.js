@@ -1,11 +1,11 @@
 // Mục SỐ LIỆU: /so-lieu/<ngành>/<tong-quan|chi-tiet|so-sanh>
-import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612171535';
-import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612171535';
-import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612171535';
-import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612171535';
-import { navigate, setUrl, link } from '../router.js?v=202612171535';
-import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612171535';
-import { withAbbr, RENAME } from '../lib/abbr.js?v=202612171535';
+import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612171855';
+import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612171855';
+import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612171855';
+import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612171855';
+import { navigate, setUrl, link } from '../router.js?v=202612171855';
+import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612171855';
+import { withAbbr, RENAME } from '../lib/abbr.js?v=202612171855';
 
 export const TABS = [['tong-quan', 'Ngành'], ['chi-tiet', 'Chi tiết'], ['so-sanh', 'So sánh']];
 const cache = {}, ST = {};
@@ -845,7 +845,7 @@ function renderXepHang() {
     const tw = tbW(c.sub, yr), tbv = tw ? tw[tw.length - 1] : c.tb;
     if (tbv != null && !SC.noTB) parts.push({ kind: 'line', series: [{ name: 'TB ngành', data: cats.map(() => tbv), unit: c.unit, tb: true }] });
     xlDraw(grid, 'rk-' + i, { title: withAbbr(nm(c.title)), labels: cats, parts, allLabels: true,
-      sub: am.length ? `cột: ${am.map((a) => a.key.replace(' (tỷ đồng)', '').toLowerCase()).join(' + ')} (tỷ đồng, trục trái) · chấm: ${short(nm(c.sub))} (trục phải) · xếp theo chấm` : undefined });
+      sub: am.length ? `cột: ${am.map((a) => a.key.replace(' (tỷ đồng)', '')).join(' + ')} (tỷ đồng, trục trái) · chấm: ${short(nm(c.sub))} (trục phải) · xếp theo chấm` : undefined });
   });
   const tbl = fromD && !SC.noOvTable && show('Tổng quan', 'Bảng chỉ số');
   $('rk-table-block').classList.toggle('hidden', !tbl);

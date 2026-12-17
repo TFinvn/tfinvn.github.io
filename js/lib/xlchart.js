@@ -1,6 +1,6 @@
 // Vẽ biểu đồ theo định nghĩa lấy từ file Excel: cột / đường / vùng; cụm, chồng, chồng 100%; 2 trục khi khác đơn vị.
-import { fmt } from './format.js?v=202612171910';
-import { C, draw, charts, chartCard, axisOpts, xCat, legendItem } from './charts.js?v=202612171910';
+import { fmt } from './format.js?v=202612172111';
+import { C, draw, charts, chartCard, axisOpts, xCat, legendItem } from './charts.js?v=202612172111';
 
 // Bảng màu cố định (đủ cho 16 mã) — mã nào cũng giữ một màu
 export const PAL = [...C.s, '#5B6B82', '#D4A017', '#2E7D5B', '#B03A6F', '#6C8EBF', '#8C6D46', '#3B3F8F', '#7FA36B', '#C0504D', '#4BACC6'];
@@ -66,7 +66,7 @@ export function xlDraw(grid, id, spec) {
           stack: stacked ? 'a' + pi : 'a' + pi + '-' + si, order: 3 });
       } else {
         if (s.dots) { // chấm (không nối): dùng cho tỷ lệ trên chart xếp hạng có cột số tiền
-          sets.push({ ...base, type: 'line', showLine: false, borderColor: color, backgroundColor: color, borderWidth: 0, pointRadius: (c) => Math.max(3.5, Math.min(9, c.chart.width / 145)), pointHoverRadius: (c) => Math.max(5, Math.min(11, c.chart.width / 115)), /* chấm to theo cỡ chart: ô nhỏ ~4px, phóng to ~8px */ // ô nhỏ chấm nhỏ, phóng to giữ 5 (Khoa 17/12)
+          sets.push({ ...base, type: 'line', showLine: false, borderColor: color, backgroundColor: color, borderWidth: 0, pointRadius: (c) => (c.chart.width < 800 ? 3 : Math.min(9, c.chart.width / 145)), pointHoverRadius: (c) => (c.chart.width < 800 ? 4.5 : Math.min(11, c.chart.width / 115)), /* chấm to theo cỡ chart: ô nhỏ ~4px, phóng to ~8px */ // ô nhỏ chấm nhỏ, phóng to giữ 5 (Khoa 17/12)
             pointBorderWidth: 0, /* không viền trắng: viền chỉ lộ ra khi chấm nằm trên cột, làm chấm trông to nhỏ không đều (Khoa 17/12) */ borderDash: [], stack: 'd' + pi + '-' + si, order: -2 }); return; }
         sets.push({ ...base, type: 'line', borderColor: color, backgroundColor: color, borderWidth: 2, pointRadius: 0, pointHoverRadius: 4,
           pointHoverBorderWidth: 2, pointHoverBorderColor: C.surface, tension: 0.25, spanGaps: true,

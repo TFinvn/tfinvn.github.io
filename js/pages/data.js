@@ -1,11 +1,11 @@
 // Mục SỐ LIỆU: /so-lieu/<ngành>/<tong-quan|chi-tiet|so-sanh>
-import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612172248';
-import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612172248';
-import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612172248';
-import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612172248';
-import { navigate, setUrl, link } from '../router.js?v=202612172248';
-import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612172248';
-import { withAbbr, RENAME } from '../lib/abbr.js?v=202612172248';
+import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612172303';
+import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612172303';
+import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612172303';
+import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612172303';
+import { navigate, setUrl, link } from '../router.js?v=202612172303';
+import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612172303';
+import { withAbbr, RENAME } from '../lib/abbr.js?v=202612172303';
 
 export const TABS = [['tong-quan', 'Ngành'], ['chi-tiet', 'Chi tiết'], ['so-sanh', 'So sánh']];
 const cache = {}, ST = {};
@@ -1010,6 +1010,18 @@ function scaleBars(key, r, d) {
       CIR: () => [B('Tổng thu nhập hoạt động (TOI)', r('42'), 0), B('Chi phí hoạt động', abs(r('55')), 1)],
       ROE: () => [B('Vốn chủ sở hữu', r('154'), 0)],
       ROA: () => [B('Tài sản sinh lãi', S(['103', '104', '105', '106']), 0)],
+      'Tăng trưởng huy động từng mảng': () => [B('Tiền gửi KH', r('67'), 0), B('Tiền gửi TCTD khác', r('68'), 1), B('Giấy tờ có giá', r('69'), 2)],
+      'Tăng trưởng tiền gửi': () => [B('Tiền gửi KH', r('67'), 0)],
+      'Tăng trưởng tín dụng (2)': () => [B('Dư nợ cho vay KH', r('103'), 0)],
+      'Tăng trưởng Huy động & Tín dụng': () => [B('Dư nợ cho vay KH', r('103'), 0), B('Tiền gửi KH', r('67'), 1)],
+      'Tăng trưởng thu nhập lãi thuần': () => [B('Thu nhập lãi thuần (NII)', r('28'), 0), B('LNST', d('Lợi nhuận sau thuế (PAT)'), 1)],
+      'Tăng trưởng thu nhập ngoài lãi': () => [B('Hoạt động dịch vụ', r('37'), 0), B('Kinh doanh ngoại hối', r('38'), 1), B('Kinh doanh & đầu tư chứng khoán', r('39'), 2), B('Thu nhập khác', r('40'), 3)],
+      'Tăng trưởng cho vay theo thời hạn YTD': () => [B('Cho vay ngắn hạn', r('83'), 0), B('Cho vay trung hạn', r('84'), 1), B('Cho vay dài hạn', r('85'), 2)],
+      'Tăng trưởng cho vay theo thời hạn YoY': () => [B('Cho vay ngắn hạn', r('83'), 0), B('Cho vay trung hạn', r('84'), 1), B('Cho vay dài hạn', r('85'), 2)],
+      LLR: () => [B('Dự phòng cho vay KH', abs(r('174')), 0), B('Dư nợ xấu (nhóm 3–5)', S(['130', '131', '132']), 1)],
+      NPL: () => [B('Dư nợ xấu (nhóm 3–5)', S(['130', '131', '132']), 0)],
+      LDR: () => [B('Dư nợ cho vay KH', r('103'), 0), B('Tiền gửi KH', r('67'), 1)],
+      'Tỷ lệ thanh khoản LDR': () => [B('Dư nợ cho vay KH', r('103'), 0), B('Tiền gửi KH', r('67'), 1)],
     },
     securities: {
       'Biên lợi nhuận gộp': () => [B('Doanh thu hoạt động', r('180'), 0), B('Lợi nhuận gộp', S(['30', '31', '32', '33', '34', '35']), 1)],
@@ -1017,9 +1029,20 @@ function scaleBars(key, r, d) {
       'Biên LNST': () => [B('Doanh thu hoạt động', r('180'), 0), B('LNST', mul(r('167'), r('180')), 1)],
       ROA: () => [B('Tổng tài sản', mul(d('Tổng tài sản / VCSH (%)'), r('119')), 0)],
       ROE: () => [B('VCSH', r('119'), 0)],
+      'Tăng trưởng từng mảng': () => [B('LN môi giới', r('98'), 0), B('LN tự doanh', r('102'), 1), B('LN cho vay', r('106'), 2), B('LN IB', r('110'), 3)],
+      'BLN Môi giới': () => [B('Doanh thu môi giới', r('97'), 0), B('LN môi giới', r('98'), 1)],
+      'BLN Tự doanh': () => [B('LN tự doanh', r('102'), 0), B('Lợi nhuận gộp', S(['30', '31', '32', '33', '34', '35']), 1)],
     },
   };
-  const BLN = { 'Biên lợi nhuận': () => [B('Doanh thu thuần', r('4'), 0), B('Lợi nhuận gộp', r('5'), 1), B('Lợi nhuận ròng', r('7'), 2)] };
+  const BLN = {
+    'Biên lợi nhuận': () => [B('Doanh thu thuần', r('4'), 0), B('Lợi nhuận gộp', r('5'), 1), B('Lợi nhuận ròng', r('7'), 2)],
+    'Hiệu quả sử dụng vốn': () => [B('Tổng tài sản', r('75'), 0), B('VCSH', r('30'), 1)],
+    'Khả năng thanh toán lãi vay': () => [B('LN trước lãi vay (EBIT)', mul(r('32'), r('109')), 0), B('Chi phí lãi vay', abs(r('109')), 1)],
+    'Vòng quay hàng tồn kho': () => [B('Hàng tồn kho', r('34'), 0)],
+    'Tiền mặt / Nợ ngắn hạn': () => [B('Tiền và tương đương tiền', r('60'), 0), B('Nợ ngắn hạn', d('Nợ ngắn hạn'), 1)],
+    '(Tiền mặt + đầu tư ngắn hạn) / Tổng tài sản': () => [B('Tiền + đầu tư ngắn hạn', S(['60', '61']), 0), B('Tổng tài sản', r('75'), 1)],
+    'Hàng tồn kho / Tổng tài sản': () => [B('Hàng tồn kho', r('34'), 0), B('Tổng tài sản', r('75'), 1)],
+  };
   M.production = BLN; M.realestate = BLN;
   const f = (M[SC.key] || {})[key];
   try { return f ? f() : null; } catch (e) { return null; }

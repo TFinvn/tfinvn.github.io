@@ -1,6 +1,6 @@
 // Nền tảng biểu đồ dùng chung: màu, plugin (crosshair, đường TB, watermark), thẻ biểu đồ, xem bảng
-import { el, $, buildTable } from './dom.js?v=202612172248';
-import { fmt, fmtAxis } from './format.js?v=202612172248';
+import { el, $, buildTable } from './dom.js?v=202612172303';
+import { fmt, fmtAxis } from './format.js?v=202612172303';
 
 const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 export const C = {
@@ -57,7 +57,7 @@ const watermark = {
     let w = Math.min(width * 0.4, 260), h = w * WM.naturalHeight / WM.naturalWidth;
     if (h > height * 0.6) { h = height * 0.6; w = h * WM.naturalWidth / WM.naturalHeight; }
     if (w < 60) return;
-    const ctx = chart.ctx; ctx.save(); ctx.globalAlpha = opts.opacity ?? 0.08;
+    const ctx = chart.ctx; ctx.save(); ctx.globalAlpha = opts.opacity ?? 0.12; // B72 (Khoa 17/12): đậm hơn 1 chút (trước 0.08)
     ctx.drawImage(WM, left + (width - w) / 2, top + (height - h) / 2, w, h); ctx.restore();
   },
 };

@@ -435,3 +435,6 @@ body.no-scroll { overflow: hidden; }
 .sb-search { margin-left: auto; display: flex; align-items: center; gap: 8px; }
 .sb-search .code-input { width: 190px; }
 @media (max-width: 720px) { .sb-search { margin-left: 0; width: 100%; } .sb-search .code-input { flex: 1; width: auto; } }
+/* 17/12: ô chọn chỉ số không tràn ngang trên điện thoại */
+.page-h select { max-width: 100%; min-width: 0; }
+@media (max-width: 760px) { .page-h select { width: 100%; } }

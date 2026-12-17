@@ -1,6 +1,6 @@
 // Mục "Cập nhật BCTC": thả file *_BCTC_*.xlsx tải từ Vietcap -> tính lại trên trình duyệt (Pyodide + công thức file Excel)
 // -> xem trước -> đẩy tất cả file dữ liệu lên GitHub trong 1 lần commit.
-import { $, el } from './lib/dom.js?v=202612172111';
+import { $, el } from './lib/dom.js?v=202612172122';
 
 const ENGINE = ['xleval.py', 'xlcalc.py', 'dlc_calc.py', 'yearly.py', 'vietcap_fill.py', 'production.py', 'update.py', 'realestate.py', 'fin.py', 'admin_api.py'];
 const DATA = ['data/engine/production_model.json', 'data/engine/bank_model.json', 'data/engine/securities_model.json',
@@ -154,6 +154,7 @@ function render() {
   $('bc-push').disabled = !((RESULT && okN && Object.keys(RESULT.files).length) || (nK && !nB));
   $('bc-msg').textContent = RESULT ? `${okN} mã đã tính xong · ${Object.keys(RESULT.files).length} file dữ liệu sẽ cập nhật${nK ? ` · ${nK} file KPI riêng` : ''}`
     : (nK && !nB ? `${nK} file KPI riêng — bấm Cập nhật lên web` : '');
+  renderCheck();
 }
 
 // ngày trong tên file Vietcap (MÃ_BCTC_8_12_2026.xlsx) — cùng 1 mã thì giữ file mới nhất
@@ -209,6 +210,57 @@ async function loadEngine(status) {
   PY = py; return py;
 }
 
+// ── Kiểm tra số trước khi cập nhật lên web (Khoa 17/12) ─────────────────────────
+// 1) mã vừa thả chưa có quý mới nhất của ngành; 2) số dư chính đổi bất thường so với quý trước (>±30%);
+// 3) độ phủ quý mới nhất của từng ngành sau khi cập nhật (vd Q4/2026: 15/28 NH đã có số).
+let OLD = null, CHECK = null;
+const CHK_KEYS = { // số dư ổn định — biến động >30%/quý hiếm khi xảy ra nếu file đúng
+  bank: ['VCSH thuộc về công ty mẹ'],
+  securities: ['VCSH thuộc về cổ đông công ty mẹ'],
+  realestate: ['Vốn chủ sở hữu', 'NỢ PHẢI TRẢ'],
+  production: ['Tổng tài sản', 'VCSH'],
+};
+const SEC_NAME = { bank: 'Ngân hàng', securities: 'Chứng khoán', realestate: 'BĐS', production: 'Sản xuất' };
+function checkResult(res, old) {
+  const codes = new Set((res.report || []).filter((r) => r.status === 'ok').map((r) => r.code));
+  const warn = [], cover = [];
+  Object.keys(SEC_NAME).forEach((sec) => {
+    const p = `data/sectors/${sec}.json`, txt = res.files[p] || old[p]; if (!txt) return;
+    const D = JSON.parse(txt), Q = D.quarters, n = Q.length - 1, ents = D.entities.map((e) => e.code);
+    const anyS = (k) => D.series[k] || {};
+    const lastOf = (c) => { let j = -1; CHK_KEYS[sec].forEach((k) => { const a = anyS(k)[c] || []; for (let i = a.length - 1; i > j; i--) if (a[i] != null) { j = i; break; } }); return j; };
+    const have = ents.filter((c) => lastOf(c) === n);
+    cover.push({ sec, q: Q[n], have: have.length, total: ents.length, missing: ents.filter((c) => lastOf(c) !== n) });
+    if (!res.files[p]) return;
+    const OD = old[p] ? JSON.parse(old[p]) : null;
+    ents.filter((c) => codes.has(c)).forEach((c) => {
+      const j = lastOf(c);
+      if (j >= 0 && j < n) warn.push({ lv: 'warn', code: c, msg: `${SEC_NAME[sec]} · mới có số đến ${Q[j].replace(' ', '/')}, ngành đã có ${Q[n].replace(' ', '/')} (file Vietcap có thể chưa cập nhật)` });
+      if (j < 1) return;
+      CHK_KEYS[sec].forEach((k) => { const a = anyS(k)[c] || [], v = a[j], u = a[j - 1];
+        if (v == null || u == null || Math.abs(u) < 1) return;
+        const g = v / u - 1; if (Math.abs(g) > 0.3) warn.push({ lv: 'warn', code: c, msg: `${k}: ${Q[j - 1].replace(' ', '/')} ${Math.round(u).toLocaleString('vi-VN')} → ${Q[j].replace(' ', '/')} ${Math.round(v).toLocaleString('vi-VN')} tỷ (${g > 0 ? '+' : ''}${(g * 100).toFixed(0)}% so với quý trước) — biến động lớn, xem lại nếu không có lý do (tăng vốn, sáp nhập…)` }); });
+      // số quý cũ bị đổi so với bản đang chạy trên web (Vietcap sửa số / file lỗi)
+      if (OD) CHK_KEYS[sec].forEach((k) => { const a = anyS(k)[c] || [], b = ((OD.series[k] || {})[c]) || [];
+        OD.quarters.forEach((q, i) => { const jn = Q.indexOf(q); if (jn < 0 || jn >= n) return; const v = a[jn], u = b[i];
+          if (v != null && u != null && Math.abs(u) >= 1 && Math.abs(v / u - 1) > 0.1) warn.push({ lv: 'bad', code: c, msg: `${k} ${q.replace(' ', '/')} đổi từ ${Math.round(u).toLocaleString('vi-VN')} thành ${Math.round(v).toLocaleString('vi-VN')} tỷ so với số đang có trên web — kiểm tra lại file` }); }); });
+    });
+  });
+  return { warn, cover };
+}
+function renderCheck() {
+  let box = $('bc-check');
+  if (!box) { box = el('div', { id: 'bc-check' }); $('bc-list').after(box); }
+  box.replaceChildren();
+  if (!CHECK || !RESULT) return;
+  const { warn, cover } = CHECK;
+  const h = el('div', { class: 'note', style: 'margin:10px 0 4px;font-weight:600;color:var(--text-primary)' }, warn.length ? `Kiểm tra trước khi cập nhật: ${warn.length} điểm cần xem` : 'Kiểm tra trước khi cập nhật: không thấy gì bất thường ✓');
+  box.appendChild(h);
+  warn.forEach((w) => box.appendChild(el('div', { class: w.lv === 'bad' ? 'bad' : 'warn', style: 'font-size:13px;margin:2px 0' }, `• ${w.code} — ${w.msg}`)));
+  cover.filter((c) => c.have < c.total).forEach((c) => box.appendChild(el('div', { class: 'muted', style: 'font-size:13px;margin:2px 0' },
+    `${SEC_NAME[c.sec]} ${c.q.replace(' ', '/')}: ${c.have}/${c.total} mã đã có số${c.missing.length <= 12 ? ` · chưa có: ${c.missing.join(', ')}` : ''} — số toàn ngành quý này sẽ thiếu các mã chưa báo cáo`)));
+}
+
 async function calc() {
   const status = (m) => { $('bc-msg').textContent = m; };
   $('bc-calc').disabled = true; $('bc-push').disabled = true;
@@ -224,7 +276,8 @@ async function calc() {
 import json, admin_api
 _d = json.loads(DATA)
 json.dumps(admin_api.run(json.loads(JOBS), lambda p: _d[p]), ensure_ascii=False)`);
-    RESULT = JSON.parse(out);
+    RESULT = JSON.parse(out); OLD = data;
+    try { CHECK = checkResult(RESULT, OLD); } catch (e) { CHECK = null; console.error(e); }
     FILES.forEach((f) => { const r = RESULT.report.find((x) => x.code === f.code); if (r && r.status !== 'new') f.needInfo = false; });
   } catch (e) { RESULT = null; ctx.toast(e.message); console.error(e); }
   render();

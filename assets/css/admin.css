@@ -111,3 +111,5 @@ label { display: grid; gap: 6px; font-size: 13px; font-weight: 600; color: var(-
 .mini[disabled] { opacity: .35; cursor: default; }
 textarea { resize: vertical; }
 @media (max-width: 720px) { .kf-grid { grid-template-columns: 1fr; } }
+#bc-check .bad { color: var(--down); }
+#bc-check .warn { color: #a26b00; }

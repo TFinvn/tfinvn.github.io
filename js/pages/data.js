@@ -1,11 +1,11 @@
 // Mục SỐ LIỆU: /so-lieu/<ngành>/<tong-quan|chi-tiet|so-sanh>
-import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612172111';
-import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612172111';
-import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612172111';
-import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612172111';
-import { navigate, setUrl, link } from '../router.js?v=202612172111';
-import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612172111';
-import { withAbbr, RENAME } from '../lib/abbr.js?v=202612172111';
+import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612172122';
+import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612172122';
+import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612172122';
+import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612172122';
+import { navigate, setUrl, link } from '../router.js?v=202612172122';
+import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612172122';
+import { withAbbr, RENAME } from '../lib/abbr.js?v=202612172122';
 
 export const TABS = [['tong-quan', 'Ngành'], ['chi-tiet', 'Chi tiết'], ['so-sanh', 'So sánh']];
 const cache = {}, ST = {};
@@ -456,6 +456,15 @@ function ngDraw(charts, Q, title, sub) {
   all.filter((c) => !st.ngSel || c.key === st.ngSel).forEach((c, i) => xlDraw(grid, 'ng-' + i, { title: c.key, sub: c.sub, labels: cut(Q),
     parts: c.parts.map((p) => ({ ...p, series: p.series.map((x) => ({ ...x, data: cut(x.data), toggle: p.series.length > 1 || c.parts.length > 1 })) })) }));
 }
+// độ phủ quý mới nhất: bao nhiêu mã đã có số (mùa BCTC các mã báo cáo lệch nhau) — Khoa 17/12
+function coverLast() {
+  if (XL && XL.rows && XL.rows['103'] && SC.key === 'bank') { const i = XL.quarters.length - 1, cs = XL.codes;
+    return { q: XL.quarters[i], have: cs.filter((k) => ((XL.rows['103'].v[k] || [])[i]) != null).length, total: cs.length }; }
+  if (!D || !D.series) return null;
+  const i = D.quarters.length - 1, cs = D.entities.map((e) => e.code), ks = Object.keys(D.series).slice(0, 12);
+  return { q: D.quarters[i].replace(' ', '/'), have: cs.filter((k) => ks.some((n) => ((D.series[n][k] || [])[i]) != null)).length, total: cs.length };
+}
+const coverNote = () => { const c = coverLast(); return c && c.have < c.total ? ` · ⚠ ${c.q} mới có ${c.have}/${c.total} ${SC.ent} báo cáo — số quý này chưa đủ` : ''; };
 function renderNganh() {
   if (SC.key === 'realestate') return renderNganhRE();
   if (SC.key === 'securities') return renderNganhSec();
@@ -466,7 +475,7 @@ function renderNganh() {
   if (!SYS_TD) sysCredit().then(() => { if (!$('p-nganh').classList.contains('hidden')) renderNganh(); });
   const n = XL.codes.length, last = T.q[T.q.length - 1];
   $('ng-title').textContent = `Toàn ngành ${n} ${SC.ent} — theo quý, đến ${last}`;
-  $('ng-sub').textContent = `Số tiền: tổng ${n} ${SC.ent} · tỷ lệ: bình quân có trọng số theo quy mô · xếp hạng từng ${SC.ent} xem ở tab So sánh`;
+  $('ng-sub').textContent = `Số tiền: tổng ${n} ${SC.ent} · tỷ lệ: bình quân có trọng số theo quy mô · xếp hạng từng ${SC.ent} xem ở tab So sánh` + coverNote();
   T.yoea = aggSeries(T, 'YOEA (%)', '%');
   const tn = tnCharts(T, SYS_TD || {});
   // 4 chỉ số kỳ hạn cho vay (ngắn / trung / dài / trung và dài) gom thành 1 biểu đồ cơ cấu
@@ -715,7 +724,7 @@ function renderXepHang() {
   const yr = st.rkFreq === 'Y';
   const nShow = (fromD ? D.entities.map((e) => e.code) : XL.codes).filter(showCode).length;
   $('rk-title').textContent = `Xếp hạng ${nShow} ${SC.ent} — ${fromD ? lastQ() : yr ? 'Năm ' + XL.yearNganh : XL.quarterNganh}`;
-  $('rk-sub').textContent = fromD ? 'Mỗi biểu đồ xếp từ cao xuống thấp (chỉ số "thấp là tốt" xếp từ tốt nhất)' : 'Mỗi biểu đồ xếp từ cao xuống thấp · nét đứt: trung bình ngành (tỷ lệ: bình quân có trọng số theo quy mô)' + (nShow < XL.codes.length ? ` (tính trên đủ ${XL.codes.length} ${SC.ent})` : ' (theo file dữ liệu)');
+  $('rk-sub').textContent = fromD ? 'Mỗi biểu đồ xếp từ cao xuống thấp (chỉ số "thấp là tốt" xếp từ tốt nhất)' + coverNote() : 'Mỗi biểu đồ xếp từ cao xuống thấp · nét đứt: trung bình ngành (tỷ lệ: bình quân có trọng số theo quy mô)' + (nShow < XL.codes.length ? ` (tính trên đủ ${XL.codes.length} ${SC.ent})` : ' (theo file dữ liệu)') + (yr ? '' : coverNote());
   const grid = $('rk-charts'); grid.replaceChildren(); dropCharts('rk-');
   // sổ chọn chỉ số (giống ngành Chứng khoán): "Tất cả" hoặc 1 biểu đồ
   const RK = VIEW['Xếp hạng'] ? 'Xếp hạng' : fromD ? 'Xếp hạng' : 'Ngành'; // bật/tắt, thứ tự riêng cho phần xếp hạng (Admin › Xếp hạng)

@@ -1,11 +1,11 @@
 // Mục SỐ LIỆU: /so-lieu/<ngành>/<tong-quan|chi-tiet|so-sanh>
-import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612172233';
-import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612172233';
-import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612172233';
-import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612172233';
-import { navigate, setUrl, link } from '../router.js?v=202612172233';
-import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612172233';
-import { withAbbr, RENAME } from '../lib/abbr.js?v=202612172233';
+import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612172248';
+import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612172248';
+import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612172248';
+import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612172248';
+import { navigate, setUrl, link } from '../router.js?v=202612172248';
+import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612172248';
+import { withAbbr, RENAME } from '../lib/abbr.js?v=202612172248';
 
 export const TABS = [['tong-quan', 'Ngành'], ['chi-tiet', 'Chi tiết'], ['so-sanh', 'So sánh']];
 const cache = {}, ST = {};
@@ -533,16 +533,29 @@ function renderNganh() {
     const dSum = (name) => T.q.map((q) => { const j = D.quarters.indexOf(q.replace('/', ' ')); if (j < 0) return null; let t = 0, ok = false;
       XL.codes.forEach((k) => { const x = ((D.series[name] || {})[k] || [])[j]; if (x != null) { t += x; ok = true; } }); return ok ? t : null; });
     const abs = (a) => a.map((v) => (v == null ? null : Math.abs(v)));
+    const sumR = (rs) => { const a = rs.map(tot); return T.q.map((_, i) => (a.some((x) => x[i] == null) ? null : a.reduce((t, x) => t + x[i], 0))); };
+    const IEA = sumR(['103', '104', '105', '106']), FUND = sumR(['67', '68', '69']);
     const B = (name, data, ci) => ({ name, data, unit: 'tỷ', ci });
     const ADD = {
       'Dư nợ cho vay / Tổng tiền gửi': () => [B('Dư nợ cho vay KH', T.L, 0), B('Tiền gửi khách hàng', tot('67'), 1)],
       'Chi phí trên thu nhập hoạt động (CIR, dự phòng / TOI)': () => [B('Tổng thu nhập hoạt động (TOI)', dSum('Tổng thu nhập hoạt động (TOI)'), 0), B('Chi phí hoạt động', abs(tot('55')), 1), B('Chi phí trích lập', T.dp, 3)],
       'Dự phòng rủi ro': () => [B('Số dư dự phòng tổn thất cho vay', dSum('Dự phòng tổn thất cho vay'), 0), B('Dư nợ xấu (nhóm 3–5)', T.npl, 1)],
       'Lãi dự thu / Tổng tài sản (%)': () => [B('Lãi dự thu', dSum('Lãi dự thu'), 0)],
+      // B69 (Khoa 17/12): các chart chỉ có đường tỷ lệ → thêm cột quy mô (tỷ đồng)
+      'Toàn ngành · Chi phí tín dụng (4 quý gần nhất)': () => [B('Trích lập 4 quý gần nhất', T.dp.map((_, i) => { if (i < 3) return null; let t = 0; for (let k = i - 3; k <= i; k++) { if (T.dp[k] == null) return null; t += T.dp[k]; } return t; }), 0)],
+      'Toàn ngành · Lợi suất tài sản (YOEA), chi phí vốn (COF) và NIM': () => [B('Tài sản sinh lãi', IEA, 0), B('Nguồn vốn chịu lãi', FUND, 1)],
+      'NIM (%)': () => [B('Tài sản sinh lãi', IEA, 0)],
+      'Chi phí vốn huy động': () => [B('Nguồn vốn chịu lãi', FUND, 0)],
+      'Dự phòng / Cho vay': () => [B('Số dư dự phòng tổn thất cho vay', dSum('Dự phòng tổn thất cho vay'), 0)],
+      'Tỷ lệ nợ xấu và nợ nhóm 2': () => [B('Dư nợ xấu (nhóm 3–5)', T.npl, 0), B('Dư nợ nhóm 2', T.g2, 1)],
+      'Vốn ngắn hạn cho vay trung và dài hạn': () => [B('Cho vay trung và dài hạn', sumR(['84', '85']), 0)],
+      'Tỷ suất sinh lời trên VCSH': () => [B('VCSH thuộc về công ty mẹ', dSum('VCSH thuộc về công ty mẹ'), 0)],
+      'Tỷ suất sinh lời trên tài sản': () => [B('Tài sản sinh lãi', IEA, 0)],
     };
-    more.forEach((c) => { const f = ADD[c.key]; if (!f || c.parts.some((p) => p.kind === 'bar')) return;
+    [...tn, ...more].forEach((c) => { const f = ADD[c.key]; if (!f || c.parts.some((p) => p.kind === 'bar')) return;
       c.parts = [{ kind: 'bar', grouping: 'clustered', series: f() }, ...c.parts.map((p) => ({ ...p, series: p.series.map((x) => ({ ...x, dash: undefined })) }))];
-      c.sub = 'tỷ đồng (cột, trục trái) · tỷ lệ (đường, trục phải) · tỷ lệ bình quân có trọng số'; });
+      const sub0 = c.sub && !/^tỷ lệ · bình quân/.test(c.sub) ? c.sub + ' · ' : '';
+      c.sub = sub0 + 'tỷ đồng (cột, trục trái) · tỷ lệ (đường, trục phải) · tỷ lệ bình quân có trọng số'; });
   }
   // bật/tắt và thứ tự: theo trang quản trị (Ngân hàng › Ngành) — biểu đồ mới chưa có trong cài đặt thì hiện, xếp sau
   const all = xlOrder('Ngành', [...tn, ...more].filter((c) => xlShow('Ngành', c.key)));
@@ -982,6 +995,40 @@ function growLines(c, parts, code, yr, k) {
   if (line) line.series = S; else parts.push({ kind: 'line', grouping: 'standard', sec: false, series: S });
 }
 
+/* B69 (Khoa 17/12): chart Chi tiết chỉ có đường tỷ lệ → thêm cột quy mô (tỷ đồng, trục trái).
+   r(row) = chuỗi số của mã theo dòng bộ biểu đồ (đã cắt theo khoảng xem), d(name) = chuỗi từ dữ liệu từng mã (D). */
+function scaleBars(key, r, d) {
+  const B = (name, data, ci) => ({ name, data, unit: 'tỷ', ci });
+  const S = (rows) => { const a = rows.map(r); return a[0].map((_, i) => (a.some((x) => x[i] == null) ? null : a.reduce((t, x) => t + x[i], 0))); };
+  const mul = (a, b) => a.map((v, i) => (v == null || b[i] == null ? null : v * b[i]));
+  const abs = (a) => a.map((v) => (v == null ? null : Math.abs(v)));
+  const M = {
+    bank: {
+      NIM: () => [B('Tài sản sinh lãi', S(['103', '104', '105', '106']), 0)],
+      COF: () => [B('Nguồn vốn chịu lãi', S(['67', '68', '69']), 0)],
+      CASA: () => [B('Tiền gửi không kỳ hạn (CASA)', r('166'), 0), B('Tiền gửi khách hàng', r('67'), 1)],
+      CIR: () => [B('Tổng thu nhập hoạt động (TOI)', r('42'), 0), B('Chi phí hoạt động', abs(r('55')), 1)],
+      ROE: () => [B('Vốn chủ sở hữu', r('154'), 0)],
+      ROA: () => [B('Tài sản sinh lãi', S(['103', '104', '105', '106']), 0)],
+    },
+    securities: {
+      'Biên lợi nhuận gộp': () => [B('Doanh thu hoạt động', r('180'), 0), B('Lợi nhuận gộp', S(['30', '31', '32', '33', '34', '35']), 1)],
+      'Biên LNTT': () => [B('Doanh thu hoạt động', r('180'), 0), B('LNTT', r('181'), 1)],
+      'Biên LNST': () => [B('Doanh thu hoạt động', r('180'), 0), B('LNST', mul(r('167'), r('180')), 1)],
+      ROA: () => [B('Tổng tài sản', mul(d('Tổng tài sản / VCSH (%)'), r('119')), 0)],
+      ROE: () => [B('VCSH', r('119'), 0)],
+    },
+  };
+  const BLN = { 'Biên lợi nhuận': () => [B('Doanh thu thuần', r('4'), 0), B('Lợi nhuận gộp', r('5'), 1), B('Lợi nhuận ròng', r('7'), 2)] };
+  M.production = BLN; M.realestate = BLN;
+  const f = (M[SC.key] || {})[key];
+  try { return f ? f() : null; } catch (e) { return null; }
+}
+function withScale(key, parts, r, d) {
+  if (parts.some((p) => p.kind === 'bar')) return parts;
+  const bars = scaleBars(key, r, d); if (!bars || !bars.some((b) => b.data.some((v) => v != null))) return parts;
+  return [{ kind: 'bar', grouping: 'clustered', series: bars }, ...parts.map((p) => ({ ...p, series: p.series.map((x) => ({ ...x, dash: undefined })) }))];
+}
 function renderDetailXL(code) {
   if (kpiNeedsLoad(code)) { ensureKpi(code).then(() => { if (st.ent === code) renderDetail(); }); }
   const order = D.categories.map((c) => c.name);
@@ -1010,6 +1057,10 @@ function renderDetailXL(code) {
       series: p.series.filter((x) => !noTB(x)).map((x) => ({ name: x.tb ? 'TB ngành' : nm(x.name), data: val(x.row), unit: XL.rows[x.row].unit, tb: x.tb })) }))
       .filter((p) => p.series.length);
     if (!parts.length) return;
+    const dS = (n) => { const src = yr ? ((D.seriesY || {})[n] || {})[code] : (D.series[n] || {})[code], lab = yr ? (D.years || []).map(String) : D.quarters;
+      return Q.slice(-k).map((q) => { const j = lab.indexOf(q); return j < 0 || !src ? null : src[j]; }); };
+    const rv = (row) => (XL.rows[row] ? val(row) : Q.slice(-k).map(() => null));
+    const parts2 = withScale(c.key, parts, rv, dS); parts.splice(0, parts.length, ...parts2);
     growLines(c, parts, code, yr, k);
     const s0 = trimLabels(Q.slice(-k), parts.flatMap((p) => p.series.filter((x) => !x.tb).map((x) => x.data)));
     parts.forEach((p) => p.series.forEach((x) => { x.data = x.data.slice(s0); }));
@@ -1065,6 +1116,8 @@ async function renderBCTC() {
     const parts = c.parts.map((p) => ({ kind: p.kind, grouping: p.grouping, sec: p.sec,
       series: p.series.map((x) => (x.d ? { name: x.name, data: dSer(x.d), unit: x.unit }
         : { name: x.name, data: (((yr ? X.rows[x.row].y : X.rows[x.row].v)[code]) || []).slice(-k), unit: X.rows[x.row].unit })) }));
+    const rv = (row) => (X.rows[row] ? (((yr ? X.rows[row].y : X.rows[row].v)[code]) || []).slice(-k) : Q.slice(-k).map(() => null));
+    if (asDet) parts.splice(0, parts.length, ...withScale(c.key, parts, rv, dSer));
     const s0 = trimLabels(Q.slice(-k), parts.flatMap((p) => p.series.map((x) => x.data)));
     parts.forEach((p) => p.series.forEach((x) => { x.data = x.data.slice(s0); }));
     xlDraw(grid, 'b2-' + i, { title: c.title, labels: Q.slice(-k).slice(s0), parts });

@@ -1,11 +1,11 @@
 // Mục SỐ LIỆU: /so-lieu/<ngành>/<tong-quan|chi-tiet|so-sanh>
-import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612172303';
-import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612172303';
-import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612172303';
-import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612172303';
-import { navigate, setUrl, link } from '../router.js?v=202612172303';
-import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612172303';
-import { withAbbr, RENAME } from '../lib/abbr.js?v=202612172303';
+import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612172312';
+import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612172312';
+import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612172312';
+import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612172312';
+import { navigate, setUrl, link } from '../router.js?v=202612172312';
+import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612172312';
+import { withAbbr, RENAME } from '../lib/abbr.js?v=202612172312';
 
 export const TABS = [['tong-quan', 'Ngành'], ['chi-tiet', 'Chi tiết'], ['so-sanh', 'So sánh']];
 const cache = {}, ST = {};
@@ -77,7 +77,7 @@ const TEMPLATE = `
     <div class="grid g3" id="bc2-charts"></div>
   </section>
   <section id="p-so-sanh" class="hidden">
-    <div class="filters hidden" id="cmp-mode-row"><span class="flabel">Kiểu</span><div class="seg" id="cmp-mode"><button data-v="t">Theo thời gian</button><button data-v="r">Xếp hạng</button></div></div>
+    <div class="filters hidden" id="cmp-mode-row"><span class="flabel">Kiểu</span><div class="seg" id="cmp-mode"><button data-v="r">Xếp hạng</button><button data-v="t">Theo thời gian</button></div></div>
     <div id="cmp-rank" class="hidden">
     <div class="filters"><span class="flabel">Kỳ</span><div class="seg" id="rk-freq"><button data-v="Q">Theo quý</button><button data-v="Y">Theo năm</button></div></div>
     <div class="page-h"><div><h2 id="rk-title"></h2><p id="rk-sub"></p></div>

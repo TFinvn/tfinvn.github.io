@@ -1,11 +1,11 @@
 // Mục SỐ LIỆU: /so-lieu/<ngành>/<tong-quan|chi-tiet|so-sanh>
-import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612181305';
-import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612181305';
-import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612181305';
-import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612181305';
-import { navigate, setUrl, link } from '../router.js?v=202612181305';
-import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612181305';
-import { withAbbr, RENAME } from '../lib/abbr.js?v=202612181305';
+import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612181318';
+import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612181318';
+import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612181318';
+import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612181318';
+import { navigate, setUrl, link } from '../router.js?v=202612181318';
+import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612181318';
+import { withAbbr, RENAME } from '../lib/abbr.js?v=202612181318';
 
 export const TABS = [['tong-quan', 'Ngành'], ['chi-tiet', 'Chi tiết'], ['so-sanh', 'So sánh']];
 const cache = {}, ST = {};
@@ -577,6 +577,24 @@ function renderNganh() {
         const dT = toi.map((_, i) => { const a = s4(dp, i), b = s4(toi, i); return a != null && b ? a / b : null; });
         lp.series.splice(di, 1, { ...d, name: 'Dự phòng / TOI 4 quý gần nhất', data: dT }, { ...d, name: 'Dự phòng / TOI từng quý', faint: true });
       }
+    }
+  }
+  // B86 (Khoa 18/12): vốn liên ngân hàng = tiền gửi của TCTD khác + vay TCTD khác (khớp số báo chí, vd WiData 3,75 triệu tỷ Q3/2026).
+  // Cột chồng 2 khoản; đường chính = tỷ trọng trong tổng huy động (tiền gửi KH + tiền gửi & vay TCTD + giấy tờ có giá); đường cũ giữ, mặc định ẩn.
+  {
+    const c = [...tn, ...more].find((x) => x.key === 'Phụ thuộc vốn liên ngân hàng');
+    const bp = c && c.parts.find((p) => p.kind === 'bar'), lp = c && c.parts.find((p) => p.kind === 'line'), R = XL.rows;
+    if (bp && bp.series[0] && R['67'] && R['68'] && R['69']) {
+      const tot = (r) => T.q.map((_, i) => { let t = 0, any = false; XL.codes.forEach((k) => { const v = ((R[r].v[k]) || [])[i]; if (v != null) { t += v; any = true; } }); return any ? t : null; });
+      const dep = tot('68'), cus = tot('67'), gtcg = tot('69'), vay = bp.series[0].data;
+      const ib = dep.map((v, i) => (v == null || vay[i] == null ? null : v + vay[i]));
+      const sh = ib.map((v, i) => (v == null || cus[i] == null || gtcg[i] == null ? null : v / (v + cus[i] + gtcg[i])));
+      bp.grouping = 'stacked';
+      bp.series = [{ name: 'Tiền gửi của TCTD khác', data: dep, unit: 'tỷ', ci: 0 }, { ...bp.series[0], name: 'Vay TCTD khác', ci: 1 }];
+      const old = lp ? lp.series.map((x) => ({ ...x, defHidden: true, toggle: true })) : [];
+      const L = { kind: 'line', series: [{ name: 'Vốn liên ngân hàng / tổng huy động', data: sh, unit: '%', ci: 3, toggle: true }, ...old] };
+      if (lp) Object.assign(lp, L); else c.parts.push(L);
+      c.sub = 'tỷ đồng (cột chồng, trục trái) · tỷ trọng (trục phải) · tổng huy động = tiền gửi KH + tiền gửi & vay TCTD + giấy tờ có giá';
     }
   }
   // bật/tắt và thứ tự: theo trang quản trị (Ngân hàng › Ngành) — biểu đồ mới chưa có trong cài đặt thì hiện, xếp sau

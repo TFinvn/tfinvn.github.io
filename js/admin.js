@@ -1,11 +1,11 @@
 // Trang quản trị TFin (bản GitHub Pages): bật/tắt biểu đồ, lưu thẳng config/display.json vào kho GitHub
-import { $, el } from './lib/dom.js?v=202612181524';
-import { withAbbr } from './lib/abbr.js?v=202612181524';
-import { initPosts, showList, isDirty } from './admin-posts.js?v=202612181524';
-import { initFormulas } from './admin-formulas.js?v=202612181524';
-import { initBctc, renderSaved } from './admin-bctc.js?v=202612181524';
-import { initMacro, renderMacro } from './admin-macro.js?v=202612181524';
-import { initKafi, loadKafi, kafiDirty } from './admin-kafi.js?v=202612181524';
+import { $, el } from './lib/dom.js?v=202612181749';
+import { withAbbr } from './lib/abbr.js?v=202612181749';
+import { initPosts, showList, isDirty } from './admin-posts.js?v=202612181749';
+import { initFormulas } from './admin-formulas.js?v=202612181749';
+import { initBctc, renderSaved } from './admin-bctc.js?v=202612181749';
+import { initMacro, renderMacro } from './admin-macro.js?v=202612181749';
+import { initKafi, loadKafi, kafiDirty } from './admin-kafi.js?v=202612181749';
 
 const SECTOR_LABEL = { 'ngan-hang': 'Ngân hàng', 'chung-khoan': 'Chứng khoán', 'bat-dong-san': 'Bất động sản', 'san-xuat': 'Sản xuất' };
 const FILE = 'config/display.json';

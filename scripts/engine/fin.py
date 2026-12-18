@@ -189,7 +189,7 @@ def assemble(model, C, charts, D):
                            'FVTPL': lastv('FVTPL', c), 'HTM': lastv('HTM', c), 'AFS': lastv('AFS', c)}
         D['snapshot'] = [snap[c] for c in codes if c in snap]
         D.pop('marketShare', None); charts.pop('portfolio', None); charts.pop('portfolioDate', None)
-    if model['kind'] == 'bank': bank_extras(model, codes, charts, D)
+    if model['kind'] == 'bank': bank_extras(model, codes, charts, D); bank_weighted_tb(model, codes, charts, D)
     return charts, D
 
 # ---------- Chỉ số bổ sung cho Ngân hàng (không có trong file Excel gốc) ----------
@@ -285,6 +285,88 @@ def bank_extras(model, codes, charts, D):
         tq, ty = S[name]['TB'][iq], SY[name]['TB'][iy]
         charts['nganh'].append({'title': name, 'sub': name, 'unit': '%', 'key': name, 'extra': True, 'cats': cq, 'v': vq, 'tb': tq,
                                 'y': {'cats': cy, 'v': vy, 'tb': ty}})
+
+# ---------- TB ngành = bình quân CÓ TRỌNG SỐ (Khoa 18/12, B95) ----------
+# File Excel gốc lấy trung bình cộng đơn giản các NH (NH nhỏ như SGB kéo lệch). Thay bằng bình quân có trọng số theo đúng mẫu số
+# của từng chỉ số (= tổng tử số / tổng mẫu số toàn nhóm). Dòng sheet theo số thứ tự Indexs của công thức (1 = dòng đầu).
+def bank_weighted_tb(model, codes, charts, D):
+    qD, yD = D['quarters'], D['years']
+    def mk(c):
+        rows = model['sheets'][c]; h = rows[1]
+        col = {(str(int(x)) if isinstance(x, (int, float)) and not isinstance(x, bool) else str(x).strip()): j for j, x in enumerate(h) if x is not None}
+        it, ie = _sheet_row(rows, 'TỔNG TÀI SẢN'), _sheet_row(rows, 'VỐN CHỦ SỞ HỮU')
+        def g(i, per):  # i: số dòng Indexs (1-based) hoặc ('lab', idx0)
+            j = col.get(str(per)); i0 = i[1] if isinstance(i, tuple) else i - 1
+            if i0 is None or j is None or i0 >= len(rows) or j >= len(rows[i0]): return None
+            v = rows[i0][j]; return v if isinstance(v, (int, float)) and not isinstance(v, bool) else None
+        return g, ('x', it), ('x', ie)
+    def shift(pers, i, k, Y):
+        if Y: return str(int(pers[i]) - k)
+        q, y = int(pers[i][1]), int(pers[i][3:]); n = y * 4 + q - 1 - k; return f'Q{n % 4 + 1} {n // 4}'
+    def q4prev(pers, i, Y): return str(int(pers[i]) - 1) if Y else f'Q4 {int(pers[i][3:]) - 1}'
+    S = lambda g, rs, per: (None if any(g(r, per) is None for r in rs) else sum(g(r, per) for r in rs))
+    A = lambda a, b: (None if a is None or b is None else (a + b) / 2)
+    LOAN, NPLR = [15], [190, 191, 192]
+    def W(name, g, TTS, EQ, pers, i, Y):
+        p, p1 = pers[i], shift(pers, i, 1, Y)
+        if name in ('NIM (%)', 'YOEA (%)'): return A(S(g, [6, 9, 15, 20], p), S(g, [6, 9, 15, 20], p1))
+        if name == 'COF (%)': return A(S(g, [53, 54, 57, 60], p), S(g, [53, 54, 57, 60], p1))
+        if name == 'CASA (%)': return g(57, p)
+        if name in ('CIR (%)', 'Chi phí dự phòng / TOI (%)'): return g(107, p)
+        if name in ('ROE (%)', 'ROA (%)'):
+            r = EQ if name == 'ROE (%)' else TTS; return A(g(r, p), g(r, shift(pers, i, 1 if Y else 4, Y)))
+        if name == 'LDR (%)': return S(g, [55, 57, 60], p)
+        if name in ('NPL (%)', 'Nợ nhóm 2 (%)', 'Nợ dưới tiêu chuẩn (%)', 'Nợ nghi ngờ (%)', 'Nợ có khả năng mất vốn (%)', 'Dự phòng / Cho vay (%)') or name.startswith('Cho vay '): return g(15, p)
+        if name in ('Trích lập/Cho vay (%)', 'Nợ xấu hình thành mới (%)'): return A(g(15, p), g(15, p1))
+        if name == 'LLR (%)': return S(g, NPLR, p)
+        if name == 'Tăng trưởng tín dụng YTD (%)': return g(15, q4prev(pers, i, Y))
+        if name == 'Tăng trưởng tiền gửi YTD (%)': return g(57, q4prev(pers, i, Y))
+        lag = shift(pers, i, 1 if Y else 4, Y)
+        if name == 'Tăng trưởng TOI YoY (%)': return g(107, lag)
+        if name == 'Tăng trưởng NII YoY (%)': return g(94, lag)
+        if name == 'Tăng trưởng NonII YoY (%)': t, n = g(107, lag), g(94, lag); return None if t is None or n is None else t - n
+        if name == 'Lãi dự thu / Tổng tài sản (%)': return g(TTS, p)
+        return 'skip'
+    G = {c: mk(c) for c in codes}
+    def wtb(ser, pers, name, Y):
+        out = []
+        for i in range(len(pers)):
+            num = den = 0.0; ok = False
+            for c in codes:
+                a = ser.get(c) or []; v = a[i] if i < len(a) else None
+                if not isinstance(v, (int, float)): continue
+                g, TTS, EQ = G[c]; w = W(name, g, TTS, EQ, pers, i, Y)
+                if w == 'skip': return None
+                if w is None or w <= 0: continue
+                num += v * w; den += w; ok = True
+            out.append(r6(num / den) if ok and den else None)
+        return out
+    done = {}
+    for key, pers, Y in (('series', qD, False), ('seriesY', yD, True)):
+        for name, ser in D[key].items():
+            if 'TB' not in ser: continue
+            tb = wtb(ser, pers, name, Y)
+            if tb is not None: ser['TB'] = tb; done.setdefault(name, {})[key] = tb
+    # dòng TB của biểu đồ Chi tiết + số TB ở bảng xếp hạng Ngành
+    qX = [q.replace('/', ' ') for q in charts['quarters']]; yX = [str(y) for y in charts['years']]
+    def align(src, srcp, dstp):
+        pos = {p: i for i, p in enumerate(srcp)}
+        return [src[pos[p]] if p in pos and pos[p] < len(src) else None for p in dstp]
+    alias = {'TT Tín dụng - TB Ngành (%)': 'Tăng trưởng tín dụng YTD (%)', 'TT Tiền gửi - TB Ngành (%)': 'Tăng trưởng tiền gửi YTD (%)'}
+    for d in charts['detail']:
+        for p in d['parts']:
+            for x in p['series']:
+                if not x.get('tb'): continue
+                name = alias.get(x['name'], x['name'].replace(' TB Ngành', '').strip())
+                if name not in done or str(x['row']) not in charts['rows']: continue
+                r = charts['rows'][str(x['row'])]
+                if 'series' in done[name]: r['v'] = {'*': align(done[name]['series'], qD, qX)}
+                if 'seriesY' in done[name]: r['y'] = {'*': align(done[name]['seriesY'], yD, yX)}
+    for c in charts['nganh']:
+        name = c.get('sub')
+        if name in done:
+            if 'series' in done[name]: c['tb'] = done[name]['series'][-1]
+            if 'seriesY' in done[name] and isinstance(c.get('y'), dict): c['y']['tb'] = done[name]['seriesY'][-1]
 
 def add_code(model, code, vc):
     """Thêm 1 mã mới (ngân hàng / CTCK) chưa có trong file Excel: dựng sheet theo khung sheet của mã đầu danh sách

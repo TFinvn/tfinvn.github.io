@@ -1,11 +1,11 @@
 // Mục SỐ LIỆU: /so-lieu/<ngành>/<tong-quan|chi-tiet|so-sanh>
-import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612181524';
-import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612181524';
-import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612181524';
-import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612181524';
-import { navigate, setUrl, link } from '../router.js?v=202612181524';
-import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612181524';
-import { withAbbr, RENAME } from '../lib/abbr.js?v=202612181524';
+import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612181749';
+import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612181749';
+import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612181749';
+import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612181749';
+import { navigate, setUrl, link } from '../router.js?v=202612181749';
+import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612181749';
+import { withAbbr, RENAME } from '../lib/abbr.js?v=202612181749';
 
 export const TABS = [['tong-quan', 'Ngành'], ['chi-tiet', 'Chi tiết'], ['so-sanh', 'So sánh']];
 const cache = {}, ST = {};
@@ -1136,8 +1136,10 @@ function ttmDetail(key, parts, code, k) {
   if (key === 'CIR' && line) {
     const qi = line.series.findIndex((x) => !x.tb); if (qi < 0) return;
     const q = line.series[qi], mine = cirT(code).slice(-k);
-    const cs = XL.codes.map(cirT), n = Math.max(...cs.map((a) => a.length));
-    const tb = Array.from({ length: n }, (_, i) => { const v = cs.map((a) => a[i - n + a.length]).filter((x) => x != null); return v.length ? v.reduce((t, x) => t + x, 0) / v.length : null; }).slice(-k);
+    // B95: TB ngành 4 quý = tổng chi phí 4 quý / tổng TOI 4 quý của các NH (bình quân có trọng số, không còn trung bình cộng đơn giản)
+    const opx4 = (c) => { const cir = full('8', c), toi = full('42', c); return toi.map((_, i) => { const a = sum4(toi.map((v, j) => (v != null && cir[j] != null ? v * cir[j] : null)), i), b = sum4(toi, i); return a != null && b > 0 ? [a, b] : null; }); };
+    const P = XL.codes.map(opx4), n = Math.max(...P.map((x) => x.length));
+    const tb = Array.from({ length: n }, (_, i) => { let a = 0, b = 0; P.forEach((x) => { const v = x[i - n + x.length]; if (v) { a += v[0]; b += v[1]; } }); return b ? a / b : null; }).slice(-k);
     line.series = [{ ...q, name: 'CIR 4 quý gần nhất', data: mine }, { ...q, name: 'CIR từng quý', faint: true },
       ...line.series.filter((x) => x.tb).map((x) => ({ ...x, name: 'TB ngành (4 quý)', data: tb }))];
   }

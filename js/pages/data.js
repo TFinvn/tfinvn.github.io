@@ -1,11 +1,11 @@
 // Mục SỐ LIỆU: /so-lieu/<ngành>/<tong-quan|chi-tiet|so-sanh>
-import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612181403';
-import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612181403';
-import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612181403';
-import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612181403';
-import { navigate, setUrl, link } from '../router.js?v=202612181403';
-import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612181403';
-import { withAbbr, RENAME } from '../lib/abbr.js?v=202612181403';
+import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612181416';
+import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612181416';
+import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612181416';
+import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612181416';
+import { navigate, setUrl, link } from '../router.js?v=202612181416';
+import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612181416';
+import { withAbbr, RENAME } from '../lib/abbr.js?v=202612181416';
 
 export const TABS = [['tong-quan', 'Ngành'], ['chi-tiet', 'Chi tiết'], ['so-sanh', 'So sánh']];
 const cache = {}, ST = {};
@@ -1123,6 +1123,63 @@ function ttmDetail(key, parts, code, k) {
       : /Trích lập/i.test(x.name) ? { ...x, name: 'Trích lập / Cho vay (4 quý)', data: t(dp) } : x));
   }
 }
+/* B88 (Khoa 18/12): Chi tiết NH — bổ sung cho đủ các chart của tab Ngành (số của riêng NH, tính trên toàn chuỗi rồi mới cắt theo khoảng xem).
+   Trả về [{group, key, title, parts}] + sửa tại chỗ vài chart có sẵn (thêm đường tăng trưởng, đổi tên chart tỷ trọng trùng tên). */
+function bankDetailExtras(code, yr, k) {
+  const R = XL.rows, lab = yr ? XL.years.map(String) : XL.quarters, n = lab.length;
+  const pad = (a) => { a = a || []; return Array.from({ length: n }, (_, i) => { const v = a[i - (n - a.length)]; return v == null ? null : v; }); };
+  const row = (r, c = code) => pad(R[r] ? (yr ? R[r].y : R[r].v)[c] : null);
+  const dser = (name, c = code) => { const src = yr ? ((D.seriesY || {})[name] || {})[c] : ((D.series[name] || {})[c]), dl = yr ? (D.years || []).map(String) : D.quarters;
+    return lab.map((q) => { const j = dl.indexOf(yr ? q : q.replace('/', ' ')); return j < 0 || !src ? null : (src[j] == null ? null : src[j]); }); };
+  const add = (...as) => lab.map((_, i) => (as.some((a) => a[i] == null) ? null : as.reduce((t, a) => t + a[i], 0)));
+  const gr = (a, b) => (a == null || b == null || b <= 0 ? null : a / b - 1); // gốc âm/0 (vd hoàn nhập dự phòng) → không tính %
+  const qoq = (a) => a.map((v, i) => (i ? gr(v, a[i - 1]) : null));
+  const yoy = (a) => a.map((v, i) => gr(v, a[i - (yr ? 1 : 4)]));
+  const ytd = (a) => a.map((v, i) => { const y = +lab[i].slice(3), j = lab.indexOf('Q4/' + (y - 1)); return j >= 0 ? gr(v, a[j]) : null; });
+  const cut = (a) => a.slice(-k);
+  const B = (name, data, ci, extra) => ({ name, data: cut(data), unit: 'tỷ', ci, ...extra });
+  const Lp = (name, data, ci, extra) => ({ name, data: cut(data), unit: '%', ci, toggle: true, ...extra });
+  const growthLines = (a) => [...(yr ? [] : [Lp('Tăng trưởng QoQ', qoq(a), 2, { defHidden: true })]), Lp('Tăng trưởng YoY', yoy(a), 3), ...(yr ? [] : [Lp('Tăng trưởng YTD', ytd(a), 4)])];
+  const agg = (f) => lab.map((_, i) => { let t = 0, any = false; XL.codes.forEach((c) => { const v = f(c, i); if (v != null) { t += v; any = true; } }); return any ? t : null; });
+  const out = [];
+  // Chất lượng tài sản
+  const npl = add(row('130'), row('131'), row('132'));
+  out.push({ group: 'Chất lượng tài sản', key: 'Nợ xấu (nhóm 3–5) và tăng trưởng', title: 'Nợ xấu (nhóm 3–5) và tăng trưởng', parts: [{ kind: 'bar', grouping: 'clustered', series: [B('Dư nợ xấu', npl, 0)] }, { kind: 'line', series: growthLines(npl) }] });
+  const g2 = row('129');
+  out.push({ group: 'Chất lượng tài sản', key: 'Nợ nhóm 2 và tăng trưởng', title: 'Nợ nhóm 2 và tăng trưởng', parts: [{ kind: 'bar', grouping: 'clustered', series: [B('Dư nợ nhóm 2', g2, 0)] }, { kind: 'line', series: growthLines(g2) }] });
+  const dp = row('54').map((v) => (v == null ? null : -v));
+  const cumYoY = yr ? null : dp.map((_, i) => { const y = lab[i].slice(3), q = +lab[i][1]; let a = 0, b = 0; for (let j = 0; j < q; j++) { const x = dp[i - j], z = dp[i - j - 4]; if (x == null || z == null) return null; a += x; b += z; } return gr(a, b); });
+  out.push({ group: 'Chất lượng tài sản', key: 'Chi phí trích lập dự phòng và tăng trưởng', title: 'Chi phí trích lập dự phòng và tăng trưởng', parts: [{ kind: 'bar', grouping: 'clustered', series: [B('Trích lập dự phòng', dp, 0)] },
+    { kind: 'line', series: [...(yr ? [] : [Lp('Tăng trưởng QoQ', qoq(dp), 2, { defHidden: true })]), Lp('Tăng trưởng YoY', yoy(dp), 3), ...(cumYoY ? [Lp('Lũy kế từ đầu năm YoY', cumYoY, 4)] : [])] }] });
+  const L = row('103');
+  if (yr) {
+    const cc = dp.map((v, i) => (v == null || !L[i] || !L[i - 1] ? null : v / ((L[i] + L[i - 1]) / 2)));
+    out.push({ group: 'Chất lượng tài sản', key: 'Chi phí tín dụng', title: 'Chi phí tín dụng', parts: [{ kind: 'bar', grouping: 'clustered', series: [B('Trích lập trong năm', dp, 0)] }, { kind: 'line', series: [Lp('Chi phí tín dụng', cc, 3)] }] });
+  } else {
+    const s4 = dp.map((_, i) => { if (i < 3) return null; let t = 0; for (let j = i - 3; j <= i; j++) { if (dp[j] == null) return null; t += dp[j]; } return t; });
+    const a5 = L.map((_, i) => { if (i < 4) return null; let t = 0; for (let j = i - 4; j <= i; j++) { if (!L[j]) return null; t += L[j]; } return t / 5; });
+    const ccT = s4.map((v, i) => (v == null || !a5[i] ? null : v / a5[i]));
+    const cc4 = dp.map((v, i) => (v == null || !i || !L[i] || !L[i - 1] ? null : (v * 4) / ((L[i] + L[i - 1]) / 2)));
+    const T = bankTotals(), tb = T ? pad(T.ccT) : null;
+    out.push({ group: 'Chất lượng tài sản', key: 'Chi phí tín dụng', title: 'Chi phí tín dụng (4 quý gần nhất)', parts: [{ kind: 'bar', grouping: 'clustered', series: [B('Trích lập 4 quý gần nhất', s4, 0)] },
+      { kind: 'line', series: [Lp('Chi phí tín dụng (4 quý gần nhất)', ccT, 3), Lp('Năm hóa theo quý (×4)', cc4, 2, { defHidden: true }), ...(tb ? [{ ...Lp('Toàn ngành (4 quý)', tb, 5), tb: true }] : [])] }] });
+  }
+  out.push({ group: 'Chất lượng tài sản', key: 'Dự phòng / Cho vay', title: 'Dự phòng / Cho vay', parts: [{ kind: 'bar', grouping: 'clustered', series: [B('Số dư dự phòng tổn thất cho vay', dser('Dự phòng tổn thất cho vay'), 0)] },
+    { kind: 'line', series: [Lp('Dự phòng / Cho vay', dser('Dự phòng / Cho vay (%)'), 3), { ...Lp('TB ngành', dser('Dự phòng / Cho vay (%)', 'TB'), 5), tb: true }] }] });
+  // An toàn vốn: vốn liên ngân hàng (thay chart cũ "Tiền gửi của TCTD khác / Nợ phải trả") và SMLR
+  const dep = row('68'), vay = dser('Vay TCTD khác'), cus = row('67'), gt = row('69');
+  const share = (d, v, c, g) => lab.map((_, i) => (d[i] == null || c[i] == null || g[i] == null ? null : (d[i] + (v[i] || 0)) / (d[i] + (v[i] || 0) + c[i] + g[i])));
+  const iDep = agg((c, i) => row('68', c)[i]), iVay = agg((c, i) => dser('Vay TCTD khác', c)[i]), iCus = agg((c, i) => row('67', c)[i]), iGt = agg((c, i) => row('69', c)[i]);
+  out.push({ group: 'An toàn vốn', key: 'Phụ thuộc vốn liên ngân hàng', title: 'Phụ thuộc vốn liên ngân hàng', parts: [{ kind: 'bar', grouping: 'stacked', series: [B('Tiền gửi của TCTD khác', dep, 0), B('Vay TCTD khác', vay, 1)] },
+    { kind: 'line', series: [Lp('Vốn liên ngân hàng / tổng huy động', share(dep, vay, cus, gt), 3), { ...Lp('Toàn ngành', share(iDep, iVay, iCus, iGt), 5), tb: true }, Lp('Tiền gửi của TCTD khác / Nợ phải trả', row('162'), 2, { defHidden: true })] }] });
+  const mlt = add(row('84'), row('85')), sm = row('148');
+  const st = mlt.map((v, i) => (v && sm[i] > 0 ? v / sm[i] : null));
+  const iM = agg((c, i) => { const m = (row('84', c)[i] || 0) + (row('85', c)[i] || 0), r = row('148', c)[i]; return m && r > 0 ? m : null; });
+  const iS = agg((c, i) => { const m = (row('84', c)[i] || 0) + (row('85', c)[i] || 0), r = row('148', c)[i]; return m && r > 0 ? m / r : null; });
+  out.push({ group: 'An toàn vốn', key: 'Vốn ngắn hạn cho vay trung và dài hạn (SMLR)', title: 'Vốn ngắn hạn cho vay trung và dài hạn (SMLR)', parts: [{ kind: 'bar', grouping: 'clustered', series: [B('Vốn ngắn hạn', st, 1), B('Cho vay trung và dài hạn', mlt, 0)] },
+    { kind: 'line', series: [Lp('SMLR', sm, 3), { ...Lp('Toàn ngành', iM.map((v, i) => (v != null && iS[i] ? v / iS[i] : null)), 5), tb: true }] }] });
+  return { out, loans: L, bond: row('160'), growthLines, cut };
+}
 function renderDetailXL(code) {
   if (kpiNeedsLoad(code)) { ensureKpi(code).then(() => { if (st.ent === code) renderDetail(); }); }
   const order = D.categories.map((c) => c.name);
@@ -1148,9 +1205,11 @@ function renderDetailXL(code) {
   // B75 (Khoa 18/12): dư nợ KHCN/KHDN đa số NH chỉ công bố quý 4 → chart cột KHCN/KHDN chỉ hiện khi xem theo NĂM;
   // xem theo QUÝ dùng chart "Tăng trưởng tín dụng (2)" (cột dư nợ cho vay). Mỗi chế độ chỉ còn 1 chart tín dụng.
   const skipKey = SC.key !== 'bank' ? null : yr ? 'Tăng trưởng tín dụng (2)' : 'Tăng trưởng tín dụng';
+  const BX = SC.key === 'bank' && XL.rows['130'] ? bankDetailExtras(code, yr, k) : null;
+  const RENAME = { 'Cơ cấu nợ phải trả có lãi': 'Tỷ trọng nợ phải trả có lãi', 'Cơ cấu tài sản có lãi': 'Tỷ trọng tài sản có lãi', 'Cơ cấu danh mục đầu tư': 'Tỷ trọng danh mục đầu tư' };
   // B78 (Khoa 18/12): gộp "Tỷ lệ thanh khoản LDR" vào chart LDR — thêm đường SMLR, bỏ chart trùng
   const mergeLDR = SC.key === 'bank' && XL.rows['148'] && DET.some((c) => c.key === 'LDR');
-  DET.filter((c) => c.group === st.cat && c.key !== skipKey && !(mergeLDR && c.key === 'Tỷ lệ thanh khoản LDR') && xlShow('Chi tiết', c.key, c.group)).map((c) => (mergeLDR && c.key === 'LDR'
+  DET.filter((c) => c.group === st.cat && c.key !== skipKey && !(BX && c.key === 'Tiền gửi của TCTD khác / Nợ phải trả') && !(mergeLDR && c.key === 'Tỷ lệ thanh khoản LDR') && xlShow('Chi tiết', c.key, c.group)).map((c) => (mergeLDR && c.key === 'LDR'
     ? { ...c, parts: c.parts.map((p) => (p.kind === 'line' ? { ...p, series: [...p.series, { name: 'SMLR (%)', row: 148 }] } : p)) } : c)).forEach((c, i) => {
     const noTB = (x) => SC.noTB && (x.tb || /^TB/i.test(String(x.name || '')));
     const parts = c.parts.map((p) => ({ kind: p.kind, grouping: p.grouping, sec: p.sec,
@@ -1163,9 +1222,22 @@ function renderDetailXL(code) {
     const parts2 = withScale(c.key, parts, rv, dS); parts.splice(0, parts.length, ...parts2);
     if (!yr && SC.key === 'bank') ttmDetail(c.key, parts, code, k);
     growLines(c, parts, code, yr, k);
+    if (BX) { // B88: thêm đường tăng trưởng cho dư nợ tín dụng & trái phiếu (giống tab Ngành)
+      const bp = parts.find((p) => p.kind === 'bar'), lp0 = parts.find((p) => p.kind === 'line');
+      const more = c.key === 'Tăng trưởng tín dụng (2)' ? BX.growthLines(BX.loans).filter((x) => !/YTD/.test(x.name))
+        : c.key === 'Dư nợ đầu tư Trái phiếu' ? BX.growthLines(BX.bond).filter((x) => /YoY/.test(x.name)) : [];
+      if (more.length && bp) { if (lp0) lp0.series.push(...more); else parts.push({ kind: 'line', series: more }); }
+    }
     const s0 = trimLabels(Q.slice(-k), parts.flatMap((p) => p.series.filter((x) => !x.tb).map((x) => x.data)));
     parts.forEach((p) => p.series.forEach((x) => { x.data = x.data.slice(s0); }));
-    xlDraw(grid, 'bc-' + i, { title: c.title, labels: Q.slice(-k).slice(s0), parts });
+    xlDraw(grid, 'bc-' + i, { title: (BX && c.parts.some((p) => p.kind === 'area') && RENAME[c.key]) || c.title, labels: Q.slice(-k).slice(s0), parts });
+  });
+  if (BX) BX.out.filter((c) => c.group === st.cat && xlShow('Chi tiết', c.key, c.group)).forEach((c, j) => {
+    const parts = c.parts.map((p) => ({ ...p, series: p.series.filter((x) => x.data.some((v) => v != null)) })).filter((p) => p.series.length);
+    if (!parts.some((p) => p.kind === 'bar')) return;
+    const s0 = trimLabels(Q.slice(-k), parts.flatMap((p) => p.series.filter((x) => !x.tb).map((x) => x.data)));
+    parts.forEach((p) => p.series.forEach((x) => { x.data = x.data.slice(s0); }));
+    xlDraw(grid, 'bc-x' + j, { title: c.title, labels: Q.slice(-k).slice(s0), parts });
   });
   const gx = $('grp-extras'); gx.replaceChildren();
   if (SC.groupExtras) { SC.groupExtras(gx, code, st.cat, XL); applyHidden(gx, 'Chi tiết'); }

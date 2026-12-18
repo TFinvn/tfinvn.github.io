@@ -173,7 +173,7 @@
           "CASA": true,
           "CIR": true,
           "ROE": true,
-          "ROA": false
+          "ROA": true
         }
       }
     },

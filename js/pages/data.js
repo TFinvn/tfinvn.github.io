@@ -1,11 +1,11 @@
 // Mục SỐ LIỆU: /so-lieu/<ngành>/<tong-quan|chi-tiet|so-sanh>
-import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612182241';
-import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612182241';
-import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612182241';
-import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612182241';
-import { navigate, setUrl, link } from '../router.js?v=202612182241';
-import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612182241';
-import { withAbbr, RENAME } from '../lib/abbr.js?v=202612182241';
+import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612182250';
+import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612182250';
+import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612182250';
+import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612182250';
+import { navigate, setUrl, link } from '../router.js?v=202612182250';
+import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612182250';
+import { withAbbr, RENAME } from '../lib/abbr.js?v=202612182250';
 
 export const TABS = [['tong-quan', 'Ngành'], ['chi-tiet', 'Chi tiết'], ['so-sanh', 'So sánh']];
 const cache = {}, ST = {};
@@ -840,6 +840,8 @@ function renderXepHang() {
     ],
     securities: [
       { after: 'Tăng trưởng LNTT YoY (%)', key: 'Lợi nhuận trước thuế (tỷ đồng)', row: ['181'], flow: true },
+      { after: 'Biên LNTT (%)', key: 'Lợi nhuận trước thuế (tỷ đồng)', row: ['181'], flow: true }, // B117 (Khoa 18/12): cột LNTT, chấm cam = biên
+      { after: 'Biên LNST (%)', key: 'Lợi nhuận sau thuế (tỷ đồng)', mul: ['167', '180'], flow: true },
       { after: 'Tăng trưởng doanh thu YoY (%)', key: 'Doanh thu hoạt động (tỷ đồng)', row: ['180'], flow: true },
       { after: 'Tỷ trọng DT môi giới (%)', key: 'Doanh thu môi giới (tỷ đồng)', row: ['97'], flow: true },
       { after: 'Tăng trưởng tài sản tự doanh (%)', key: 'Tài sản tự doanh (tỷ đồng)', d: ['Tài sản tự doanh'] },
@@ -868,7 +870,12 @@ function renderXepHang() {
   const amtOf = (a, code) => {
     const add = (xs) => { const v = xs.filter((x) => x != null); return v.length ? v.reduce((t, x) => t + x, 0) : null; };
     let r;
-    if (a.row && !(XL && XL.rows)) return null;
+    if ((a.row || a.mul) && !(XL && XL.rows)) return null;
+    if (a.mul) { // B117: số tiền = tích 2 dòng (vd. LNST = biên LNST × doanh thu)
+      const qLab = fromD ? lastQ().replace(' ', '/') : String(XL.quarterNganh).replace(' ', '/'), iQ = XL.quarters.indexOf(qLab), iY = (XL.years || []).map(String).indexOf(String(XL.yearNganh));
+      const g = (id) => { const o = XL.rows[id]; if (!o) return null; const arr = yr ? (o.y || {})[code] : o.v[code], x = arr ? arr[yr ? iY : iQ] : null; return x == null ? null : x; };
+      const x = g(a.mul[0]), y = g(a.mul[1]); return x == null || y == null ? null : x * y;
+    }
     if (a.row) { const qLab = fromD ? lastQ().replace(' ', '/') : String(XL.quarterNganh).replace(' ', '/'), iQ = XL.quarters.indexOf(qLab), iY = (XL.years || []).map(String).indexOf(String(XL.yearNganh));
       r = add(a.row.map((id) => { const o = XL.rows[id]; if (!o) return null; const arr = yr ? (o.y || {})[code] : o.v[code], x = arr ? arr[yr ? iY : iQ] : null; return x == null ? null : x; }));
     } else {
@@ -1318,7 +1325,13 @@ function renderDetailXL(code) {
     }
     if (SC.key === 'securities' && c.key === 'Hiệu suất đầu tư mảng tự doanh') parts.forEach((p) => { // B114: TS Tự doanh trước, LN sau; B115: theo quý quy năm ×4
       if (p.kind === 'bar') p.series.reverse();
-      if (p.kind === 'line' && !yr) p.series = p.series.map((x) => (x.tb ? x : { ...x, name: x.name + ' (quy năm)', data: x.data.map((v) => (v == null ? null : v * 4)) }));
+      if (p.kind === 'line' && XL.rows['102'] && XL.rows['141']) { // B116: chia tài sản tự doanh BÌNH QUÂN đầu–cuối kỳ (như lợi suất margin)
+        const n = (yr ? XL.years : XL.quarters).length;
+        const fr = (r) => { const a = (yr ? XL.rows[r].y : XL.rows[r].v)[code] || []; return Array.from({ length: n }, (_, i) => { const v = a[i - (n - a.length)]; return v == null ? null : v; }); };
+        const LN = fr('102'), TS = fr('141');
+        const hv = LN.map((v, i) => (v == null || TS[i] == null || TS[i - 1] == null || TS[i] + TS[i - 1] <= 0 ? null : v * (yr ? 1 : 4) / ((TS[i] + TS[i - 1]) / 2))).slice(-k);
+        p.series = p.series.map((x) => (x.tb ? x : { ...x, name: x.name + (yr ? '' : ' (quy năm)'), data: hv }));
+      }
     });
     if (SC.key === 'securities' && c.key === 'Cấu trúc phân bổ tài sản') parts.forEach((p) => { if (p.kind === 'bar') p.grouping = 'percentStacked'; }); // B112 (Khoa 18/12): đổi sang tỷ trọng %, chuyển vào nhóm Tự doanh
     if (SC.key === 'securities' && c.key === 'Chi phí lãi vay') { // B110 (Khoa 18/12): BCTC ghi chi phí mang dấu âm -> đổi dấu; theo quý thì quy năm (×4) để so được với lợi suất margin

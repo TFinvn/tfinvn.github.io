@@ -1,6 +1,6 @@
 // Vẽ biểu đồ theo định nghĩa lấy từ file Excel: cột / đường / vùng; cụm, chồng, chồng 100%; 2 trục khi khác đơn vị.
-import { fmt } from './format.js?v=202612181043';
-import { C, draw, charts, chartCard, axisOpts, xCat, legendItem } from './charts.js?v=202612181043';
+import { fmt } from './format.js?v=202612181054';
+import { C, draw, charts, chartCard, axisOpts, xCat, legendItem } from './charts.js?v=202612181054';
 
 // Bảng màu cố định (đủ cho 16 mã) — mã nào cũng giữ một màu
 export const PAL = [...C.s, '#5B6B82', '#D4A017', '#2E7D5B', '#B03A6F', '#6C8EBF', '#8C6D46', '#3B3F8F', '#7FA36B', '#C0504D', '#4BACC6'];
@@ -112,17 +112,20 @@ export function xlDraw(grid, id, spec) {
       } } } },
     },
   }, { head, rows });
-  // đường có toggle (vd. tăng trưởng YoY / YTD): bấm chú thích để bật/tắt, nhớ trong phiên
+  // đường có toggle (vd. tăng trưởng YoY / YTD): bấm chú thích để bật/tắt, nhớ trên trình duyệt
   const lgs = card.querySelectorAll('.legend > *'), ch = charts[id];
   sets.forEach((d, i) => {
     const it = lgs[i]; if (!d.toggle || !it || !ch) return;
     it.style.cursor = 'pointer'; it.title = 'Bấm để bật/tắt'; it.style.opacity = d.hidden ? 0.35 : 1; it.style.textDecoration = d.hidden ? 'line-through' : '';
     it.onclick = () => { const key = spec.title + '|' + d.label, vis = ch.isDatasetVisible(i); ch.setDatasetVisibility(i, !vis); ch.update();
-      VIS[key] = !vis; it.style.opacity = vis ? 0.35 : 1; it.style.textDecoration = vis ? 'line-through' : ''; };
+      VIS[key] = !vis; saveVis(); it.style.opacity = vis ? 0.35 : 1; it.style.textDecoration = vis ? 'line-through' : ''; };
   });
   return true;
 }
-const VIS = {}; // bật/tắt đường do người xem chọn trong phiên (ghi đè mặc định)
+// bật/tắt đường do người xem chọn (ghi đè mặc định) — B83 (Khoa 18/12): nhớ luôn trên trình duyệt đó
+const VIS_KEY = 'tti_chart_vis';
+const VIS = (() => { try { return JSON.parse(localStorage.getItem(VIS_KEY) || '{}') || {}; } catch (e) { return {}; } })();
+const saveVis = () => { try { localStorage.setItem(VIS_KEY, JSON.stringify(VIS)); } catch (e) { /* trình duyệt chặn lưu → chỉ nhớ trong phiên */ } };
 
 // Cắt các kỳ đầu không có số liệu
 export function trimLabels(labels, arrays) {

@@ -1,11 +1,11 @@
 // Mục SỐ LIỆU: /so-lieu/<ngành>/<tong-quan|chi-tiet|so-sanh>
-import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612181804';
-import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612181804';
-import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612181804';
-import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612181804';
-import { navigate, setUrl, link } from '../router.js?v=202612181804';
-import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612181804';
-import { withAbbr, RENAME } from '../lib/abbr.js?v=202612181804';
+import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612182124';
+import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612182124';
+import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612182124';
+import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612182124';
+import { navigate, setUrl, link } from '../router.js?v=202612182124';
+import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612182124';
+import { withAbbr, RENAME } from '../lib/abbr.js?v=202612182124';
 
 export const TABS = [['tong-quan', 'Ngành'], ['chi-tiet', 'Chi tiết'], ['so-sanh', 'So sánh']];
 const cache = {}, ST = {};
@@ -1277,6 +1277,12 @@ function renderDetailXL(code) {
         lp.series.push({ name: 'LDR thô (cho vay / tiền gửi KH)', data: Lv.map((v, i) => (v != null && Dv[i] ? v / Dv[i] : null)), unit: '%', toggle: true });
       }
     }
+    if (SC.key === 'securities' && c.key === 'Biên LNTT' && XL.rows['180'] && XL.rows['181']) { // B98 (Khoa 18/12): đổi thành "Doanh thu, LNTT" — 2 đường = tăng trưởng YoY của doanh thu & LNTT
+      const n = (yr ? XL.years : XL.quarters).length, lag = yr ? 1 : 4;
+      const full = (r) => { const a = (yr ? XL.rows[r].y : XL.rows[r].v)[code] || []; return Array.from({ length: n }, (_, i) => { const v = a[i - (n - a.length)]; return v == null ? null : v; }); };
+      const yoy = (a) => a.map((v, i) => (v == null || a[i - lag] == null || a[i - lag] <= 0 ? null : v / a[i - lag] - 1)).slice(-k);
+      const lp = parts.find((p) => p.kind === 'line'); if (lp) lp.series = [{ name: 'Doanh thu YoY', data: yoy(full('180')), unit: '%', ci: 2, toggle: true }, { name: 'LNTT YoY', data: yoy(full('181')), unit: '%', ci: 3, toggle: true }];
+    }
     if (c.key === 'Các khoản dự phòng') parts.forEach((p) => { // B90 (Khoa 18/12): dự phòng cho vay KH lên đầu (màu xanh), như tab Cơ cấu
       const f = (x) => /cho vay khách hàng/i.test(x.name); p.series = [...p.series.filter(f), ...p.series.filter((x) => !f(x))]; });
     if (BX) { // B88: thêm đường tăng trưởng cho dư nợ tín dụng & trái phiếu (giống tab Ngành)
@@ -1287,7 +1293,7 @@ function renderDetailXL(code) {
     }
     const s0 = trimLabels(Q.slice(-k), parts.flatMap((p) => p.series.filter((x) => !x.tb).map((x) => x.data)));
     parts.forEach((p) => p.series.forEach((x) => { x.data = x.data.slice(s0); }));
-    xlDraw(grid, 'bc-' + i, { title: (BX && c.parts.some((p) => p.kind === 'area') && RENAME[c.key]) || c.title, labels: Q.slice(-k).slice(s0), parts });
+    xlDraw(grid, 'bc-' + i, { title: (SC.key === 'securities' && c.key === 'Biên LNTT' ? 'Doanh thu, LNTT' : null) || (BX && c.parts.some((p) => p.kind === 'area') && RENAME[c.key]) || c.title, labels: Q.slice(-k).slice(s0), parts });
   });
   if (BX) BX.out.filter((c) => c.group === st.cat && xlShow('Chi tiết', c.key, c.group)).forEach((c, j) => {
     const parts = c.parts.map((p) => ({ ...p, series: p.series.filter((x) => x.data.some((v) => v != null)) })).filter((p) => p.series.length);

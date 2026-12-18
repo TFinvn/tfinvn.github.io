@@ -7,7 +7,7 @@
 <title>Quản trị — Thủy Trần Invest</title>
 <link rel="icon" href="assets/img/favicon-64.png" type="image/png">
 <link rel="stylesheet" href="assets/css/style.css">
-<link rel="stylesheet" href="assets/css/admin.css?v=202612181021">
+<link rel="stylesheet" href="assets/css/admin.css?v=202612181028">
 </head>
 <body>
 <header class="top">
@@ -43,6 +43,7 @@
     <button type="button" data-pane="bai-viet" aria-pressed="false">Bài viết</button>
     <button type="button" data-pane="dau-tu" aria-pressed="false">Đầu tư</button>
     <button type="button" data-pane="kafi" aria-pressed="false">KAFI</button>
+    <button type="button" data-pane="note" aria-pressed="false">Ghi nhớ</button>
   </nav>
 
   <!-- Hiển thị biểu đồ -->
@@ -89,6 +90,41 @@
       <input id="fx-q" type="search" placeholder="Tìm chỉ tiêu, ví dụ: ROE, tồn kho…" style="min-width:280px"></div>
     <p class="note" id="fx-note"></p>
     <div class="card" id="fx-list"></div>
+  </section>
+
+  <!-- B81 (Khoa 18/12): ghi nhớ việc tự làm tay & việc cần nhắn Claude -->
+  <section id="pane-note" class="hidden">
+    <div class="page-h"><div><h1>Ghi nhớ</h1><p>Những việc vận hành web bạn tự làm tay, và những việc cần nhắn Claude.</p></div></div>
+    <div class="card note-card">
+      <h3>Việc bạn tự làm</h3>
+      <table class="bc-tbl note-tbl">
+        <tr><th>Khi nào</th><th>Việc</th><th>Cách làm</th></tr>
+        <tr><td><b>Mỗi quý</b><br>mùa báo cáo: tháng 1–2, 4–5, 7–8, 10–11</td><td>Cập nhật BCTC</td>
+          <td>Mở Vietcap IQ (đã đăng nhập) → bấm dấu trang <b>Tải BCTC TTI</b> → <b>Bắt đầu tải</b> → thả file .zip vào <b>Cập nhật BCTC</b> → <b>Tính lại</b> → xem phần kiểm tra (chỉ cần để ý dòng <span class="bad">đỏ</span>) → <b>Cập nhật lên web</b>. Mùa báo cáo tải lại bao nhiêu lần cũng được.</td></tr>
+        <tr><td><b>Có tháng / quý mới</b></td><td>Số KPI riêng (HPG, MWG, DGW, POW, VHC…)</td>
+          <td><b>Cập nhật BCTC</b> → thẻ <b>File KPI riêng</b> → <b>Sửa số</b> ở mã cần sửa → gõ số (ô trắng) → <b>Lưu &amp; cập nhật lên web</b>. Cần cột kỳ mới thì bấm <b>+ Thêm kỳ</b>.</td></tr>
+        <tr><td><b>Mỗi quý</b><br>sau khi NHNN công bố</td><td>Tín dụng toàn hệ thống</td>
+          <td><b>Cập nhật BCTC</b> → thẻ <b>Tín dụng toàn hệ thống</b> → kéo số từ WiChart hoặc tự nhập quý mới → <b>Lưu</b>.</td></tr>
+        <tr><td><b>Thêm mã mới</b></td><td>BCTC mã mới</td>
+          <td>Thả file BCTC mã đó vào <b>Cập nhật BCTC</b> → chọn <b>ngành</b> + gõ <b>tên đầy đủ</b> (theo CafeF) → <b>Tính lại</b> → <b>Cập nhật lên web</b>. Mã mới tự thêm vào nút Tải BCTC TTI.</td></tr>
+        <tr><td><b>Khi cần</b></td><td>Bật/tắt, sắp xếp chart</td><td>Tab <b>Hiển thị biểu đồ</b> → bỏ tick / kéo-thả → <b>Lưu tất cả</b>.</td></tr>
+        <tr><td><b>Khi cần</b></td><td>Bài viết, Đầu tư, trang KAFI</td><td>Tab tương ứng → viết / sửa → lưu.</td></tr>
+        <tr><td><b>Khi Admin báo “Token không hợp lệ / hết hạn”</b></td><td>Tạo token GitHub mới</td>
+          <td>github.com/settings/personal-access-tokens/new → chọn kho <b>thuytraninvest.github.io</b> → quyền <b>Contents: Read and write</b> → Generate → dán vào ô token của Admin. Không gửi token cho ai.</td></tr>
+      </table>
+      <h3 style="margin-top:20px">Việc cần nhắn Claude</h3>
+      <ul class="note-list">
+        <li><b>Mã mới có file KPI riêng</b> (ví dụ thêm KPI cho FPT): số tự lưu, nhưng <b>chart</b> phải nhờ Claude dựng lần đầu.</li>
+        <li><b>Nút Tải BCTC TTI không chạy</b> (Vietcap đổi giao diện): nhờ Claude sửa nút. Trong lúc chờ, tải tay từng file trên Vietcap rồi thả vào như bình thường.</li>
+        <li>Muốn thêm chart mới, đổi cách tính, đổi giao diện web.</li>
+      </ul>
+      <h3 style="margin-top:20px">Lưu ý</h3>
+      <ul class="note-list">
+        <li>P/E, P/B ở trang Chart lấy theo VNDirect — họ cập nhật phiên hôm nay vào sáng/trưa hôm sau, không phải lỗi web.</li>
+        <li>Địa chỉ web: <b>thuytraninvest.github.io</b> · Admin: <b>thuytraninvest.github.io/admin.html</b> (link cũ tfinvn.github.io không còn dùng được).</li>
+        <li>Sau mỗi lần lưu, web đổi số sau khoảng 1–3 phút.</li>
+      </ul>
+    </div>
   </section>
 
   <!-- Trang KAFI: sản phẩm, liên hệ, tuyển dụng -->
@@ -155,6 +191,6 @@
 
 <script src="vendor/marked.umd.js"></script>
 <script src="vendor/xlsx.full.min.js"></script>
-<script type="module" src="js/admin.js?v=202612181021"></script>
+<script type="module" src="js/admin.js?v=202612181028"></script>
 </body>
 </html>

@@ -150,3 +150,11 @@ textarea { resize: vertical; }
 .ke-grid input.ch { background: #fff7e6; }
 .ke-foot { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
 .ke-foot #ke-msg { margin-right: auto; }
+/* B81: tab Ghi nhớ */
+.note-card h3 { margin: 0 0 10px; }
+.note-tbl { width: 100%; table-layout: fixed; }
+.note-tbl td, .note-tbl th { white-space: normal !important; vertical-align: top; padding: 8px 10px; line-height: 1.5; }
+.note-tbl th:first-child { width: 200px; }
+.note-tbl th:nth-child(2) { width: 190px; }
+.note-tbl td:nth-child(2) { font-weight: 600; }
+.note-list { margin: 0; padding-left: 20px; line-height: 1.7; }

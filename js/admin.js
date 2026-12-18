@@ -1,11 +1,11 @@
 // Trang quản trị TFin (bản GitHub Pages): bật/tắt biểu đồ, lưu thẳng config/display.json vào kho GitHub
-import { $, el } from './lib/dom.js?v=202612181021';
-import { withAbbr } from './lib/abbr.js?v=202612181021';
-import { initPosts, showList, isDirty } from './admin-posts.js?v=202612181021';
-import { initFormulas } from './admin-formulas.js?v=202612181021';
-import { initBctc, renderSaved } from './admin-bctc.js?v=202612181021';
-import { initMacro, renderMacro } from './admin-macro.js?v=202612181021';
-import { initKafi, loadKafi, kafiDirty } from './admin-kafi.js?v=202612181021';
+import { $, el } from './lib/dom.js?v=202612181028';
+import { withAbbr } from './lib/abbr.js?v=202612181028';
+import { initPosts, showList, isDirty } from './admin-posts.js?v=202612181028';
+import { initFormulas } from './admin-formulas.js?v=202612181028';
+import { initBctc, renderSaved } from './admin-bctc.js?v=202612181028';
+import { initMacro, renderMacro } from './admin-macro.js?v=202612181028';
+import { initKafi, loadKafi, kafiDirty } from './admin-kafi.js?v=202612181028';
 
 const SECTOR_LABEL = { 'ngan-hang': 'Ngân hàng', 'chung-khoan': 'Chứng khoán', 'bat-dong-san': 'Bất động sản', 'san-xuat': 'Sản xuất' };
 const FILE = 'config/display.json';
@@ -296,9 +296,10 @@ function showPane(p) {
   $('pane-bctc').classList.toggle('hidden', p !== 'bctc');
   $('pane-fx').classList.toggle('hidden', p !== 'fx');
   $('pane-kafi').classList.toggle('hidden', p !== 'kafi');
+  $('pane-note').classList.toggle('hidden', p !== 'note');
   if (p === 'kafi') loadKafi().catch((e) => toast(e.message));
   if (p === 'bctc' && GH) { renderSaved(); renderMacro(); } // danh sách file đã lưu + tín dụng toàn hệ thống (cần đã kết nối GitHub)
-  if (p === 'display' || p === 'bctc' || p === 'fx' || p === 'kafi') { $('pane-posts').classList.add('hidden'); $('pane-editor').classList.add('hidden'); }
+  if (p === 'display' || p === 'bctc' || p === 'fx' || p === 'kafi' || p === 'note') { $('pane-posts').classList.add('hidden'); $('pane-editor').classList.add('hidden'); }
   else showList(p);
 }
 $('adm-tabs').addEventListener('click', (e) => {

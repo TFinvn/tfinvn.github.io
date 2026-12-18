@@ -1,6 +1,6 @@
 // Mục "Cập nhật BCTC": thả file *_BCTC_*.xlsx tải từ Vietcap -> tính lại trên trình duyệt (Pyodide + công thức file Excel)
 // -> xem trước -> đẩy tất cả file dữ liệu lên GitHub trong 1 lần commit.
-import { $, el } from './lib/dom.js?v=202612181009';
+import { $, el } from './lib/dom.js?v=202612181021';
 
 const ENGINE = ['xleval.py', 'xlcalc.py', 'dlc_calc.py', 'yearly.py', 'vietcap_fill.py', 'production.py', 'update.py', 'realestate.py', 'fin.py', 'admin_api.py'];
 const DATA = ['data/engine/production_model.json', 'data/engine/bank_model.json', 'data/engine/securities_model.json',
@@ -483,10 +483,18 @@ function keAddPeriod() {
   keDraw(`Đã thêm cột ${lab ? 'kỳ ' + lab + ' ' : ''}ở cột ${XU().encode_col(dst)} — điền số vào ô trắng rồi bấm Tính lại.`);
   const w = document.querySelector('.ke-wrap'); if (w) w.scrollLeft = w.scrollWidth;
 }
+// cập nhật số các ô công thức ngay tại chỗ (không vẽ lại bảng → giữ vị trí cuộn và ô đang gõ)
+function keFill() { const ws = KE.wb.Sheets[KE.sheet]; document.querySelectorAll('.ke-grid td.f').forEach((td) => { const x = ws[td.dataset.a]; td.textContent = x ? vnum(x.v, x.z) : ''; }); }
+// B68b (Khoa 18/12): sửa ô xong tự tính lại (chờ 0,6 giây sau lần gõ cuối)
+function keAuto() {
+  clearTimeout(keAuto.t);
+  keAuto.t = setTimeout(async () => { const m = $('ke-msg'); try { await keRecalc((x) => { if (m) m.textContent = x; }); keFill(); if ($('ke-msg')) $('ke-msg').textContent = 'Đã tự tính lại các ô công thức — sửa tiếp hoặc bấm Lưu & cập nhật lên web.'; } catch (e) { if (m) m.textContent = e.message; } }, 600);
+}
 function keDraw(msg) {
+  const W0 = document.querySelector('.ke-wrap'), sc = W0 ? [W0.scrollLeft, W0.scrollTop] : null;
   const M = $('ke-modal'); if (!M) return;
   const tabs = el('div', { class: 'ke-tabs' });
-  KE.wb.SheetNames.filter(isWS).forEach((n) => { const b = el('button', { type: 'button', class: 'ke-tab' + (n === KE.sheet ? ' on' : '') }, n); b.onclick = () => { KE.sheet = n; keDraw(); }; tabs.appendChild(b); });
+  KE.wb.SheetNames.filter(isWS).forEach((n) => { const b = el('button', { type: 'button', class: 'ke-tab' + (n === KE.sheet ? ' on' : '') }, n); b.onclick = () => { KE.sheet = n; keDraw('Đã chuyển sheet'); const w = document.querySelector('.ke-wrap'); if (w) { w.scrollLeft = 0; w.scrollTop = 0; } }; tabs.appendChild(b); });
   const ws = KE.wb.Sheets[KE.sheet], { rg, rows: RR } = sheetRows(KE.sheet);
   KE.hdrEnd = 1; for (let r = 0; r < Math.min(RR.length - 1, 12); r++) { const x = hdr(RR[r], RR[r + 1]); if (x && x.cols.length >= 2) { KE.hdrEnd = r + x.n; break; } }
   const tb = el('table', { class: 'ke-grid' });
@@ -496,11 +504,11 @@ function keDraw(msg) {
       const tr = el('tr'); tr.appendChild(el('th', {}, String(r + 1)));
       for (let c = 0; c <= rg.e.c; c++) {
         const a = XU().encode_cell({ r, c }), x = ws[a], td = el('td', {});
-        if (x && x.f) { td.className = 'f'; td.textContent = vnum(x.v, x.z); td.title = '=' + x.f; }
+        if (x && x.f) { td.className = 'f'; td.dataset.a = a; td.textContent = vnum(x.v, x.z); td.title = '=' + x.f; }
         else if (c === 0 || r < KE.hdrEnd) { td.className = 'lab'; td.textContent = x ? (typeof x.v === 'number' ? String(x.v) : x.v ?? '') : ''; }
         else { const inp = el('input', { value: x ? vnum(x.v, x.z) : '' }); inp.onchange = () => { const v = pnum(inp.value);
             if (v == null) delete ws[a]; else ws[a] = typeof v === 'number' ? { t: 'n', v, ...(x && x.z ? { z: x.z } : {}) } : { t: 's', v };
-            KE.edited++; KE.dirty = true; KE.calc = false; inp.classList.add('ch'); $('ke-msg').textContent = 'Đã sửa — bấm Tính lại để cập nhật các ô công thức.'; };
+            KE.edited++; KE.dirty = true; KE.calc = false; inp.classList.add('ch'); keAuto(); };
           td.appendChild(inp); }
         tr.appendChild(td);
       }
@@ -513,7 +521,7 @@ function keDraw(msg) {
   del.onclick = () => { if (del.dataset.c !== '1') { del.dataset.c = '1'; del.textContent = 'Bấm lần nữa để xoá'; return; }
     const n = KE.sheet; delete KE.wb.Sheets[n]; KE.wb.SheetNames = KE.wb.SheetNames.filter((x) => x !== n); KE.sheet = KE.wb.SheetNames.find(isWS); KE.dirty = true; keDraw(`Đã xoá sheet "${n}".`); };
   const add = el('button', { type: 'button', class: 'btn ghost' }, '+ Thêm kỳ'); add.onclick = keAddPeriod;
-  const rc = el('button', { type: 'button', class: 'btn ghost' }, 'Tính lại'); rc.onclick = async () => { rc.disabled = true; try { await keRecalc((m) => { $('ke-msg').textContent = m; }); keDraw('Đã tính lại — kiểm tra số rồi bấm Lưu & cập nhật lên web.'); } catch (e) { ctx.toast(e.message); rc.disabled = false; } };
+  const rc = el('button', { type: 'button', class: 'btn ghost' }, 'Tính lại'); rc.onclick = async () => { rc.disabled = true; try { await keRecalc((m) => { $('ke-msg').textContent = m; }); keFill(); $('ke-msg').textContent = 'Đã tính lại — kiểm tra số rồi bấm Lưu & cập nhật lên web.'; } catch (e) { ctx.toast(e.message); } rc.disabled = false; };
   const sv = el('button', { type: 'button', class: 'btn' }, 'Lưu & cập nhật lên web'); sv.onclick = () => keSave(sv);
   const nm = el('input', { id: 'ke-name', class: 'ke-name', value: $('ke-name') ? $('ke-name').value : KE.entry.name });
   const x = el('button', { type: 'button', class: 'ke-x', 'aria-label': 'Đóng' }, '×'); x.onclick = () => M.remove();
@@ -522,6 +530,7 @@ function keDraw(msg) {
   const foot = el('div', { class: 'ke-foot' }); foot.append(el('span', { id: 'ke-msg', class: 'muted' }, msg || ''), rc, sv);
   const wrap = el('div', { class: 'ke-wrap' }); wrap.appendChild(tb);
   M.querySelector('.ke-box').replaceChildren(head, tabs, tools, wrap, foot);
+  if (sc && msg !== undefined && !/sheet/.test(msg || '')) { wrap.scrollLeft = sc[0]; wrap.scrollTop = sc[1]; }
 }
 async function keSave(btn) {
   const msg = (m) => { $('ke-msg').textContent = m; };

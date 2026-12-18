@@ -308,6 +308,7 @@
           "Tỷ trọng Lợi nhuận từng mảng": true,
           "Biên lợi nhuận gộp": false,
           "Biên lợi nhuận từng mảng": true,
+          "Tăng trưởng từng mảng": true,
           "ROE": true,
           "ROA": false,
           "Doanh thu": false
@@ -338,9 +339,7 @@
           "BLN Tự doanh": true,
           "Giá gốc đầu tư tài chính": true
         },
-        "Tăng trưởng": {
-          "Tăng trưởng từng mảng": true
-        },
+        "Tăng trưởng": {},
         "Môi giới": {
           "Mảng Môi giới": true,
           "Mảng IB": true,

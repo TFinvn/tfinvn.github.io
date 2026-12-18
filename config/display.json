@@ -299,14 +299,14 @@
       "Ô số liệu": false,
       "Biểu đồ": {
         "Sinh lời": {
+          "Biên LNTT": true,
+          "Lợi nhuận trước thuế": true,
+          "Biên LNST": true,
           "Doanh thu từng mảng": true,
           "Tỷ trọng doanh thu từng mảng": true,
           "Lợi nhuận từng mảng": true,
           "Tỷ trọng Lợi nhuận từng mảng": true,
-          "Lợi nhuận trước thuế": true,
           "Biên lợi nhuận gộp": false,
-          "Biên LNTT": true,
-          "Biên LNST": true,
           "Biên lợi nhuận từng mảng": true,
           "ROA": true,
           "ROE": true,

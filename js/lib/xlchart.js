@@ -1,6 +1,6 @@
 // Vẽ biểu đồ theo định nghĩa lấy từ file Excel: cột / đường / vùng; cụm, chồng, chồng 100%; 2 trục khi khác đơn vị.
-import { fmt } from './format.js?v=202612180932';
-import { C, draw, charts, chartCard, axisOpts, xCat, legendItem } from './charts.js?v=202612180932';
+import { fmt } from './format.js?v=202612180941';
+import { C, draw, charts, chartCard, axisOpts, xCat, legendItem } from './charts.js?v=202612180941';
 
 // Bảng màu cố định (đủ cho 16 mã) — mã nào cũng giữ một màu
 export const PAL = [...C.s, '#5B6B82', '#D4A017', '#2E7D5B', '#B03A6F', '#6C8EBF', '#8C6D46', '#3B3F8F', '#7FA36B', '#C0504D', '#4BACC6'];
@@ -108,7 +108,7 @@ export function xlDraw(grid, id, spec) {
       interaction: { mode: 'index', intersect: false }, scales,
       plugins: { tooltip: { callbacks: { label: (c) => {
         const d = c.dataset, v = c.raw;
-        return ` ${fmt(v, d.unit)}${d.raw ? ` (${fmt(d.raw[c.dataIndex], d.rawUnit)}${d.rawUnit === 'tỷ' ? ' tỷ' : ''})` : ''}   ${d.label}`;
+        return ` ${fmt(v, d.unit)}${d.raw && d.rawUnit !== '%' ? ` (${fmt(d.raw[c.dataIndex], d.rawUnit)}${d.rawUnit === 'tỷ' ? ' tỷ' : ''})` : ''}   ${d.label}`;
       } } } },
     },
   }, { head, rows });

@@ -1,11 +1,11 @@
 // Mục SỐ LIỆU: /so-lieu/<ngành>/<tong-quan|chi-tiet|so-sanh>
-import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612182153';
-import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612182153';
-import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612182153';
-import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612182153';
-import { navigate, setUrl, link } from '../router.js?v=202612182153';
-import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612182153';
-import { withAbbr, RENAME } from '../lib/abbr.js?v=202612182153';
+import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612182204';
+import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612182204';
+import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612182204';
+import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612182204';
+import { navigate, setUrl, link } from '../router.js?v=202612182204';
+import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612182204';
+import { withAbbr, RENAME } from '../lib/abbr.js?v=202612182204';
 
 export const TABS = [['tong-quan', 'Ngành'], ['chi-tiet', 'Chi tiết'], ['so-sanh', 'So sánh']];
 const cache = {}, ST = {};
@@ -1293,6 +1293,18 @@ function renderDetailXL(code) {
         hd.data = kq.map((v, i) => (v == null ? null : v - z(tc.data[i]) - z(lk && lk.data[i])));
         bp.series.push({ ...hd, name: 'LN khác', ci: 3, data: kq.map((v, i) => (v == null || pbt[i] == null ? null : pbt[i] - v)) });
       }
+    }
+    if (SC.key === 'securities' && !yr && (c.key === 'ROE' || c.key === 'ROA') && XL.rows['119']) { // B107 (Khoa 18/12): ROE/ROA 4 quý gần nhất như báo chí (tổng LNST 4 quý / bình quân 5 kỳ cuối quý)
+      const QQ = XL.quarters, n = QQ.length;
+      const fr = (r) => { const a = (XL.rows[r] && XL.rows[r].v[code]) || []; return Array.from({ length: n }, (_, i) => { const v = a[i - (n - a.length)]; return v == null ? null : v; }); };
+      const E = fr('119'), q = fr(c.key === 'ROE' ? '155' : '153');
+      let den = E;
+      if (c.key === 'ROA') { const src = ((D.series['Tổng tài sản / VCSH (%)'] || {})[code]) || [], lab = D.quarters.map((x) => String(x).replace(' ', '/'));
+        den = QQ.map((x, i) => { const j = lab.indexOf(String(x).replace(' ', '/')); return j < 0 || src[j] == null || E[i] == null ? null : src[j] * E[i]; }); }
+      const ln = q.map((v, i) => (v == null || den[i] == null || den[i - 1] == null ? null : v * (den[i] + den[i - 1]) / 2));
+      const ttm = ln.map((_, t) => { if (t < 4) return null; let s = 0, e = 0; for (let j = t - 4; j <= t; j++) { if (den[j] == null) return null; e += den[j]; if (j > t - 4) { if (ln[j] == null) return null; s += ln[j]; } } return e > 0 ? s / (e / 5) : null; }).slice(-k);
+      const lp = parts.find((p) => p.kind === 'line'), qi = lp ? lp.series.findIndex((x) => !x.tb) : -1;
+      if (qi >= 0) { const x = lp.series[qi]; lp.series.splice(qi, 1, { ...x, name: c.key + ' 4 quý gần nhất', data: ttm }, { ...x, name: c.key + ' từng quý', faint: true, toggle: true }); }
     }
     if (c.key === 'Các khoản dự phòng') parts.forEach((p) => { // B90 (Khoa 18/12): dự phòng cho vay KH lên đầu (màu xanh), như tab Cơ cấu
       const f = (x) => /cho vay khách hàng/i.test(x.name); p.series = [...p.series.filter(f), ...p.series.filter((x) => !f(x))]; });

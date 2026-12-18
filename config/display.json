@@ -315,10 +315,10 @@
         },
         "Cho vay margin": {
           "Tỷ lệ Margin": true,
-          "Tăng trưởng số tiền Margin cho vay": true,
+          "Tăng trưởng số tiền Margin cho vay": false,
           "Lợi suất cho vay Margin": true,
           "Chi phí lãi vay": true,
-          "Cho vay ký quỹ": true,
+          "Cho vay ký quỹ": false,
           "Mảng cho vay": true
         },
         "Tự doanh": {
@@ -337,16 +337,14 @@
           "Giá gốc AFS": true,
           "Giá gốc HTM": true,
           "BLN Tự doanh": true,
-          "Giá gốc đầu tư tài chính": true
+          "Giá gốc đầu tư tài chính": true,
+          "Cấu trúc phân bổ tài sản": true
         },
         "Môi giới": {
           "Mảng Môi giới": true,
           "Mảng IB": true,
           "BVPS": true,
           "BLN Môi giới": false
-        },
-        "Cơ cấu vốn": {
-          "Cấu trúc phân bổ tài sản": true
         }
       }
     },

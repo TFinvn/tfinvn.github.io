@@ -1,11 +1,11 @@
 // Trang quản trị TFin (bản GitHub Pages): bật/tắt biểu đồ, lưu thẳng config/display.json vào kho GitHub
-import { $, el } from './lib/dom.js?v=202612182223';
-import { withAbbr } from './lib/abbr.js?v=202612182223';
-import { initPosts, showList, isDirty } from './admin-posts.js?v=202612182223';
-import { initFormulas } from './admin-formulas.js?v=202612182223';
-import { initBctc, renderSaved } from './admin-bctc.js?v=202612182223';
-import { initMacro, renderMacro } from './admin-macro.js?v=202612182223';
-import { initKafi, loadKafi, kafiDirty } from './admin-kafi.js?v=202612182223';
+import { $, el } from './lib/dom.js?v=202612182232';
+import { withAbbr } from './lib/abbr.js?v=202612182232';
+import { initPosts, showList, isDirty } from './admin-posts.js?v=202612182232';
+import { initFormulas } from './admin-formulas.js?v=202612182232';
+import { initBctc, renderSaved } from './admin-bctc.js?v=202612182232';
+import { initMacro, renderMacro } from './admin-macro.js?v=202612182232';
+import { initKafi, loadKafi, kafiDirty } from './admin-kafi.js?v=202612182232';
 
 const SECTOR_LABEL = { 'ngan-hang': 'Ngân hàng', 'chung-khoan': 'Chứng khoán', 'bat-dong-san': 'Bất động sản', 'san-xuat': 'Sản xuất' };
 const FILE = 'config/display.json';
@@ -13,7 +13,7 @@ const LS = 'tfin_admin_github';
 const REMOVED = new Set(['chung-khoan|Sinh lời|Biên lợi nhuận gộp', 'chung-khoan|Sinh lời|Doanh thu', 'chung-khoan|Môi giới|BLN Môi giới',
   'san-xuat|Kết quả kinh doanh|Biên lợi nhuận', 'bat-dong-san|Kết quả kinh doanh|Biên lợi nhuận',
   'chung-khoan|Cho vay margin|Tăng trưởng số tiền Margin cho vay', 'chung-khoan|Cho vay margin|Cho vay ký quỹ', 'chung-khoan|Xếp hạng|Biên lợi nhuận gộp (%)', 'chung-khoan|So sánh|Sinh lời|Biên lợi nhuận gộp (%)']); // B103, B104
-const SHOW_AS = { 'chung-khoan|Biên LNTT': 'Doanh thu, LNTT', 'chung-khoan|Mảng cho vay': 'Biên lợi nhuận cho vay' }; // B101: tên chart trên web khác khóa config
+const SHOW_AS = { 'chung-khoan|Biên LNTT': 'Doanh thu, LNTT', 'chung-khoan|Mảng cho vay': 'Biên lợi nhuận cho vay', 'chung-khoan|Cấu trúc phân bổ tài sản': 'Tỷ trọng phân bổ tài sản' }; // B101: tên chart trên web khác khóa config
 const short = (n) => n.replace(/ \(%\)$/, '');
 
 function toast(msg) {
@@ -270,6 +270,10 @@ function mergeInto(latest, mine, base) {
         // bố cục biểu đồ (kéo-thả): lấy theo bản của mình, giữ thêm biểu đồ mới chỉ có trên bản mới nhất
         const all = new Set(Object.values(m).flatMap((o) => Object.keys(o || {})));
         const out = JSON.parse(JSON.stringify(m));
+        // B113: bật/tắt từng biểu đồ mà mình KHÔNG đổi thì lấy theo bản mới nhất (tránh ghi đè thay đổi ở nơi khác bằng bản cũ)
+        const flat = (x) => Object.assign({}, ...Object.values(x || {}).map((o) => o || {})), fb = flat(b), fl = flat(L[k]);
+        for (const o of Object.values(out)) for (const kk of Object.keys(o || {})) if (o[kk] === fb[kk] && kk in fl) o[kk] = fl[kk];
+        for (const g of Object.keys(out)) if (!Object.keys(out[g] || {}).length && !(g in (L[k] || {}))) delete out[g]; // nhóm rỗng đã xóa ở bản mới nhất
         for (const [g, o] of Object.entries(L[k] || {})) for (const [kk, v] of Object.entries(o || {})) if (!all.has(kk)) (out[g] = out[g] || {})[kk] = v;
         L[k] = out; continue;
       }

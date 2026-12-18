@@ -123,3 +123,30 @@ textarea { resize: vertical; }
 .kp-drop b { font-size: 15px; }
 .kp-drop span { display: block; font-size: 13px; color: var(--text-muted); margin-top: 4px; }
 .kp-bar { display: flex; justify-content: flex-end; align-items: center; gap: 12px; margin-top: 10px; }
+/* B68: Sửa số file KPI trên Admin */
+.kp-act { white-space: nowrap; }
+.kp-act .mini + .mini { margin-left: 8px; }
+.ke-modal { position: fixed; inset: 0; z-index: 1000; background: rgba(15, 23, 42, .45); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.ke-box { background: #fff; border-radius: 14px; width: min(1400px, 100%); height: min(92vh, 100%); display: flex; flex-direction: column; padding: 14px 16px; gap: 10px; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+.ke-head { display: flex; align-items: center; gap: 10px; }
+.ke-head b { font-size: 17px; margin-right: 12px; }
+.ke-name { flex: 1; max-width: 420px; padding: 6px 10px; border: 1px solid var(--border, #d6dde3); border-radius: 8px; font: inherit; }
+.ke-x { margin-left: auto; border: 0; background: none; font-size: 26px; line-height: 1; cursor: pointer; color: #64748b; }
+.ke-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.ke-tab { border: 1px solid var(--border, #d6dde3); background: #fff; border-radius: 999px; padding: 4px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+.ke-tab.on { background: var(--accent, #227C45); color: #fff; border-color: transparent; }
+.ke-tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.ke-leg { font-size: 12px; color: #64748b; margin-left: auto; }
+.ke-wrap { flex: 1; overflow: auto; border: 1px solid var(--border, #d6dde3); border-radius: 8px; }
+.ke-grid { border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+.ke-grid th { position: sticky; top: 0; background: #f1f5f2; color: #64748b; font-weight: 600; padding: 2px 6px; border: 1px solid #e2e8f0; z-index: 2; }
+.ke-grid tr th:first-child { position: sticky; left: 0; z-index: 3; }
+.ke-grid td { border: 1px solid #e2e8f0; padding: 0; min-width: 74px; height: 24px; text-align: right; white-space: nowrap; }
+.ke-grid td.f { background: #f3f4f6; color: #475569; padding: 0 6px; }
+.ke-grid td.lab { text-align: left; padding: 0 6px; font-weight: 600; background: #fafcfb; }
+.ke-grid tr td:nth-child(2) { position: sticky; left: 34px; z-index: 1; min-width: 200px; max-width: 280px; overflow: hidden; text-overflow: ellipsis; }
+.ke-grid input { width: 100%; box-sizing: border-box; border: 0; padding: 0 6px; height: 24px; font: inherit; text-align: right; background: #fff; }
+.ke-grid input:focus { outline: 2px solid var(--accent, #227C45); }
+.ke-grid input.ch { background: #fff7e6; }
+.ke-foot { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+.ke-foot #ke-msg { margin-right: auto; }

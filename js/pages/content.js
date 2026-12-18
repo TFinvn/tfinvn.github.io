@@ -1,7 +1,7 @@
 // BÀI VIẾT & ĐẦU TƯ: cùng một khuôn — danh sách lấy từ content/<mục>/index.json, nội dung từng bài là file Markdown
-import { el, getJSON } from '../lib/dom.js?v=202612180941';
-import { fmtDate } from '../lib/format.js?v=202612180941';
-import { postItem } from './home.js?v=202612180941';
+import { el, getJSON } from '../lib/dom.js?v=202612181009';
+import { fmtDate } from '../lib/format.js?v=202612181009';
+import { postItem } from './home.js?v=202612181009';
 
 export const SECTIONS = {
   'bai-viet': { dir: 'posts', title: 'Bài viết', intro: 'Phân tích, nhận định thị trường và kiến thức đầu tư.', empty: 'Chưa có bài viết nào. Bài mới sẽ xuất hiện tại đây.' },

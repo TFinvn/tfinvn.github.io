@@ -1,6 +1,6 @@
 // Mục "Cập nhật BCTC": thả file *_BCTC_*.xlsx tải từ Vietcap -> tính lại trên trình duyệt (Pyodide + công thức file Excel)
 // -> xem trước -> đẩy tất cả file dữ liệu lên GitHub trong 1 lần commit.
-import { $, el } from './lib/dom.js?v=202612180941';
+import { $, el } from './lib/dom.js?v=202612181009';
 
 const ENGINE = ['xleval.py', 'xlcalc.py', 'dlc_calc.py', 'yearly.py', 'vietcap_fill.py', 'production.py', 'update.py', 'realestate.py', 'fin.py', 'admin_api.py'];
 const DATA = ['data/engine/production_model.json', 'data/engine/bank_model.json', 'data/engine/securities_model.json',
@@ -389,12 +389,170 @@ function drawSaved() {
     const tr = el('tr');
     tr.append(el('td', { class: 'b' }, x.code), el('td', { class: 'muted' }, x.name), el('td', {}, x.asOf || ''), el('td', {}, x.updated.split('-').reverse().join('/')));
     const a = el('a', { class: 'mini', href: `${x.path}?t=${Date.now()}`, download: x.name }, 'Tải về');
-    tr.appendChild(el('td', {})).appendChild(a); t.appendChild(tr);
+    const ed = el('button', { class: 'mini', type: 'button' }, 'Sửa số'); ed.onclick = () => openKpiEditor(x);
+    const td = el('td', { class: 'kp-act' }); td.append(ed, a); tr.appendChild(td); t.appendChild(tr);
   });
   box.replaceChildren(el('h3', {}, 'File KPI riêng'),
     el('p', { class: 'note' }, 'Số liệu riêng từng mã (sản lượng, số cửa hàng…). Tải về bản đang lưu → điền thêm số trong sheet Data (giữ nguyên tên chỉ tiêu cột A) → tải lên lại ở ô dưới → bấm Cập nhật lên web. Không cần Tính lại.'),
     dz, pend, bar, el('h3', { style: 'margin-top:16px' }, 'File đã lưu'));
   box.appendChild(idx.files.length ? t : el('p', { class: 'note' }, 'Chưa có file nào được lưu.'));
+}
+
+/* ── B68 (Khoa 18/12): Sửa số file KPI ngay trên Admin ─────────────────────────────────────
+   Mở file KPI đang lưu → bảng như Excel (ô nhập tay sửa được, ô công thức khoá & tự tính lại bằng xleval) →
+   thêm kỳ mới (chép công thức cột trước) → xoá sheet không dùng → đổi tên file → lưu: ghi lại .xlsx + số trên web.
+   Biểu đồ Excel bên trong file không được giữ khi lưu (web tự dựng chart từ số). */
+const KE = { wb: null, entry: null, sheet: null, dirty: false, calc: false, added: 0, edited: 0 };
+async function rawGet(path) {
+  const GH = JSON.parse(localStorage.getItem('tfin_admin_github') || 'null');
+  if (GH) {
+    const url = `https://api.github.com/repos/${encodeURIComponent(GH.owner)}/${encodeURIComponent(GH.repo)}/contents/${path.split('/').map(encodeURIComponent).join('/')}?ref=${encodeURIComponent(GH.branch)}&t=${Date.now()}`;
+    const r = await fetch(url, { cache: 'no-store', headers: { Authorization: `Bearer ${GH.token}`, Accept: 'application/vnd.github.raw' } });
+    if (r.ok) return r.arrayBuffer();
+  }
+  const r = await fetch(`${path}?t=${Date.now()}`, { cache: 'no-store' }); if (!r.ok) throw new Error('Không tải được file ' + path); return r.arrayBuffer();
+}
+const XU = () => window.XLSX.utils;
+const isWS = (n) => KE.wb.Sheets[n] && KE.wb.Sheets[n]['!type'] !== 'chart';
+const vnum = (v, z) => { if (typeof v !== 'number') return v == null ? '' : String(v); if (z && /%/.test(z)) return new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 2 }).format(v * 100) + '%';
+  return new Intl.NumberFormat('vi-VN', { maximumFractionDigits: Math.abs(v) >= 100 ? 0 : 4 }).format(v); };
+const pnum = (t) => { t = String(t).trim(); if (!t) return null; const pc = /%$/.test(t); t = t.replace(/%$/, '').replace(/\s/g, '');
+  if (/^-?[\d.]*,\d+$/.test(t) || /^-?\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, '').replace(',', '.'); const n = Number(t); return isFinite(n) ? (pc ? n / 100 : n) : String(t); };
+// dời cột các tham chiếu tương đối trong công thức (bỏ qua chuỗi "..." và tên sheet '...')
+function shiftF(f, dc) {
+  return f.split(/("(?:[^"]|"")*"|'(?:[^']|'')*'!)/).map((seg, i) => (i % 2 ? seg
+    : seg.replace(/(^|[^A-Za-z0-9_.$])(\$?)([A-Z]{1,3})(\$?)(\d+)(?![\d(A-Za-z_])/g, (m, pre, d1, col, d2, row) => (d1 ? m
+      : pre + col.replace(/.+/, (c) => XU().encode_col(XU().decode_col(c) + dc)) + d2 + row)))).join('');
+}
+const refsSheet = (n) => Object.keys(KE.wb.Sheets).some((o) => o !== n && isWS(o) && Object.entries(KE.wb.Sheets[o]).some(([k, c]) => k[0] !== '!' && c.f && (c.f.includes(`'${n.replace(/'/g, "''")}'!`) || c.f.includes(`${n}!`))));
+function sheetRows(n) { const ws = KE.wb.Sheets[n]; if (!ws['!ref']) return { rg: null, rows: [] };
+  const rg = XU().decode_range(ws['!ref']); const rows = [];
+  for (let r = 0; r <= rg.e.r; r++) { const a = []; for (let c = 0; c <= rg.e.c; c++) { const x = ws[XU().encode_cell({ r, c })]; a.push(x && x.t !== 'e' ? x.v : null); } rows.push(a); }
+  return { rg, rows }; }
+async function keRecalc(status) {
+  const py = await loadEngine(status); status('Đang tính lại công thức…');
+  const S = {};
+  for (const n of KE.wb.SheetNames) { if (!isWS(n)) continue; const ws = KE.wb.Sheets[n], v = {}, f = {};
+    for (const k of Object.keys(ws)) { if (k[0] === '!') continue; const a = XU().decode_cell(k), key = (a.r + 1) + ',' + (a.c + 1), c = ws[k];
+      if (c.f) f[key] = c.f; else if (c.v != null && c.t !== 'e') v[key] = c.v; }
+    S[n] = { v, f }; }
+  py.globals.set('KE_S', JSON.stringify(S));
+  const out = JSON.parse(await py.runPythonAsync(`
+import json, xleval
+_S = json.loads(KE_S)
+_sh = {n: {'v': {tuple(map(int, k.split(','))): x for k, x in s['v'].items()}, 'f': {tuple(map(int, k.split(','))): x for k, x in s['f'].items()}} for n, s in _S.items()}
+_bk = xleval.Book(_sh); _o = {}
+for _n, _s in _sh.items():
+    for _k in _s['f']:
+        _v = _bk.get(_n, *_k)
+        _o[_n + '\\t' + str(_k[0]) + ',' + str(_k[1])] = '#ERR' if isinstance(_v, xleval.XErr) else (0 if _v is None else _v)
+json.dumps(_o)`));
+  for (const [k, v] of Object.entries(out)) { const [n, rc] = k.split('\t'), [r, c] = rc.split(',').map(Number), cell = KE.wb.Sheets[n][XU().encode_cell({ r: r - 1, c: c - 1 })];
+    delete cell.w; if (v === '#ERR') { cell.t = 's'; cell.v = ''; } else if (typeof v === 'boolean') { cell.t = 'b'; cell.v = v; } else if (typeof v === 'number') { cell.t = 'n'; cell.v = v; } else { cell.t = 's'; cell.v = String(v); } }
+  KE.calc = true;
+}
+function keAddPeriod() {
+  const n = KE.sheet, ws = KE.wb.Sheets[n], { rg, rows } = sheetRows(n); if (!rg) return;
+  // tìm hàng tiêu đề kỳ (có thể không nằm ở hàng 1 — ví dụ HPG: tiêu đề ở hàng 4–5)
+  let hr = -1, h = null;
+  for (let r = 0; r < Math.min(rows.length - 1, 12) && !h; r++) { const x = hdr(rows[r], rows[r + 1]); if (x && x.cols.length >= 2) { hr = r; h = x; } }
+  const cell = (r, c) => ws[XU().encode_cell({ r, c })];
+  if (h) { // sheet đã dựng sẵn cột kỳ còn trống -> gõ thẳng, không thêm cột
+    const hasData = (c) => rows.slice(hr + h.n).some((row) => num(row[c]) != null && !(cell(rows.indexOf(row), c) || {}).f);
+    let lastD = -1; h.cols.forEach(([c], i) => { if (hasData(c)) lastD = i; });
+    if (lastD >= 0 && lastD < h.cols.length - 1) { keDraw(`Sheet đã có sẵn cột kỳ ${h.cols[lastD + 1][1]} → ${h.cols[h.cols.length - 1][1]} (đang trống) — gõ số thẳng vào cột ${XU().encode_col(h.cols[lastD + 1][0])}.`); return; }
+  }
+  const last = h ? h.cols[h.cols.length - 1][0] : rg.e.c;
+  let dst = last + 1; for (let r = 0; r <= rg.e.r; r++) if (cell(r, dst)) { dst = rg.e.c + 1; break; }
+  const top = h ? hr + h.n : 1;
+  for (let r = 0; r <= rg.e.r; r++) { const src = cell(r, last); const at = XU().encode_cell({ r, c: dst });
+    if (src && src.f) ws[at] = { t: 'n', v: 0, f: shiftF(src.f, dst - last), ...(src.z ? { z: src.z } : {}) };
+    else if (src && src.z && r >= top) ws[at] = { t: 'z', z: src.z }; }
+  const nextP = (p) => { const m = p.match(PER); if (!m) return null; const T = m[1].toUpperCase(), k = +m[2], y = +m[3], mx = T === 'Q' ? 4 : 12;
+    return k < mx ? `${T}${k + 1}/${y}` : `${T}1/${y + 1}`; };
+  const put = (r, v) => { ws[XU().encode_cell({ r, c: dst })] = typeof v === 'number' ? { t: 'n', v } : { t: 's', v }; };
+  let lab = '';
+  if (h && h.n === 1 && PER.test(h.cols[h.cols.length - 1][1])) { const lp = tok(rows[hr][last]), np = nextP(h.cols[h.cols.length - 1][1]); lab = np; put(hr, lp.includes('/') ? np : np.replace('/', ' ')); }
+  else if (h && h.n === 2) { const np = nextP(h.cols[h.cols.length - 1][1]), m = np.match(PER), y = +m[3], k = +m[2]; lab = np;
+    const r1v = rows[hr + 1][last], isQ = /^q/i.test(tok(r1v)), isT = /^t/i.test(tok(r1v));
+    put(hr + 1, typeof r1v === 'number' ? k : (isQ ? 'Q' : isT ? 'T' : '') + k);
+    if (k === 1) put(hr, y); else (ws['!merges'] || []).forEach((mg) => { if (mg.s.r === hr && mg.e.r === hr && mg.e.c === last && dst === last + 1) mg.e.c = dst; }); }
+  else if (h && h.cols.every(([, p]) => /^\d+$/.test(p))) { lab = String(+h.cols[h.cols.length - 1][1] + 1); put(hr, +lab); }
+  ws['!ref'] = XU().encode_range({ s: rg.s, e: { r: rg.e.r, c: Math.max(rg.e.c, dst) } });
+  KE.added++; KE.dirty = true; KE.calc = false;
+  keDraw(`Đã thêm cột ${lab ? 'kỳ ' + lab + ' ' : ''}ở cột ${XU().encode_col(dst)} — điền số vào ô trắng rồi bấm Tính lại.`);
+  const w = document.querySelector('.ke-wrap'); if (w) w.scrollLeft = w.scrollWidth;
+}
+function keDraw(msg) {
+  const M = $('ke-modal'); if (!M) return;
+  const tabs = el('div', { class: 'ke-tabs' });
+  KE.wb.SheetNames.filter(isWS).forEach((n) => { const b = el('button', { type: 'button', class: 'ke-tab' + (n === KE.sheet ? ' on' : '') }, n); b.onclick = () => { KE.sheet = n; keDraw(); }; tabs.appendChild(b); });
+  const ws = KE.wb.Sheets[KE.sheet], { rg, rows: RR } = sheetRows(KE.sheet);
+  KE.hdrEnd = 1; for (let r = 0; r < Math.min(RR.length - 1, 12); r++) { const x = hdr(RR[r], RR[r + 1]); if (x && x.cols.length >= 2) { KE.hdrEnd = r + x.n; break; } }
+  const tb = el('table', { class: 'ke-grid' });
+  if (rg) {
+    const hr = el('tr'); hr.appendChild(el('th', {}, '')); for (let c = 0; c <= rg.e.c; c++) hr.appendChild(el('th', {}, XU().encode_col(c))); tb.appendChild(hr);
+    for (let r = 0; r <= rg.e.r; r++) {
+      const tr = el('tr'); tr.appendChild(el('th', {}, String(r + 1)));
+      for (let c = 0; c <= rg.e.c; c++) {
+        const a = XU().encode_cell({ r, c }), x = ws[a], td = el('td', {});
+        if (x && x.f) { td.className = 'f'; td.textContent = vnum(x.v, x.z); td.title = '=' + x.f; }
+        else if (c === 0 || r < KE.hdrEnd) { td.className = 'lab'; td.textContent = x ? (typeof x.v === 'number' ? String(x.v) : x.v ?? '') : ''; }
+        else { const inp = el('input', { value: x ? vnum(x.v, x.z) : '' }); inp.onchange = () => { const v = pnum(inp.value);
+            if (v == null) delete ws[a]; else ws[a] = typeof v === 'number' ? { t: 'n', v, ...(x && x.z ? { z: x.z } : {}) } : { t: 's', v };
+            KE.edited++; KE.dirty = true; KE.calc = false; inp.classList.add('ch'); $('ke-msg').textContent = 'Đã sửa — bấm Tính lại để cập nhật các ô công thức.'; };
+          td.appendChild(inp); }
+        tr.appendChild(td);
+      }
+      tb.appendChild(tr);
+    }
+  }
+  const canDel = KE.wb.SheetNames.filter(isWS).length > 1 && !refsSheet(KE.sheet);
+  const del = el('button', { type: 'button', class: 'mini' }, 'Xoá sheet này'); del.disabled = !canDel;
+  del.title = canDel ? '' : 'Sheet đang được sheet khác dùng công thức — không xoá được';
+  del.onclick = () => { if (del.dataset.c !== '1') { del.dataset.c = '1'; del.textContent = 'Bấm lần nữa để xoá'; return; }
+    const n = KE.sheet; delete KE.wb.Sheets[n]; KE.wb.SheetNames = KE.wb.SheetNames.filter((x) => x !== n); KE.sheet = KE.wb.SheetNames.find(isWS); KE.dirty = true; keDraw(`Đã xoá sheet "${n}".`); };
+  const add = el('button', { type: 'button', class: 'btn ghost' }, '+ Thêm kỳ'); add.onclick = keAddPeriod;
+  const rc = el('button', { type: 'button', class: 'btn ghost' }, 'Tính lại'); rc.onclick = async () => { rc.disabled = true; try { await keRecalc((m) => { $('ke-msg').textContent = m; }); keDraw('Đã tính lại — kiểm tra số rồi bấm Lưu & cập nhật lên web.'); } catch (e) { ctx.toast(e.message); rc.disabled = false; } };
+  const sv = el('button', { type: 'button', class: 'btn' }, 'Lưu & cập nhật lên web'); sv.onclick = () => keSave(sv);
+  const nm = el('input', { id: 'ke-name', class: 'ke-name', value: $('ke-name') ? $('ke-name').value : KE.entry.name });
+  const x = el('button', { type: 'button', class: 'ke-x', 'aria-label': 'Đóng' }, '×'); x.onclick = () => M.remove();
+  const head = el('div', { class: 'ke-head' }); head.append(el('b', {}, `Sửa số · ${KE.entry.code}`), el('span', { class: 'muted' }, 'Tên file'), nm, x);
+  const tools = el('div', { class: 'ke-tools' }); tools.append(add, del, el('span', { class: 'ke-leg' }, '□ ô trắng: gõ số · ▦ ô xám: công thức, tự tính'));
+  const foot = el('div', { class: 'ke-foot' }); foot.append(el('span', { id: 'ke-msg', class: 'muted' }, msg || ''), rc, sv);
+  const wrap = el('div', { class: 'ke-wrap' }); wrap.appendChild(tb);
+  M.querySelector('.ke-box').replaceChildren(head, tabs, tools, wrap, foot);
+}
+async function keSave(btn) {
+  const msg = (m) => { $('ke-msg').textContent = m; };
+  const name = ($('ke-name').value || '').trim().replace(/\.xlsx$/i, '') + '.xlsx';
+  if (codeOf(name) !== KE.entry.code) { msg(`Tên file phải bắt đầu bằng mã ${KE.entry.code}, ví dụ ${KE.entry.code}_san_luong.xlsx`); return; }
+  btn.disabled = true;
+  try {
+    if (!KE.calc) await keRecalc(msg);
+    msg('Đang tạo file…');
+    const buf = window.XLSX.write(KE.wb, { bookType: 'xlsx', type: 'array', cellStyles: false });
+    const file = new File([buf], name, { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    const kpi = parseKpi(await readXlsx(file)); if (!kpi) throw new Error('Sau khi sửa không đọc được số liệu KPI — kiểm tra lại hàng tiêu đề kỳ');
+    const f = { file, code: KE.entry.code, kpi };
+    msg('Đang đẩy lên GitHub…');
+    const kf = await kpiFiles([f]), src = await sourceFiles([f]);
+    await ctx.commitFiles(Object.keys(kf).map((p) => ({ path: p, text: kf[p] })).concat(src), `Thủy Trần Invest: sửa số KPI ${KE.entry.code} (đến ${kpi.asOf})`);
+    ctx.toast(`Đã cập nhật ${KE.entry.code} — số liệu đến ${kpi.asOf}, web đổi sau khoảng 1–3 phút`);
+    $('ke-modal').remove(); await renderSaved();
+  } catch (e) { msg(e.message); btn.disabled = false; }
+}
+async function openKpiEditor(entry) {
+  document.getElementById('ke-modal')?.remove();
+  const M = el('div', { id: 'ke-modal', class: 'ke-modal' }), box = el('div', { class: 'ke-box' }); box.appendChild(el('p', { class: 'muted' }, 'Đang mở file…')); M.appendChild(box); document.body.appendChild(M);
+  try {
+    const buf = await rawGet(entry.path);
+    KE.wb = window.XLSX.read(buf, { type: 'array', cellFormula: true, cellNF: true, cellStyles: false });
+    KE.entry = entry; KE.dirty = false; KE.calc = true; KE.added = 0; KE.edited = 0;
+    const low = (n) => n.trim().toLowerCase(), ns = KE.wb.SheetNames.filter(isWS);
+    KE.sheet = ns.find((n) => ['theo tháng', 'theo quý', 'data'].includes(low(n)) || low(n).startsWith('số liệu')) || ns[0];
+    keDraw('Sửa ô trắng, bấm Tính lại để xem các ô công thức đổi theo, rồi Lưu & cập nhật lên web. Biểu đồ Excel trong file sẽ không được giữ.');
+  } catch (e) { box.replaceChildren(el('p', { class: 'bad' }, e.message)); }
 }
 
 async function push() {

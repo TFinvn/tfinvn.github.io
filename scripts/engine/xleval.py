@@ -10,6 +10,7 @@ class XErr:
     def __init__(self, code): self.code = code
     def __repr__(self): return self.code
 NA, VALUE, DIV0, REF, NAME = XErr('#N/A'), XErr('#VALUE!'), XErr('#DIV/0!'), XErr('#REF!'), XErr('#NAME?')
+ERRS = {'#N/A': NA, '#VALUE!': VALUE, '#DIV/0!': DIV0, '#REF!': REF, '#NAME?': NAME, '#NULL!': XErr('#NULL!'), '#NUM!': XErr('#NUM!')}
 
 def col2n(s):
     n = 0
@@ -24,6 +25,7 @@ def n2col(n):
 # ---------------- tokenizer + parser ----------------
 TOK = re.compile(r"""\s*(?:
  (?P<str>"(?:[^"]|"")*")
+|(?P<err>\#REF!|\#N/A|\#DIV/0!|\#VALUE!|\#NAME\?|\#NULL!|\#NUM!)
 |(?P<ref>(?:(?:'(?:[^']|'')+'|[A-Za-z_][\w\.]*)!)?(?:\$?[A-Za-z]{1,3}\$?\d+(?::\$?[A-Za-z]{1,3}\$?\d+)?|\$?\d+:\$?\d+|\$?[A-Za-z]{1,3}:\$?[A-Za-z]{1,3})(?![\w(]))
 |(?P<num>\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)
 |(?P<func>[A-Za-z_][\w\.]*)\(
@@ -87,6 +89,7 @@ class P:
         if k == 'num': return ('num', float(v))
         if k == 'str': return ('str', v[1:-1].replace('""', '"'))
         if k == 'ref': return ('ref', v)
+        if k == 'err': return ('err', v)
         if k == 'name':
             if v.upper() in ('TRUE', 'FALSE'): return ('bool', v.upper() == 'TRUE')
             return ('nm', v)
@@ -179,6 +182,7 @@ class Book:
         return [x]
 
     def ev(self, e, sh, r, c):
+        if e[0] == 'err': return ERRS.get(e[1], REF)
         t = e[0]
         if t == 'num' or t == 'str' or t == 'bool': return e[1]
         if t == 'miss': return None
@@ -299,6 +303,30 @@ class Book:
                     if name == 'COUNTA' and y is not None and y != '': n += 1
                     elif name == 'COUNT' and isinstance(y, (int, float)) and not isinstance(y, bool): n += 1
             return n
+        if name == 'N':  # N(x): số giữ nguyên, TRUE=1, còn lại 0
+            v = V(0)
+            if isinstance(v, XErr): return v
+            return (1 if v else 0) if isinstance(v, bool) else v if isinstance(v, (int, float)) else 0
+        if name == 'SUMIF':  # SUMIF(dải, điều kiện, [dải cộng]) — điều kiện: giá trị, "x", ">5", "<>x"
+            rg = E(0); cr = V(1); sr = E(2) if len(args) > 2 else rg
+            if isinstance(cr, XErr): return cr
+            a, b = self.cells(rg), self.cells(sr)
+            op, tv = '=', cr
+            if isinstance(cr, str):
+                m = re.match(r'^(<=|>=|<>|<|>|=)?(.*)$', cr, re.S); op, tv = m.group(1) or '=', m.group(2)
+                try: tv = float(tv)
+                except ValueError: pass
+            wild = isinstance(tv, str) and op in ('=', '<>') and any(ch in tv for ch in '*?')
+            if wild: rx = re.compile('^' + ''.join('.*' if ch == '*' else '.' if ch == '?' else re.escape(ch) for ch in tv) + '$', re.I | re.S)
+            def ok(x):
+                if wild:
+                    xs_ = '' if x is None else (str(int(x)) if isinstance(x, float) and x.is_integer() else txt(x))
+                    return bool(rx.match(xs_)) == (op == '=')
+                if isinstance(tv, float) and not isinstance(x, (int, float)): return op == '<>'
+                if isinstance(tv, str): x2, t2 = txt(x).lower() if x is not None else '', tv.lower()
+                else: x2, t2 = x, tv
+                return {'=': x2 == t2, '<>': x2 != t2, '<': x2 < t2, '>': x2 > t2, '<=': x2 <= t2, '>=': x2 >= t2}[op]
+            return float(sum(y for x, y in zip(a, b) if ok(x) and isinstance(y, (int, float)) and not isinstance(y, bool)))
         if name == 'AGGREGATE':  # AGGREGATE(1,6,dải): trung bình bỏ lỗi
             xs = [y for y in self.cells(E(2)) if isinstance(y, (int, float)) and not isinstance(y, bool)]
             return sum(xs) / len(xs) if xs else DIV0

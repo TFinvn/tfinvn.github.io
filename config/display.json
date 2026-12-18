@@ -341,8 +341,8 @@
         },
         "Môi giới": {
           "Mảng Môi giới": true,
-          "BVPS": true,
           "Mảng IB": true,
+          "BVPS": true,
           "BLN Môi giới": false
         },
         "Cơ cấu vốn": {

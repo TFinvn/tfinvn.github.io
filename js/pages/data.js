@@ -1,11 +1,11 @@
 // Mục SỐ LIỆU: /so-lieu/<ngành>/<tong-quan|chi-tiet|so-sanh>
-import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612181425';
-import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612181425';
-import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612181425';
-import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612181425';
-import { navigate, setUrl, link } from '../router.js?v=202612181425';
-import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612181425';
-import { withAbbr, RENAME } from '../lib/abbr.js?v=202612181425';
+import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612181436';
+import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612181436';
+import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612181436';
+import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612181436';
+import { navigate, setUrl, link } from '../router.js?v=202612181436';
+import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612181436';
+import { withAbbr, RENAME } from '../lib/abbr.js?v=202612181436';
 
 export const TABS = [['tong-quan', 'Ngành'], ['chi-tiet', 'Chi tiết'], ['so-sanh', 'So sánh']];
 const cache = {}, ST = {};
@@ -936,9 +936,9 @@ function renderCoCau() {
   sel.replaceChildren(el('option', { value: '' }, `Tất cả chủ đề (${topics.length})`), ...topics.map((t) => el('option', { value: t }, ccLabel(t))));
   sel.value = st.ccSel || ''; sel.onchange = () => { st.ccSel = sel.value; renderCoCau(); };
   let show = list.filter((c) => !st.ccSel || ccTopic(c.key) === st.ccSel);
-  // chủ đề chỉ có biểu đồ số tiền (vd. Cơ cấu nợ): tự thêm biểu đồ tỷ trọng
-  if (st.ccSel && show.length === 1 && show[0].grouping !== 'percentStacked')
-    show = [show[0], { ...show[0], title: show[0].title.replace(/^Cơ cấu/, 'Tỷ trọng'), grouping: 'percentStacked' }];
+  // chủ đề chỉ có biểu đồ số tiền (vd. Cơ cấu nợ): tự thêm biểu đồ tỷ trọng ngay sau — cả khi xem "Tất cả chủ đề" (B91, Khoa 18/12)
+  show = show.flatMap((c) => (c.grouping !== 'percentStacked' && !show.some((x) => x !== c && x.grouping === 'percentStacked' && ccTopic(x.key) === ccTopic(c.key))
+    ? [c, { ...c, title: c.title.replace(/^Cơ cấu/, 'Tỷ trọng'), grouping: 'percentStacked' }] : [c]));
   // B89 (Khoa 18/12): chart các khoản dự phòng — "Dự phòng cho vay khách hàng" lên đầu (màu xanh)
   show = show.map((c) => (/dự phòng/i.test(c.title) && c.series.some((x) => x.name === 'Dự phòng cho vay khách hàng')
     ? { ...c, series: [...c.series.filter((x) => x.name === 'Dự phòng cho vay khách hàng'), ...c.series.filter((x) => x.name !== 'Dự phòng cho vay khách hàng')] } : c));

@@ -1,11 +1,11 @@
 // Mục SỐ LIỆU: /so-lieu/<ngành>/<tong-quan|chi-tiet|so-sanh>
-import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612181420';
-import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612181420';
-import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612181420';
-import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612181420';
-import { navigate, setUrl, link } from '../router.js?v=202612181420';
-import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612181420';
-import { withAbbr, RENAME } from '../lib/abbr.js?v=202612181420';
+import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612181425';
+import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612181425';
+import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612181425';
+import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612181425';
+import { navigate, setUrl, link } from '../router.js?v=202612181425';
+import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612181425';
+import { withAbbr, RENAME } from '../lib/abbr.js?v=202612181425';
 
 export const TABS = [['tong-quan', 'Ngành'], ['chi-tiet', 'Chi tiết'], ['so-sanh', 'So sánh']];
 const cache = {}, ST = {};
@@ -1225,6 +1225,8 @@ function renderDetailXL(code) {
     const parts2 = withScale(c.key, parts, rv, dS); parts.splice(0, parts.length, ...parts2);
     if (!yr && SC.key === 'bank') ttmDetail(c.key, parts, code, k);
     growLines(c, parts, code, yr, k);
+    if (c.key === 'Các khoản dự phòng') parts.forEach((p) => { // B90 (Khoa 18/12): dự phòng cho vay KH lên đầu (màu xanh), như tab Cơ cấu
+      const f = (x) => /cho vay khách hàng/i.test(x.name); p.series = [...p.series.filter(f), ...p.series.filter((x) => !f(x))]; });
     if (BX) { // B88: thêm đường tăng trưởng cho dư nợ tín dụng & trái phiếu (giống tab Ngành)
       const bp = parts.find((p) => p.kind === 'bar'), lp0 = parts.find((p) => p.kind === 'line');
       const more = c.key === 'Tăng trưởng tín dụng (2)' ? BX.growthLines(BX.loans).filter((x) => !/YTD/.test(x.name))

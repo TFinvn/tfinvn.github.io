@@ -1,11 +1,11 @@
 // Mục SỐ LIỆU: /so-lieu/<ngành>/<tong-quan|chi-tiet|so-sanh>
-import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612182204';
-import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612182204';
-import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612182204';
-import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612182204';
-import { navigate, setUrl, link } from '../router.js?v=202612182204';
-import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612182204';
-import { withAbbr, RENAME } from '../lib/abbr.js?v=202612182204';
+import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612182211';
+import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612182211';
+import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612182211';
+import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612182211';
+import { navigate, setUrl, link } from '../router.js?v=202612182211';
+import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612182211';
+import { withAbbr, RENAME } from '../lib/abbr.js?v=202612182211';
 
 export const TABS = [['tong-quan', 'Ngành'], ['chi-tiet', 'Chi tiết'], ['so-sanh', 'So sánh']];
 const cache = {}, ST = {};
@@ -1552,8 +1552,23 @@ function renderCompare() {
 
 // Biểu đồ kết hợp: cột (tỷ đồng, trục trái) + đường tỷ lệ (%, trục phải)
 function drawCombo(grid, id, code, cb) {
-  const ub = unitOf(cb.bar), ul = unitOf(cb.line);
-  const b = view(cb.bar, code, st.freq, st.range), l = view(cb.line, code, st.freq, st.range);
+  const ub = unitOf(cb.bar), ul = cb.yoy ? '%' : unitOf(cb.line);
+  const b = view(cb.bar, code, st.freq, st.range);
+  let l = view(cb.line, code, st.freq, st.range);
+  if (cb.yoy) { // B108/B109 (Khoa 18/12): cột dư nợ + đường so với quý trước (hiện), YoY & so với đầu năm (ẩn sẵn, bấm chú thích để hiện)
+    const f = view(cb.bar, code, st.freq, 99), Yr = st.freq === 'Y' || f.yearly, fv = f.values;
+    const g = (i, j) => (j < 0 || fv[i] == null || fv[j] == null || fv[j] <= 0 ? null : fv[i] / fv[j] - 1);
+    const qn = (x) => { const m = String(x).match(/Q([1-4])/); return m ? +m[1] : null; };
+    const idx = new Map(f.labels.map((x, i) => [x, i]));
+    const tr0 = trim(b.labels, [b.values]), at = (fn) => tr0.labels.map((x) => (idx.has(x) ? fn(idx.get(x)) : null));
+    const nb = cb.barLabel || short(cb.bar);
+    const yoy = { name: 'Tăng trưởng YoY', data: at((i) => g(i, i - (Yr ? 1 : 4))), unit: '%', ci: 3, toggle: true, defHidden: !Yr };
+    const lines = Yr ? [{ ...yoy, ci: 2 }] : [{ name: 'So với quý trước', data: at((i) => g(i, i - 1)), unit: '%', ci: 2, toggle: true }, yoy,
+      { name: 'So với đầu năm (YTD)', data: at((i) => { const q = qn(f.labels[i]); return q == null ? null : g(i, i - q); }), unit: '%', ci: 4, toggle: true, defHidden: true }];
+    if (tr0.sets[0].every((x) => x == null)) return;
+    xlDraw(grid, id, { title: cb.title, labels: tr0.labels, parts: [{ kind: 'bar', series: [{ name: nb, data: tr0.sets[0], unit: ub, ci: 0, toggle: false }] }, { kind: 'line', series: lines }] });
+    return;
+  }
   const tr = trim(b.labels, [b.values, l.values]);
   if (tr.sets[0].every((x) => x == null) && tr.sets[1].every((x) => x == null)) return;
   const nb = cb.barLabel || short(cb.bar), nl = cb.lineLabel || short(cb.line);

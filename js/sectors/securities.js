@@ -1,7 +1,7 @@
 // Cấu hình ngành Chứng khoán
-import { el, tableCard } from '../lib/dom.js?v=202612182204';
-import { fmt, nf0, nf2, qLabel } from '../lib/format.js?v=202612182204';
-import { C, draw, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612182204';
+import { el, tableCard } from '../lib/dom.js?v=202612182211';
+import { fmt, nf0, nf2, qLabel } from '../lib/format.js?v=202612182211';
+import { C, draw, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612182211';
 
 export default {
   slug: 'chung-khoan', key: 'securities', label: 'Chứng khoán', title: 'Toàn cảnh ngành Chứng khoán', ent: 'công ty chứng khoán',
@@ -9,7 +9,7 @@ export default {
   tabs: [['chi-tiet', 'Chi tiết'], ['so-sanh', 'So sánh']], // bỏ tab Ngành (16/12 Khoa: 18 CTCK không đại diện ngành, không cộng gộp)
   cmpAll: true, xl: 'securities_charts', note: 'ROE, ROA, biên lợi nhuận tính theo từng quý (chưa quy năm).',
   def: 'SSI', cmp: ['SSI', 'VCK', 'KAI'], cmpMetric: 'Margin spread (%)', rank: 'ROE (%)', lowerBetter: ['Funding cost (%)'],
-  combos: [{ bar: 'Dư nợ margin', line: 'Tỷ lệ margin ĐANG CHO VAY (%)', title: 'Dư nợ margin & tỷ lệ margin đang cho vay', lineLabel: 'Tỷ lệ margin đang cho vay' }],
+  combos: [{ bar: 'Dư nợ margin', line: 'Tỷ lệ margin ĐANG CHO VAY (%)', title: 'Dư nợ margin', lineLabel: 'Tăng trưởng YoY', yoy: true }], // B108 (Khoa 18/12): đường = tăng trưởng dư nợ margin YoY (tỷ lệ margin đang cho vay đã có chart riêng)
   ovKpis: [], // bỏ ô số liệu toàn ngành (dữ liệu không đủ toàn ngành)
   // 19 chỉ số của sheet "Vị thế" (thứ tự như Excel) + các chỉ số đã có
   rankList: ['Tăng trưởng LNTT YoY (%)', 'Tỷ trọng DT môi giới (%)', 'Tăng trưởng tài sản tự doanh (%)', 'ROA (%)', 'ROE (%)',

@@ -1,11 +1,11 @@
 // Mục SỐ LIỆU: /so-lieu/<ngành>/<tong-quan|chi-tiet|so-sanh>
-import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612181416';
-import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612181416';
-import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612181416';
-import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612181416';
-import { navigate, setUrl, link } from '../router.js?v=202612181416';
-import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612181416';
-import { withAbbr, RENAME } from '../lib/abbr.js?v=202612181416';
+import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612181420';
+import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612181420';
+import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612181420';
+import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612181420';
+import { navigate, setUrl, link } from '../router.js?v=202612181420';
+import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612181420';
+import { withAbbr, RENAME } from '../lib/abbr.js?v=202612181420';
 
 export const TABS = [['tong-quan', 'Ngành'], ['chi-tiet', 'Chi tiết'], ['so-sanh', 'So sánh']];
 const cache = {}, ST = {};
@@ -939,6 +939,9 @@ function renderCoCau() {
   // chủ đề chỉ có biểu đồ số tiền (vd. Cơ cấu nợ): tự thêm biểu đồ tỷ trọng
   if (st.ccSel && show.length === 1 && show[0].grouping !== 'percentStacked')
     show = [show[0], { ...show[0], title: show[0].title.replace(/^Cơ cấu/, 'Tỷ trọng'), grouping: 'percentStacked' }];
+  // B89 (Khoa 18/12): chart các khoản dự phòng — "Dự phòng cho vay khách hàng" lên đầu (màu xanh)
+  show = show.map((c) => (/dự phòng/i.test(c.title) && c.series.some((x) => x.name === 'Dự phòng cho vay khách hàng')
+    ? { ...c, series: [...c.series.filter((x) => x.name === 'Dự phòng cho vay khách hàng'), ...c.series.filter((x) => x.name !== 'Dự phòng cho vay khách hàng')] } : c));
   show.forEach((c, i) => {
     const { cats, arrs } = pickCodes(c.cats, c.series.map((x) => x.v));
     xlDraw(grid, 'cc-' + i, { title: c.title, labels: cats, tall: true, allLabels: true,

@@ -1,6 +1,6 @@
 // Mục "Cập nhật BCTC": thả file *_BCTC_*.xlsx tải từ Vietcap -> tính lại trên trình duyệt (Pyodide + công thức file Excel)
 // -> xem trước -> đẩy tất cả file dữ liệu lên GitHub trong 1 lần commit.
-import { $, el } from './lib/dom.js?v=202612180911';
+import { $, el } from './lib/dom.js?v=202612180919';
 
 const ENGINE = ['xleval.py', 'xlcalc.py', 'dlc_calc.py', 'yearly.py', 'vietcap_fill.py', 'production.py', 'update.py', 'realestate.py', 'fin.py', 'admin_api.py'];
 const DATA = ['data/engine/production_model.json', 'data/engine/bank_model.json', 'data/engine/securities_model.json',
@@ -406,6 +406,13 @@ async function push() {
     const src = await sourceFiles(); // file Excel gốc để lần sau tải về
     const kc = FILES.filter((f) => !f.err && f.kpi).map((f) => f.code), noCh = FILES.filter((f) => f.kpi && f.noCharts).map((f) => f.code);
     if (noCh.length) ctx.toast(`Đã lưu số liệu ${noCh.join(', ')} — mã này chưa có biểu đồ KPI, nhờ dựng biểu đồ để hiện lên web`);
+    // B76: mã mới → thêm vào danh sách của nút "Tải BCTC TTI" (tools/vietcap-codes.js)
+    try {
+      const CF = 'tools/vietcap-codes.js', g = await ctx.api.get(CF);
+      const cur = g ? JSON.parse((g.text.match(/=\s*(\[[^\]]*\])/) || [])[1] || '[]') : [];
+      const add = codes.filter((c) => !cur.includes(c));
+      if (add.length) files[CF] = '/* Danh sách mã cho nút "Tải BCTC TTI" — Admin tự cập nhật khi thêm mã mới. */\nwindow.__TTI_CODES = ' + JSON.stringify(cur.concat(add)) + ';\n';
+    } catch (e) { /* không chặn việc cập nhật số */ }
     const paths = Object.keys(files);
     const label = [codes.length ? 'BCTC ' + codes.join(', ') : '', kc.length ? 'KPI ' + kc.join(', ') : ''].filter(Boolean).join(' · ');
     await ctx.commitFiles(paths.map((p) => ({ path: p, text: files[p] })).concat(src), `TFin: cập nhật ${label}`);

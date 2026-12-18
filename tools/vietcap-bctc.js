@@ -2,9 +2,12 @@
    Chạy trên trang trading.vietcap.com.vn (đã đăng nhập). Dùng phiên đăng nhập sẵn có của bạn trên trang này,
    gọi đúng nút "Tải xuống" của Vietcap cho từng mã, gom lại thành 1 file .zip để thả vào Admin › Cập nhật BCTC.
    Không gửi gì đi đâu khác ngoài Vietcap. */
-(function () {
+(function (run) {
+  var s = document.createElement('script'); s.src = 'https://thuytraninvest.github.io/tools/vietcap-codes.js?t=' + Date.now();
+  var done = false, go = function () { if (!done) { done = true; run(); } }; s.onload = go; s.onerror = go; setTimeout(go, 4000); document.body.appendChild(s);
+})(function () {
   if (window.__tfinVC) { window.__tfinVC.style.display = 'block'; return; }
-  var CODES = ["VCB", "BID", "CTG", "TCB", "VPB", "MBB", "ACB", "HDB", "STB", "SHB", "LPB", "VIB", "TPB", "EIB", "MSB", "OCB", "ABB", "BAB", "BVB", "KLB", "NAB", "NVB", "PCB", "PGB", "SGB", "SSB", "VAB", "VBB", "SSI", "VND", "HCM", "VCI", "VIX", "MBS", "FTS", "SHS", "BSI", "DSE", "CTS", "VDS", "ORS", "VCK", "VPX", "TCX", "LPS", "KAI", "BCM", "CEO", "DIG", "DXG", "HDC", "HDG", "IDC", "KBC", "KDH", "NLG", "NTL", "NVL", "PDR", "SIP", "SZC", "TCH", "VGC", "VHM", "ACV", "ANV", "BAF", "BFC", "BMP", "BSR", "CII", "CMG", "CSV", "CTD", "CTR", "DBC", "DCM", "DDV", "DGC", "DGW", "DHC", "DMX", "DPG", "DPM", "DPR", "DRI", "ELC", "FOX", "FPT", "FRT", "GAS", "GDA", "GEE", "GEX", "GMD", "GVR", "HAG", "HAH", "HHV", "HPG", "HSG", "HVN", "KSB", "LAS", "MSN", "MSR", "MWG", "NKG", "NT2", "NTP", "OIL", "PAN", "PC1", "PET", "PHR", "PLX", "PNJ", "POW", "PTB", "PVD", "PVP", "PVS", "PVT", "QNS", "REE", "SAB", "SBT", "SCS", "SLS", "VCG", "VGI", "VGS", "VHC", "VIC", "VJC", "VLB", "VNM", "VOS", "VPL", "VSC", "VTK", "VTP"];
+  var CODES = window.__TTI_CODES || ["VCB", "BID", "CTG", "TCB", "VPB", "MBB", "ACB", "HDB", "STB", "SHB", "LPB", "VIB", "TPB", "EIB", "MSB", "OCB", "ABB", "BAB", "BVB", "KLB", "NAB", "NVB", "PCB", "PGB", "SGB", "SSB", "VAB", "VBB", "SSI", "VND", "HCM", "VCI", "VIX", "MBS", "FTS", "SHS", "BSI", "DSE", "CTS", "VDS", "ORS", "VCK", "VPX", "TCX", "LPS", "KAI", "BCM", "CEO", "DIG", "DXG", "HDC", "HDG", "IDC", "KBC", "KDH", "NLG", "NTL", "NVL", "PDR", "SIP", "SZC", "TCH", "VGC", "VHM", "ACV", "ANV", "BAF", "BFC", "BMP", "BSR", "CII", "CMG", "CSV", "CTD", "CTR", "DBC", "DCM", "DDV", "DGC", "DGW", "DHC", "DMX", "DPG", "DPM", "DPR", "DRI", "ELC", "FOX", "FPT", "FRT", "GAS", "GDA", "GEE", "GEX", "GMD", "GVR", "HAG", "HAH", "HHV", "HPG", "HSG", "HVN", "KSB", "LAS", "MSN", "MSR", "MWG", "NKG", "NT2", "NTP", "OIL", "PAN", "PC1", "PET", "PHR", "PLX", "PNJ", "POW", "PTB", "PVD", "PVP", "PVS", "PVT", "QNS", "REE", "SAB", "SBT", "SCS", "SLS", "VCG", "VGI", "VGS", "VHC", "VIC", "VJC", "VLB", "VNM", "VOS", "VPL", "VSC", "VTK", "VTP"]; // danh sách mới nhất nạp từ tools/vietcap-codes.js (B76), dự phòng danh sách gắn sẵn
   var API = 'https://iq.vietcap.com.vn/api/iq-insight-service/v1/company/';
   var d = new Date(), stamp = d.getDate() + '_' + (d.getMonth() + 1) + '_' + d.getFullYear();
   var G = '#227C45';
@@ -73,4 +76,4 @@
       $('tv-st').innerHTML = (authFail ? '' : '<b style="color:' + G + '">Xong!</b> ') + 'Đã lưu <b>' + name + '</b> (' + got.length + '/' + N + ' mã, ' + (z.size / 1048576).toFixed(1) + ' MB). Thả file này vào Admin › Cập nhật BCTC.' + (stop ? ' (đã dừng giữa chừng)' : '');
     });
   };
-})();
+});

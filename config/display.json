@@ -256,7 +256,7 @@
       "Margin spread (%)": true,
       "Tăng trưởng margin (%)": true,
       "Biên LNST (%)": true,
-      "Biên lợi nhuận gộp (%)": true,
+      "Biên lợi nhuận gộp (%)": false,
       "Tỷ lệ margin ĐANG CHO VAY (%)": true,
       "LN môi giới": true,
       "LN cho vay": true,
@@ -361,7 +361,7 @@
           "ROA (%)": true,
           "Biên LNTT (%)": true,
           "Biên LNST (%)": true,
-          "Biên lợi nhuận gộp (%)": true
+          "Biên lợi nhuận gộp (%)": false
         },
         "Tăng trưởng": {
           "Tăng trưởng doanh thu YoY (%)": true,

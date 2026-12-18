@@ -1,11 +1,11 @@
 // Mục SỐ LIỆU: /so-lieu/<ngành>/<tong-quan|chi-tiet|so-sanh>
-import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612182232';
-import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612182232';
-import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612182232';
-import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612182232';
-import { navigate, setUrl, link } from '../router.js?v=202612182232';
-import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612182232';
-import { withAbbr, RENAME } from '../lib/abbr.js?v=202612182232';
+import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612182241';
+import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612182241';
+import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612182241';
+import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612182241';
+import { navigate, setUrl, link } from '../router.js?v=202612182241';
+import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612182241';
+import { withAbbr, RENAME } from '../lib/abbr.js?v=202612182241';
 
 export const TABS = [['tong-quan', 'Ngành'], ['chi-tiet', 'Chi tiết'], ['so-sanh', 'So sánh']];
 const cache = {}, ST = {};
@@ -1316,6 +1316,10 @@ function renderDetailXL(code) {
         if (p.kind === 'bar' && /Lãi thu/.test(x.name)) { x.data = I.slice(-k); if (yr) x.name = 'Lãi thu từ Margin trong năm'; }
       }));
     }
+    if (SC.key === 'securities' && c.key === 'Hiệu suất đầu tư mảng tự doanh') parts.forEach((p) => { // B114: TS Tự doanh trước, LN sau; B115: theo quý quy năm ×4
+      if (p.kind === 'bar') p.series.reverse();
+      if (p.kind === 'line' && !yr) p.series = p.series.map((x) => (x.tb ? x : { ...x, name: x.name + ' (quy năm)', data: x.data.map((v) => (v == null ? null : v * 4)) }));
+    });
     if (SC.key === 'securities' && c.key === 'Cấu trúc phân bổ tài sản') parts.forEach((p) => { if (p.kind === 'bar') p.grouping = 'percentStacked'; }); // B112 (Khoa 18/12): đổi sang tỷ trọng %, chuyển vào nhóm Tự doanh
     if (SC.key === 'securities' && c.key === 'Chi phí lãi vay') { // B110 (Khoa 18/12): BCTC ghi chi phí mang dấu âm -> đổi dấu; theo quý thì quy năm (×4) để so được với lợi suất margin
       const lp = parts.find((p) => p.kind === 'line');

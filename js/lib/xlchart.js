@@ -1,6 +1,6 @@
 // Vẽ biểu đồ theo định nghĩa lấy từ file Excel: cột / đường / vùng; cụm, chồng, chồng 100%; 2 trục khi khác đơn vị.
-import { fmt } from './format.js?v=202612181054';
-import { C, draw, charts, chartCard, axisOpts, xCat, legendItem } from './charts.js?v=202612181054';
+import { fmt } from './format.js?v=202612181305';
+import { C, draw, charts, chartCard, axisOpts, xCat, legendItem } from './charts.js?v=202612181305';
 
 // Bảng màu cố định (đủ cho 16 mã) — mã nào cũng giữ một màu
 export const PAL = [...C.s, '#5B6B82', '#D4A017', '#2E7D5B', '#B03A6F', '#6C8EBF', '#8C6D46', '#3B3F8F', '#7FA36B', '#C0504D', '#4BACC6'];
@@ -27,7 +27,7 @@ export function xlDraw(grid, id, spec) {
     const hasBar = colored.some((p) => p.kind === 'bar'), bad = hasBar ? [PAL[0], PAL[1], PAL[3], PAL[4], PAL[5]] : [PAL[1], PAL[3], PAL[4], PAL[5]]; // vàng (lẫn cam), tím (lẫn xanh dương) không dùng cho đường; đường thứ 3 = than đen (Khoa chọn A 16/12)
     const used = new Set(colored.flatMap((p) => p.series.map((s) => s.color))), alt = [PAL[2], '#1E88E5', '#2B2B2B', '#C2185B', '#E3B505'].filter((c) => !used.has(c));
     const barC = new Set(colored.filter((p) => p.kind === 'bar').flatMap((p) => p.series.map((s) => s.color))); // đường trùng màu một cột cũng đổi
-    colored.filter((p) => p.kind === 'line').forEach((p) => p.series.forEach((s) => { if (!s.tb && (bad.includes(s.color) || barC.has(s.color)) && alt.length) s.color = alt.shift(); })); // chỉ áp cho đường, không áp cho vùng (area) — vùng giữ bảng màu gốc
+    colored.filter((p) => p.kind === 'line').forEach((p) => p.series.forEach((s, i) => { if (s.faint && i) { s.color = p.series[i - 1].color; return; } if (!s.tb && (bad.includes(s.color) || barC.has(s.color)) && alt.length) s.color = alt.shift(); })); // chỉ áp cho đường, không áp cho vùng (area) — vùng giữ bảng màu gốc
   }
   const canRev = colored.some((p) => isStack(p) && p.series.length > 1);
   const rot = canRev ? (REV[spec.title] || 0) : 0, rev = rot > 0;
@@ -68,7 +68,7 @@ export function xlDraw(grid, id, spec) {
         if (s.dots) { // chấm (không nối): dùng cho tỷ lệ trên chart xếp hạng có cột số tiền
           sets.push({ ...base, type: 'line', showLine: false, borderColor: color, backgroundColor: color, borderWidth: 0, pointRadius: (c) => Math.max(3, Math.min(6, c.chart.width / 200)), pointHoverRadius: (c) => Math.max(4.5, Math.min(8, c.chart.width / 140)), /* B70 (Khoa 17/12): chấm tỷ lệ thuận cỡ chart — ô nhỏ 3px, phóng to ~6px */
             pointBorderWidth: 0, /* không viền trắng: viền chỉ lộ ra khi chấm nằm trên cột, làm chấm trông to nhỏ không đều (Khoa 17/12) */ borderDash: [], stack: 'd' + pi + '-' + si, order: -2 }); return; }
-        sets.push({ ...base, type: 'line', borderColor: color, backgroundColor: color, borderWidth: 2, pointRadius: 0, pointHoverRadius: 4,
+        sets.push({ ...base, type: 'line', borderColor: s.faint ? alpha(color, 0.45) : color, backgroundColor: color, borderWidth: s.faint ? 1.5 : 2, /* B84: faint = đường phụ mờ (vd CIR từng quý cạnh CIR 4 quý) */ pointRadius: 0, pointHoverRadius: 4,
           pointHoverBorderWidth: 2, pointHoverBorderColor: C.surface, tension: 0.25, spanGaps: true,
           borderDash: s.tb ? [5, 4] : [], /* chỉ đường TB ngành nét đứt (Khoa 16/12: mọi đường khác nét liền) */ stack: 'l' + pi + '-' + si, order: s.tb ? -1 : 0 });
       }

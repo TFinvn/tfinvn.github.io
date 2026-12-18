@@ -1,11 +1,11 @@
 // Mục SỐ LIỆU: /so-lieu/<ngành>/<tong-quan|chi-tiet|so-sanh>
-import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612181054';
-import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612181054';
-import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612181054';
-import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612181054';
-import { navigate, setUrl, link } from '../router.js?v=202612181054';
-import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612181054';
-import { withAbbr, RENAME } from '../lib/abbr.js?v=202612181054';
+import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612181305';
+import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612181305';
+import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612181305';
+import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612181305';
+import { navigate, setUrl, link } from '../router.js?v=202612181305';
+import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612181305';
+import { withAbbr, RENAME } from '../lib/abbr.js?v=202612181305';
 
 export const TABS = [['tong-quan', 'Ngành'], ['chi-tiet', 'Chi tiết'], ['so-sanh', 'So sánh']];
 const cache = {}, ST = {};
@@ -558,6 +558,27 @@ function renderNganh() {
       const sub0 = c.sub && !/^tỷ lệ · bình quân/.test(c.sub) ? c.sub + ' · ' : '';
       c.sub = sub0 + 'tỷ đồng (cột, trục trái) · tỷ lệ (đường, trục phải) · tỷ lệ bình quân có trọng số'; });
   }
+  // B84/B85 (Khoa 18/12): CIR (và dự phòng / TOI) 4 quý gần nhất (TTM = chi phí 4 quý / TOI 4 quý, khớp cách báo chí, CTCK tính) là đường chính; CIR từng quý giữ làm đường mờ
+  {
+    const c = [...tn, ...more].find((x) => x.key === 'Chi phí trên thu nhập hoạt động (CIR, dự phòng / TOI)');
+    const bars = c && c.parts.find((p) => p.kind === 'bar'), lp = c && c.parts.find((p) => p.kind === 'line');
+    const qi = lp ? lp.series.findIndex((x) => /CIR|chi phí trên doanh thu/i.test(x.name)) : -1;
+    if (bars && qi >= 0) {
+      const q = lp.series[qi], toi = bars.series[0].data;
+      // chi phí hoạt động = CIR × TOI từng NH (dòng 55 của PCB trống Q1–Q2/2026 → cột cũ bị hụt ~1.100 tỷ); dùng luôn cho cột
+      const opx = toi.map((v, i) => (v != null && q.data[i] != null ? v * q.data[i] : null)); bars.series[1].data = opx;
+      const s4 = (a, i) => { if (i < 3) return null; let t = 0; for (let k = i - 3; k <= i; k++) { if (a[k] == null) return null; t += a[k]; } return t; };
+      const ttm = toi.map((_, i) => { const a = s4(opx, i), b = s4(toi, i); return a != null && b ? a / b : null; });
+      lp.series.splice(qi, 1, { ...q, name: 'CIR 4 quý gần nhất', data: ttm }, { ...q, name: 'CIR từng quý', faint: true });
+      // B85: dự phòng / TOI cũng tính 4 quý (trích lập 4 quý / TOI 4 quý); từng quý giữ làm đường mờ
+      const di = lp.series.findIndex((x) => /dự phòng/i.test(x.name));
+      if (di >= 0) {
+        const d = lp.series[di], dp = toi.map((v, i) => (v != null && d.data[i] != null ? v * d.data[i] : null));
+        const dT = toi.map((_, i) => { const a = s4(dp, i), b = s4(toi, i); return a != null && b ? a / b : null; });
+        lp.series.splice(di, 1, { ...d, name: 'Dự phòng / TOI 4 quý gần nhất', data: dT }, { ...d, name: 'Dự phòng / TOI từng quý', faint: true });
+      }
+    }
+  }
   // bật/tắt và thứ tự: theo trang quản trị (Ngân hàng › Ngành) — biểu đồ mới chưa có trong cài đặt thì hiện, xếp sau
   const all = xlOrder('Ngành', [...tn, ...more].filter((c) => xlShow('Ngành', c.key)));
   if (st.ngSel && !all.some((c) => c.key === st.ngSel)) st.ngSel = '';
@@ -1053,6 +1074,32 @@ function withScale(key, parts, r, d) {
   const bars = scaleBars(key, r, d); if (!bars || !bars.some((b) => b.data.some((v) => v != null))) return parts;
   return [{ kind: 'bar', grouping: 'clustered', series: bars }, ...parts.map((p) => ({ ...p, series: p.series.map((x) => ({ ...x, dash: undefined })) }))];
 }
+/* B85 (Khoa 18/12): Chi tiết NH theo quý — các tỷ lệ dao động mạnh tính thêm theo 4 quý gần nhất (TTM)
+   CIR: chi phí 4 quý / TOI 4 quý (đường chính) + CIR từng quý (đường mờ) + TB ngành 4 quý (trung bình các NH, như TB gốc).
+   Nợ xấu hình thành mới, Trích lập/Cho vay: tổng 4 quý / dư nợ bình quân 5 điểm cuối quý (cùng chuẩn Chi phí tín dụng ở tab Ngành). */
+function ttmDetail(key, parts, code, k) {
+  const R = XL.rows, full = (row, c = code) => ((R[row] && R[row].v[c]) || []).slice();
+  const sum4 = (a, i) => { if (i < 3) return null; let t = 0; for (let j = i - 3; j <= i; j++) { if (a[j] == null) return null; t += a[j]; } return t; };
+  const avg5 = (L, i) => { if (i < 4) return null; let t = 0; for (let j = i - 4; j <= i; j++) { if (!L[j]) return null; t += L[j]; } return t / 5; };
+  const cirT = (c) => { const cir = full('8', c), toi = full('42', c), opx = toi.map((v, i) => (v != null && cir[i] != null ? v * cir[i] : null));
+    return toi.map((_, i) => { const a = sum4(opx, i), b = sum4(toi, i); return a != null && b > 0 ? a / b : null; }); }; // TOI 4 quý âm (vd NVB Q4/2024) → bỏ
+  const line = parts.find((p) => p.kind === 'line'), bar = parts.find((p) => p.kind === 'bar');
+  if (key === 'CIR' && line) {
+    const qi = line.series.findIndex((x) => !x.tb); if (qi < 0) return;
+    const q = line.series[qi], mine = cirT(code).slice(-k);
+    const cs = XL.codes.map(cirT), n = Math.max(...cs.map((a) => a.length));
+    const tb = Array.from({ length: n }, (_, i) => { const v = cs.map((a) => a[i - n + a.length]).filter((x) => x != null); return v.length ? v.reduce((t, x) => t + x, 0) / v.length : null; }).slice(-k);
+    line.series = [{ ...q, name: 'CIR 4 quý gần nhất', data: mine }, { ...q, name: 'CIR từng quý', faint: true },
+      ...line.series.filter((x) => x.tb).map((x) => ({ ...x, name: 'TB ngành (4 quý)', data: tb }))];
+  }
+  if (key === 'Tỷ lệ nợ xấu hình thành mới' && bar) {
+    const L = full('103'), nf = full('143'), dp = full('54').map((v) => (v == null ? null : -v));
+    const num = nf.map((v, i) => (v == null || !i || !L[i] || !L[i - 1] ? null : v * (L[i] + L[i - 1]) / 2));
+    const t = (a) => a.map((_, i) => { const x = sum4(a, i), y = avg5(L, i); return x != null && y ? x / y : null; }).slice(-k);
+    bar.series = bar.series.map((x) => (/hình thành/i.test(x.name) ? { ...x, name: 'Nợ xấu hình thành mới (4 quý)', data: t(num) }
+      : /Trích lập/i.test(x.name) ? { ...x, name: 'Trích lập / Cho vay (4 quý)', data: t(dp) } : x));
+  }
+}
 function renderDetailXL(code) {
   if (kpiNeedsLoad(code)) { ensureKpi(code).then(() => { if (st.ent === code) renderDetail(); }); }
   const order = D.categories.map((c) => c.name);
@@ -1091,6 +1138,7 @@ function renderDetailXL(code) {
       return Q.slice(-k).map((q) => { const j = lab.indexOf(q); return j < 0 || !src ? null : src[j]; }); };
     const rv = (row) => (XL.rows[row] ? val(row) : Q.slice(-k).map(() => null));
     const parts2 = withScale(c.key, parts, rv, dS); parts.splice(0, parts.length, ...parts2);
+    if (!yr && SC.key === 'bank') ttmDetail(c.key, parts, code, k);
     growLines(c, parts, code, yr, k);
     const s0 = trimLabels(Q.slice(-k), parts.flatMap((p) => p.series.filter((x) => !x.tb).map((x) => x.data)));
     parts.forEach((p) => p.series.forEach((x) => { x.data = x.data.slice(s0); }));

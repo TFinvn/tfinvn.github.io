@@ -1,11 +1,11 @@
 // Mục SỐ LIỆU: /so-lieu/<ngành>/<tong-quan|chi-tiet|so-sanh>
-import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612182143';
-import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612182143';
-import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612182143';
-import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612182143';
-import { navigate, setUrl, link } from '../router.js?v=202612182143';
-import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612182143';
-import { withAbbr, RENAME } from '../lib/abbr.js?v=202612182143';
+import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612182153';
+import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612182153';
+import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612182153';
+import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612182153';
+import { navigate, setUrl, link } from '../router.js?v=202612182153';
+import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612182153';
+import { withAbbr, RENAME } from '../lib/abbr.js?v=202612182153';
 
 export const TABS = [['tong-quan', 'Ngành'], ['chi-tiet', 'Chi tiết'], ['so-sanh', 'So sánh']];
 const cache = {}, ST = {};
@@ -1282,6 +1282,17 @@ function renderDetailXL(code) {
       const full = (r) => { const a = (yr ? XL.rows[r].y : XL.rows[r].v)[code] || []; return Array.from({ length: n }, (_, i) => { const v = a[i - (n - a.length)]; return v == null ? null : v; }); };
       const yoy = (a) => a.map((v, i) => (v == null || a[i - lag] == null || a[i - lag] <= 0 ? null : v / a[i - lag] - 1)).slice(-k);
       const lp = parts.find((p) => p.kind === 'line'); if (lp) lp.series = [{ name: 'Doanh thu YoY', data: yoy(full('180')), unit: '%', ci: 2, toggle: true }, { name: 'LNTT YoY', data: yoy(full('181')), unit: '%', ci: 3, toggle: true }];
+    }
+    if (SC.key === 'securities' && c.key === 'Lợi nhuận trước thuế' && XL.rows['181']) { // B105 (Khoa 18/12): "Kết quả hoạt động" đã gồm LN tài chính & liên kết -> tách ra để cột chồng = LNTT
+      const bp = parts.find((p) => p.kind === 'bar'), S = (nm) => bp && bp.series.find((x) => x.name === nm);
+      const hd = S('LN từ HĐKD'), tc = S('LN tài chính'), lk = S('LN công ty liên kết');
+      if (hd && tc) {
+        const n = (yr ? XL.years : XL.quarters).length, a = (yr ? XL.rows['181'].y : XL.rows['181'].v)[code] || [];
+        const pbt = Array.from({ length: n }, (_, i) => { const v = a[i - (n - a.length)]; return v == null ? null : v; }).slice(-k);
+        const kq = hd.data.slice(), z = (v) => v || 0;
+        hd.data = kq.map((v, i) => (v == null ? null : v - z(tc.data[i]) - z(lk && lk.data[i])));
+        bp.series.push({ ...hd, name: 'LN khác', ci: 3, data: kq.map((v, i) => (v == null || pbt[i] == null ? null : pbt[i] - v)) });
+      }
     }
     if (c.key === 'Các khoản dự phòng') parts.forEach((p) => { // B90 (Khoa 18/12): dự phòng cho vay KH lên đầu (màu xanh), như tab Cơ cấu
       const f = (x) => /cho vay khách hàng/i.test(x.name); p.series = [...p.series.filter(f), ...p.series.filter((x) => !f(x))]; });

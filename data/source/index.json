@@ -12,9 +12,9 @@
    "code": "HPG",
    "kind": "KPI riêng",
    "path": "data/source/kpi/HPG.xlsx",
-   "name": "HPG_san_luong_thep.xlsx",
-   "updated": "2026-12-09",
-   "asOf": "T8/2026"
+   "name": "HPG.xlsx",
+   "updated": "2026-12-18",
+   "asOf": "T10/2026"
   },
   {
    "code": "MWG",

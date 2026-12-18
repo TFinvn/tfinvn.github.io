@@ -1,11 +1,11 @@
 // Mục SỐ LIỆU: /so-lieu/<ngành>/<tong-quan|chi-tiet|so-sanh>
-import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612182217';
-import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612182217';
-import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612182217';
-import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612182217';
-import { navigate, setUrl, link } from '../router.js?v=202612182217';
-import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612182217';
-import { withAbbr, RENAME } from '../lib/abbr.js?v=202612182217';
+import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612182223';
+import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612182223';
+import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612182223';
+import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612182223';
+import { navigate, setUrl, link } from '../router.js?v=202612182223';
+import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612182223';
+import { withAbbr, RENAME } from '../lib/abbr.js?v=202612182223';
 
 export const TABS = [['tong-quan', 'Ngành'], ['chi-tiet', 'Chi tiết'], ['so-sanh', 'So sánh']];
 const cache = {}, ST = {};
@@ -1306,6 +1306,20 @@ function renderDetailXL(code) {
       const lp = parts.find((p) => p.kind === 'line'), qi = lp ? lp.series.findIndex((x) => !x.tb) : -1;
       if (qi >= 0) { const x = lp.series[qi]; lp.series.splice(qi, 1, { ...x, name: c.key + ' 4 quý gần nhất', data: ttm }, { ...x, name: c.key + ' từng quý', faint: true, toggle: true }); }
     }
+    if (SC.key === 'securities' && c.key === 'Lợi suất cho vay Margin' && XL.rows['136'] && XL.rows['137']) { // B111 (Khoa 18/12): chia dư nợ BÌNH QUÂN đầu–cuối kỳ (như báo chí); theo năm bỏ ×4 (công thức gốc nhân 4 cả số năm)
+      const n = (yr ? XL.years : XL.quarters).length;
+      const fr = (r) => { const a = (yr ? XL.rows[r].y : XL.rows[r].v)[code] || []; return Array.from({ length: n }, (_, i) => { const v = a[i - (n - a.length)]; return v == null ? null : v; }); };
+      const I = fr('136').map((v) => (v == null ? null : yr ? v / 4 : v)), L = fr('137');
+      const yv = I.map((v, i) => (v == null || L[i] == null || L[i - 1] == null || L[i] + L[i - 1] <= 0 ? null : v / ((L[i] + L[i - 1]) / 2))).slice(-k);
+      parts.forEach((p) => p.series.forEach((x) => {
+        if (p.kind === 'line' && !x.tb) x.data = yv;
+        if (p.kind === 'bar' && /Lãi thu/.test(x.name)) { x.data = I.slice(-k); if (yr) x.name = 'Lãi thu từ Margin trong năm'; }
+      }));
+    }
+    if (SC.key === 'securities' && c.key === 'Chi phí lãi vay') { // B110 (Khoa 18/12): BCTC ghi chi phí mang dấu âm -> đổi dấu; theo quý thì quy năm (×4) để so được với lợi suất margin
+      const lp = parts.find((p) => p.kind === 'line');
+      if (lp) lp.series = lp.series.map((x) => (x.tb ? x : { ...x, name: 'Chi phí lãi vay / Vay nợ bình quân' + (yr ? '' : ' (quy năm)'), data: x.data.map((v) => (v == null ? null : -v * (yr ? 1 : 4))) }));
+    }
     if (c.key === 'Các khoản dự phòng') parts.forEach((p) => { // B90 (Khoa 18/12): dự phòng cho vay KH lên đầu (màu xanh), như tab Cơ cấu
       const f = (x) => /cho vay khách hàng/i.test(x.name); p.series = [...p.series.filter(f), ...p.series.filter((x) => !f(x))]; });
     if (BX) { // B88: thêm đường tăng trưởng cho dư nợ tín dụng & trái phiếu (giống tab Ngành)
@@ -1316,7 +1330,7 @@ function renderDetailXL(code) {
     }
     const s0 = trimLabels(Q.slice(-k), parts.flatMap((p) => p.series.filter((x) => !x.tb).map((x) => x.data)));
     parts.forEach((p) => p.series.forEach((x) => { x.data = x.data.slice(s0); }));
-    xlDraw(grid, 'bc-' + i, { title: (SC.key === 'securities' && c.key === 'Biên LNTT' ? 'Doanh thu, LNTT' : null) || (BX && c.parts.some((p) => p.kind === 'area') && RENAME[c.key]) || c.title, labels: Q.slice(-k).slice(s0), parts });
+    xlDraw(grid, 'bc-' + i, { title: (SC.key === 'securities' && ({ 'Biên LNTT': 'Doanh thu, LNTT', 'Mảng cho vay': 'Biên lợi nhuận cho vay' })[c.key]) || (BX && c.parts.some((p) => p.kind === 'area') && RENAME[c.key]) || c.title, labels: Q.slice(-k).slice(s0), parts });
   });
   if (BX) BX.out.filter((c) => c.group === st.cat && xlShow('Chi tiết', c.key, c.group)).forEach((c, j) => {
     const parts = c.parts.map((p) => ({ ...p, series: p.series.filter((x) => x.data.some((v) => v != null)) })).filter((p) => p.series.length);

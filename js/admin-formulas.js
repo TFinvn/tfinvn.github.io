@@ -1,5 +1,5 @@
 // Mục "Công thức": tra cứu toàn bộ công thức tính số liệu trên web (theo từng ngành) + tải về file Excel.
-import { $, el } from './lib/dom.js?v=202612180919';
+import { $, el } from './lib/dom.js?v=202612180932';
 
 let F = null, sec = 0;
 
@@ -36,7 +36,7 @@ function download() {
     ws['!cols'] = [{ wch: 38 }, { wch: 70 }, { wch: 70 }, { wch: 50 }, { wch: 50 }, { wch: 40 }];
     window.XLSX.utils.book_append_sheet(wb, ws, s.name.slice(0, 31));
   }
-  window.XLSX.writeFile(wb, `TFin_cong_thuc_${F.generated}.xlsx`);
+  window.XLSX.writeFile(wb, `ThuyTranInvest_cong_thuc_${F.generated}.xlsx`);
 }
 
 export async function initFormulas() {

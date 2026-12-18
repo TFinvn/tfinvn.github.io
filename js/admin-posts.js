@@ -1,7 +1,7 @@
 // Trang quản trị TFin — soạn, đăng, sửa, xoá bài cho 2 mục Bài viết & Đầu tư.
 // Mỗi bài = 1 file Markdown content/<mục>/<slug>.md + 1 dòng trong content/<mục>/index.json.
 // Ảnh chèn vào bài được thu nhỏ trên máy rồi lưu vào content/<mục>/img/.
-import { $, el } from './lib/dom.js?v=202612180919';
+import { $, el } from './lib/dom.js?v=202612180932';
 
 const SECS = {
   'bai-viet': { dir: 'posts', title: 'Bài viết' },
@@ -194,7 +194,7 @@ async function addImages(files) {
       const { blob, ext } = await shrink(file);
       const base = slugify($('ed-slug').value || $('ed-title').value || 'anh') || 'anh';
       const path = `content/${SECS[key].dir}/img/${base}-${Date.now().toString(36)}.${ext}`;
-      await api.put(path, await blobB64(blob), null, `TFin: thêm ảnh cho bài ${base}`);
+      await api.put(path, await blobB64(blob), null, `Thủy Trần Invest: thêm ảnh cho bài ${base}`);
       localImg.set(path, URL.createObjectURL(blob));
       const alt = (file.name || 'Ảnh').replace(/\.[a-z0-9]+$/i, '').replace(/[[\]]/g, '');
       ta.value = ta.value.replace(tag, `![${/^image$/i.test(alt) ? 'Ảnh' : alt}](${path})`);
@@ -301,8 +301,8 @@ async function publish() {
   try {
     const path = `content/${SECS[key].dir}/${slug}.md`;
     if (!editing) { const ex = await api.get(path); if (ex) throw new Error('Đã có bài dùng đường dẫn này — đổi tiêu đề hoặc đường dẫn.'); }
-    await api.putText(path, body + '\n', mdSha, `TFin: ${editing ? 'sửa' : 'đăng'} bài "${title}"`);
-    items = await saveIndex((l) => [...l.filter((x) => x.slug !== slug), meta], `TFin: cập nhật danh sách ${SECS[key].title}`);
+    await api.putText(path, body + '\n', mdSha, `Thủy Trần Invest: ${editing ? 'sửa' : 'đăng'} bài "${title}"`);
+    items = await saveIndex((l) => [...l.filter((x) => x.slug !== slug), meta], `Thủy Trần Invest: cập nhật danh sách ${SECS[key].title}`);
     localStorage.removeItem(draftKey()); dirty = false;
     toast(editing ? 'Đã lưu — web cập nhật sau khoảng 1–2 phút' : 'Đã đăng — bài hiện trên web sau khoảng 1–2 phút');
     setBusy(false, ''); showList(key);
@@ -315,9 +315,9 @@ async function remove() {
   setBusy(true, 'Đang xoá…');
   try {
     const slug = editing.slug;
-    items = await saveIndex((l) => l.filter((x) => x.slug !== slug), `TFin: xoá bài "${editing.title}"`);
+    items = await saveIndex((l) => l.filter((x) => x.slug !== slug), `Thủy Trần Invest: xoá bài "${editing.title}"`);
     const f = await api.get(`content/${SECS[key].dir}/${slug}.md`);
-    if (f) await api.del(`content/${SECS[key].dir}/${slug}.md`, f.sha, `TFin: xoá bài "${editing.title}"`);
+    if (f) await api.del(`content/${SECS[key].dir}/${slug}.md`, f.sha, `Thủy Trần Invest: xoá bài "${editing.title}"`);
     localStorage.removeItem(draftKey()); dirty = false;
     toast('Đã xoá bài'); setBusy(false, ''); showList(key);
   } catch (e) { setBusy(false, e.message); }

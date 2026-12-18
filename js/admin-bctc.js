@@ -1,6 +1,6 @@
 // Mục "Cập nhật BCTC": thả file *_BCTC_*.xlsx tải từ Vietcap -> tính lại trên trình duyệt (Pyodide + công thức file Excel)
 // -> xem trước -> đẩy tất cả file dữ liệu lên GitHub trong 1 lần commit.
-import { $, el } from './lib/dom.js?v=202612180919';
+import { $, el } from './lib/dom.js?v=202612180932';
 
 const ENGINE = ['xleval.py', 'xlcalc.py', 'dlc_calc.py', 'yearly.py', 'vietcap_fill.py', 'production.py', 'update.py', 'realestate.py', 'fin.py', 'admin_api.py'];
 const DATA = ['data/engine/production_model.json', 'data/engine/bank_model.json', 'data/engine/securities_model.json',
@@ -339,7 +339,7 @@ async function pushKpi() {
   const btn = $('kp-push'), msg = $('kp-msg'); btn.disabled = true; msg.textContent = 'Đang đẩy lên GitHub…';
   try {
     const kf = await kpiFiles(ok), src = await sourceFiles(ok);
-    await ctx.commitFiles(Object.keys(kf).map((p) => ({ path: p, text: kf[p] })).concat(src), `TFin: cập nhật KPI ${ok.map((f) => f.code).join(', ')}`);
+    await ctx.commitFiles(Object.keys(kf).map((p) => ({ path: p, text: kf[p] })).concat(src), `Thủy Trần Invest: cập nhật KPI ${ok.map((f) => f.code).join(', ')}`);
     const noCh = ok.filter((f) => f.noCharts).map((f) => f.code);
     ctx.toast(noCh.length ? `Đã lưu số liệu ${noCh.join(', ')} — mã này chưa có biểu đồ KPI, nhờ dựng biểu đồ để hiện lên web` : 'Đã cập nhật — web đổi số sau khoảng 1–3 phút');
     const done = ok.map((f) => f.code).join(', ');
@@ -415,7 +415,7 @@ async function push() {
     } catch (e) { /* không chặn việc cập nhật số */ }
     const paths = Object.keys(files);
     const label = [codes.length ? 'BCTC ' + codes.join(', ') : '', kc.length ? 'KPI ' + kc.join(', ') : ''].filter(Boolean).join(' · ');
-    await ctx.commitFiles(paths.map((p) => ({ path: p, text: files[p] })).concat(src), `TFin: cập nhật ${label}`);
+    await ctx.commitFiles(paths.map((p) => ({ path: p, text: files[p] })).concat(src), `Thủy Trần Invest: cập nhật ${label}`);
     codes.push(...kc);
     ctx.toast('Đã cập nhật — web đổi số sau khoảng 1–3 phút');
     $('bc-msg').textContent = `Đã cập nhật ${codes.length} mã lên web.`;

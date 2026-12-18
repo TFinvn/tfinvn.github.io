@@ -1,11 +1,11 @@
 // Trang quản trị TFin (bản GitHub Pages): bật/tắt biểu đồ, lưu thẳng config/display.json vào kho GitHub
-import { $, el } from './lib/dom.js?v=202612180919';
-import { withAbbr } from './lib/abbr.js?v=202612180919';
-import { initPosts, showList, isDirty } from './admin-posts.js?v=202612180919';
-import { initFormulas } from './admin-formulas.js?v=202612180919';
-import { initBctc, renderSaved } from './admin-bctc.js?v=202612180919';
-import { initMacro, renderMacro } from './admin-macro.js?v=202612180919';
-import { initKafi, loadKafi, kafiDirty } from './admin-kafi.js?v=202612180919';
+import { $, el } from './lib/dom.js?v=202612180932';
+import { withAbbr } from './lib/abbr.js?v=202612180932';
+import { initPosts, showList, isDirty } from './admin-posts.js?v=202612180932';
+import { initFormulas } from './admin-formulas.js?v=202612180932';
+import { initBctc, renderSaved } from './admin-bctc.js?v=202612180932';
+import { initMacro, renderMacro } from './admin-macro.js?v=202612180932';
+import { initKafi, loadKafi, kafiDirty } from './admin-kafi.js?v=202612180932';
 
 const SECTOR_LABEL = { 'ngan-hang': 'Ngân hàng', 'chung-khoan': 'Chứng khoán', 'bat-dong-san': 'Bất động sản', 'san-xuat': 'Sản xuất' };
 const FILE = 'config/display.json';
@@ -267,7 +267,7 @@ function mergeInto(latest, mine, base) {
 }
 $('btn-save').onclick = async () => {
   $('btn-save').disabled = true; $('save-msg').textContent = 'Đang lưu lên GitHub…';
-  const put = () => gh('PUT', { message: 'TFin: cập nhật hiển thị biểu đồ', content: b64encode(JSON.stringify(CFG, null, 2) + '\n'), sha: SHA, branch: GH.branch });
+  const put = () => gh('PUT', { message: 'Thủy Trần Invest: cập nhật hiển thị biểu đồ', content: b64encode(JSON.stringify(CFG, null, 2) + '\n'), sha: SHA, branch: GH.branch });
   try {
     let j;
     try { j = await put(); } catch (e) {

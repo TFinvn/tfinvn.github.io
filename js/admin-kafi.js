@@ -116,7 +116,7 @@ async function save() {
   $('kf-save').disabled = true; $('kf-msg').textContent = 'Đang lưu lên GitHub…';
   try {
     K.products.forEach((p) => { p.fit = (p.fit || []).filter(Boolean); if (!p.fit.length) p.fit = ['']; });
-    const j = await ctx.api.putText(FILE, JSON.stringify(K, null, 2) + '\n', SHA, 'TFin: cập nhật trang KAFI');
+    const j = await ctx.api.putText(FILE, JSON.stringify(K, null, 2) + '\n', SHA, 'Thủy Trần Invest: cập nhật trang KAFI');
     SHA = j.content.sha; SAVED = JSON.stringify(K); dirty();
     ctx.toast('Đã lưu — trang KAFI cập nhật sau khoảng 1–3 phút');
   } catch (e) { ctx.toast(e.message); dirty(); }

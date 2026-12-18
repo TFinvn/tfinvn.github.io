@@ -315,10 +315,10 @@
         },
         "Cho vay margin": {
           "Tỷ lệ Margin": true,
-          "Tăng trưởng số tiền Margin cho vay": false,
+          "Tăng trưởng số tiền Margin cho vay": true,
           "Lợi suất cho vay Margin": true,
           "Chi phí lãi vay": true,
-          "Cho vay ký quỹ": false,
+          "Cho vay ký quỹ": true,
           "Mảng cho vay": true
         },
         "Tự doanh": {
@@ -341,11 +341,11 @@
         },
         "Môi giới": {
           "Mảng Môi giới": true,
+          "BVPS": true,
           "Mảng IB": true,
           "BLN Môi giới": false
         },
         "Cơ cấu vốn": {
-          "BVPS": true,
           "Cấu trúc phân bổ tài sản": true
         }
       }

@@ -1,15 +1,18 @@
 // Trang quản trị TFin (bản GitHub Pages): bật/tắt biểu đồ, lưu thẳng config/display.json vào kho GitHub
-import { $, el } from './lib/dom.js?v=202612182124';
-import { withAbbr } from './lib/abbr.js?v=202612182124';
-import { initPosts, showList, isDirty } from './admin-posts.js?v=202612182124';
-import { initFormulas } from './admin-formulas.js?v=202612182124';
-import { initBctc, renderSaved } from './admin-bctc.js?v=202612182124';
-import { initMacro, renderMacro } from './admin-macro.js?v=202612182124';
-import { initKafi, loadKafi, kafiDirty } from './admin-kafi.js?v=202612182124';
+import { $, el } from './lib/dom.js?v=202612182139';
+import { withAbbr } from './lib/abbr.js?v=202612182139';
+import { initPosts, showList, isDirty } from './admin-posts.js?v=202612182139';
+import { initFormulas } from './admin-formulas.js?v=202612182139';
+import { initBctc, renderSaved } from './admin-bctc.js?v=202612182139';
+import { initMacro, renderMacro } from './admin-macro.js?v=202612182139';
+import { initKafi, loadKafi, kafiDirty } from './admin-kafi.js?v=202612182139';
 
 const SECTOR_LABEL = { 'ngan-hang': 'Ngân hàng', 'chung-khoan': 'Chứng khoán', 'bat-dong-san': 'Bất động sản', 'san-xuat': 'Sản xuất' };
 const FILE = 'config/display.json';
 const LS = 'tfin_admin_github';
+const REMOVED = new Set(['chung-khoan|Sinh lời|Biên lợi nhuận gộp', 'chung-khoan|Sinh lời|Doanh thu', 'chung-khoan|Môi giới|BLN Môi giới',
+  'san-xuat|Kết quả kinh doanh|Biên lợi nhuận', 'bat-dong-san|Kết quả kinh doanh|Biên lợi nhuận']); // B103
+const SHOW_AS = { 'chung-khoan|Biên LNTT': 'Doanh thu, LNTT' }; // B101: tên chart trên web khác khóa config
 const short = (n) => n.replace(/ \(%\)$/, '');
 
 function toast(msg) {
@@ -109,7 +112,7 @@ async function load() {
   SHA = j.sha; CFG = JSON.parse(b64decode(j.content)); SAVED = JSON.stringify(CFG);
   $('gh-setup').classList.add('hidden'); $('btn-disconnect').classList.remove('hidden'); $('adm-tabs').classList.remove('hidden');
   showPane(curPane);
-  const sectors = Object.keys(CFG).filter((k) => !k.startsWith('_'));
+  const SO = Object.keys(SECTOR_LABEL), sectors = Object.keys(CFG).filter((k) => !k.startsWith('_')).sort((a, b) => (SO.indexOf(a) + 1 || 99) - (SO.indexOf(b) + 1 || 99)); // B102: thứ tự ngành như web
   if (!sectors.includes(curSector)) curSector = sectors[0];
   $('disp-sector').replaceChildren(...sectors.map((s) => {
     const b = el('button', { 'data-v': s, 'aria-pressed': String(s === curSector) }, SECTOR_LABEL[s] || s);
@@ -132,12 +135,21 @@ function setAll(box, on) { box.querySelectorAll('input[type=checkbox]').forEach(
 function render() {
   const body = $('disp-body'); body.replaceChildren();
   const sec = CFG[curSector] || {};
-  for (const [tab, items] of Object.entries(sec)) {
+  // B102: xếp các phần theo thứ tự trên web (Mã hiển thị → Ngành → Cơ cấu → Chi tiết → Xếp hạng → So sánh); phần lạ để cuối
+  const SC_OV = new Set(); // ngành còn tab Tổng quan trên web (hiện không còn ngành nào)
+  const TAB_ORDER = ['Mã hiển thị', 'Ngành', 'Cơ cấu', 'Chi tiết', 'Tách biểu đồ KPI', 'Xếp hạng', 'So sánh'];
+  const rank = (t) => { const i = TAB_ORDER.indexOf(t); return i < 0 ? 99 : i; };
+  for (const [tab, items] of Object.entries(sec).sort((a, b) => rank(a[0]) - rank(b[0]))) {
+    if (tab === 'Tổng quan' && sec['Xếp hạng'] && !SC_OV.has(curSector)) continue; // B102: web đã bỏ tab Tổng quan — ô còn lại (Bảng chỉ số) hiện trong phần Xếp hạng
     const card = el('div', { class: 'card disp-tab' });
     card.appendChild(el('h3', {}, tab));
     const plain = el('div', { class: 'chk-grid' });
     const canOrder = ORDER_TABS.includes(tab); // danh sách biểu đồ có thứ tự trên web: kéo-thả để đổi thứ tự
     for (const [k, v] of Object.entries(items)) if (typeof v === 'boolean') { const lab = chk(withAbbr(k), items, k, [curSector, tab, k]); if (canOrder) dragFlat(lab, items, k, tab); plain.appendChild(lab); }
+    if (tab === 'Xếp hạng' && sec['Tổng quan'] && !SC_OV.has(curSector)) { // B102: bảng chỉ số ở cuối phần Xếp hạng (khóa cũ 'Tổng quan' trong config)
+      const ov = sec['Tổng quan'];
+      for (const [k, v] of Object.entries(ov)) if (typeof v === 'boolean') plain.appendChild(chk(k + ' (cuối trang)', ov, k, [curSector, 'Tổng quan', k]));
+    }
     if (plain.children.length) card.appendChild(plain);
     for (const [k, v] of Object.entries(items)) {
       if (typeof v !== 'object' || v === null) continue; // nhóm lồng: "Biểu đồ chỉ số"
@@ -148,7 +160,8 @@ function render() {
         acts.append(on, off); ch.appendChild(acts); box.appendChild(ch);
         const g = el('div', { class: 'chk-grid' });
         Object.keys(inds).forEach((n) => {
-          const lab = chk(short(n), inds, n, [curSector, tab, k, cat, n]);
+          if (k === 'Biểu đồ' && tab === 'Chi tiết' && REMOVED.has(`${curSector}|${cat}|${n}`)) return; // B103: chart Khoa đã bỏ — không hiện trong admin (vẫn tắt trong config)
+          const lab = chk((k === 'Biểu đồ' && SHOW_AS[curSector + '|' + n]) || short(n), inds, n, [curSector, tab, k, cat, n]);
           if (k === 'Biểu đồ') dragItem(lab, v, cat, n);
           else if (ORDER_KEYS.includes(k)) dragFlat(lab, inds, n); // chỉ số: đổi thứ tự trong cùng nhóm
           g.appendChild(lab);

@@ -1,11 +1,11 @@
 // Mục SỐ LIỆU: /so-lieu/<ngành>/<tong-quan|chi-tiet|so-sanh>
-import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612181506';
-import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612181506';
-import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612181506';
-import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612181506';
-import { navigate, setUrl, link } from '../router.js?v=202612181506';
-import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612181506';
-import { withAbbr, RENAME } from '../lib/abbr.js?v=202612181506';
+import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612181524';
+import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612181524';
+import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612181524';
+import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612181524';
+import { navigate, setUrl, link } from '../router.js?v=202612181524';
+import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612181524';
+import { withAbbr, RENAME } from '../lib/abbr.js?v=202612181524';
 
 export const TABS = [['tong-quan', 'Ngành'], ['chi-tiet', 'Chi tiết'], ['so-sanh', 'So sánh']];
 const cache = {}, ST = {};
@@ -602,6 +602,29 @@ function renderNganh() {
       c.sub = 'tỷ đồng (cột chồng, trục trái) · tỷ trọng (trục phải) · tổng huy động = tiền gửi KH + tiền gửi & vay TCTD + giấy tờ có giá';
     }
   }
+  // B94 (Khoa 18/12): NIM/YOEA/COF đường chính = theo quý quy năm (×4, như NH & CTCK công bố); thêm đường mờ 4 quý gần nhất
+  // 4 quý = bình quân có trọng số các quý theo quy mô bình quân từng quý (tài sản sinh lãi cho NIM/YOEA, nguồn vốn chịu lãi cho COF)
+  {
+    const c = [...tn, ...more].find((x) => x.key === 'Toàn ngành · Lợi suất tài sản (YOEA), chi phí vốn (COF) và NIM');
+    const bp = c && c.parts.find((p) => p.kind === 'bar'), lp = c && c.parts.find((p) => p.kind === 'line');
+    if (bp && lp && bp.series.length >= 2) {
+      const avg = (a) => a.map((v, i) => (i && v != null && a[i - 1] != null ? (v + a[i - 1]) / 2 : null));
+      const ttm = (r, w) => r.map((_, i) => { if (i < 3) return null; let n = 0, d = 0; for (let j = i - 3; j <= i; j++) { if (r[j] == null || !w[j]) return null; n += r[j] * w[j]; d += w[j]; } return n / d; });
+      const WI = avg(bp.series[0].data), WF = avg(bp.series[1].data);
+      lp.series = lp.series.flatMap((x) => { const w = /COF/.test(x.name) ? WF : WI; return [{ ...x, name: x.name + ' (theo quý)' }, { ...x, name: x.name + ' 4 quý gần nhất', data: ttm(x.data, w), faint: true, toggle: true, defHidden: true }]; });
+      c.sub = 'tỷ lệ theo quý, quy ra năm (×4) · đường mờ: 4 quý gần nhất (mặc định ẩn, bấm chú thích để hiện)';
+    }
+  }
+  // B93 (Khoa 18/12): LDR 2 đường — LDR của web (cho vay / tiền gửi KH + TCTD + GTCG) và LDR thô báo chí hay dùng (cho vay / tiền gửi KH)
+  {
+    const c = [...tn, ...more].find((x) => x.key === 'Dư nợ cho vay / Tổng tiền gửi');
+    const bp = c && c.parts.find((p) => p.kind === 'bar'), lp = c && c.parts.find((p) => p.kind === 'line');
+    if (bp && lp && bp.series.length >= 2) {
+      const L = bp.series[0].data, Dp = bp.series[1].data;
+      lp.series.forEach((x) => { if (/LDR/.test(x.name)) x.name = 'LDR (cho vay / tiền gửi KH + TCTD + GTCG)'; });
+      lp.series.push({ name: 'LDR thô (cho vay / tiền gửi KH)', data: L.map((v, i) => (v != null && Dp[i] ? v / Dp[i] : null)), unit: '%', ci: 4, toggle: true });
+    }
+  }
   // bật/tắt và thứ tự: theo trang quản trị (Ngân hàng › Ngành) — biểu đồ mới chưa có trong cài đặt thì hiện, xếp sau
   const all = xlOrder('Ngành', [...tn, ...more].filter((c) => xlShow('Ngành', c.key)));
   if (st.ngSel && !all.some((c) => c.key === st.ngSel)) st.ngSel = '';
@@ -1128,6 +1151,21 @@ function ttmDetail(key, parts, code, k) {
 }
 /* B88 (Khoa 18/12): Chi tiết NH — bổ sung cho đủ các chart của tab Ngành (số của riêng NH, tính trên toàn chuỗi rồi mới cắt theo khoảng xem).
    Trả về [{group, key, title, parts}] + sửa tại chỗ vài chart có sẵn (thêm đường tăng trưởng, đổi tên chart tỷ trọng trùng tên). */
+// B94: tỷ lệ 4 quý gần nhất từ tỷ lệ theo quý (×4): bình quân có trọng số theo quy mô bình quân từng quý.
+// NIM/YOEA: quy mô quý = 4 × NII / NIM (đúng mẫu số công thức); COF: tiền gửi KH + tiền gửi TCTD + GTCG + vay TCTD
+function rate4q(code, k) {
+  const R = XL.rows, lab = XL.quarters, n = lab.length;
+  const pad = (a) => { a = a || []; return Array.from({ length: n }, (_, i) => { const v = a[i - (n - a.length)]; return v == null ? null : v; }); };
+  const row = (r) => pad(R[r] && R[r].v[code]);
+  const ds = (name) => { const src = (D.series[name] || {})[code]; return lab.map((q) => { const j = D.quarters.indexOf(q.replace('/', ' ')); return j < 0 || !src ? null : src[j]; }); };
+  const nim = row('4'), yoea = row('61'), cof = row('10'), nii = ds('Thu nhập lãi thuần (NII)'), vay = ds('Vay TCTD khác');
+  if (!nim.some((v) => v != null)) return null;
+  const WI = nim.map((r, i) => (r && nii[i] != null ? (4 * nii[i]) / r : null));
+  const f = [row('67'), row('68'), row('69')], F = lab.map((_, i) => (f.some((a) => a[i] == null) ? null : f[0][i] + f[1][i] + f[2][i] + (vay[i] || 0)));
+  const WF = F.map((v, i) => (i && v != null && F[i - 1] != null ? (v + F[i - 1]) / 2 : null));
+  const t = (r, w) => r.map((_, i) => { if (i < 3) return null; let a = 0, b = 0; for (let j = i - 3; j <= i; j++) { if (r[j] == null || !(w[j] > 0)) return null; a += r[j] * w[j]; b += w[j]; } return a / b; }).slice(-k);
+  return { nim: t(nim, WI), yoea: t(yoea, WI), cof: t(cof, WF) };
+}
 function bankDetailExtras(code, yr, k) {
   const R = XL.rows, lab = yr ? XL.years.map(String) : XL.quarters, n = lab.length;
   const pad = (a) => { a = a || []; return Array.from({ length: n }, (_, i) => { const v = a[i - (n - a.length)]; return v == null ? null : v; }); };
@@ -1225,6 +1263,18 @@ function renderDetailXL(code) {
     const parts2 = withScale(c.key, parts, rv, dS); parts.splice(0, parts.length, ...parts2);
     if (!yr && SC.key === 'bank') ttmDetail(c.key, parts, code, k);
     growLines(c, parts, code, yr, k);
+    if (!yr && SC.key === 'bank' && ['NIM', 'COF', 'Biên lãi ròng'].includes(c.key)) { // B94: thêm đường mờ 4 quý gần nhất cho NIM / YOEA / COF
+      const lp = parts.find((p) => p.kind === 'line'), T4 = rate4q(code, k);
+      if (lp && T4) lp.series = lp.series.flatMap((x) => { const key = /NIM/.test(x.name) ? 'nim' : /YOEA/.test(x.name) ? 'yoea' : /COF/.test(x.name) ? 'cof' : null;
+        return x.tb || !key ? [x] : [{ ...x, name: x.name + ' (theo quý)' }, { ...x, name: x.name + ' 4 quý gần nhất', data: T4[key], faint: true, toggle: true, defHidden: c.key === 'Biên lãi ròng' }]; }); // chart gộp 3 chỉ số: đường 4 quý mặc định ẩn cho đỡ rối
+    }
+    if (c.key === 'LDR' && SC.key === 'bank' && XL.rows['103'] && XL.rows['67']) { // B93: thêm LDR thô (cho vay / tiền gửi KH)
+      const lp = parts.find((p) => p.kind === 'line'), Lv = val('103'), Dv = val('67');
+      if (lp) {
+        lp.series.forEach((x) => { if (!x.tb && x.name === 'LDR') x.name = 'LDR (cho vay / tiền gửi KH + TCTD + GTCG)'; });
+        lp.series.push({ name: 'LDR thô (cho vay / tiền gửi KH)', data: Lv.map((v, i) => (v != null && Dv[i] ? v / Dv[i] : null)), unit: '%', toggle: true });
+      }
+    }
     if (c.key === 'Các khoản dự phòng') parts.forEach((p) => { // B90 (Khoa 18/12): dự phòng cho vay KH lên đầu (màu xanh), như tab Cơ cấu
       const f = (x) => /cho vay khách hàng/i.test(x.name); p.series = [...p.series.filter(f), ...p.series.filter((x) => !f(x))]; });
     if (BX) { // B88: thêm đường tăng trưởng cho dư nợ tín dụng & trái phiếu (giống tab Ngành)

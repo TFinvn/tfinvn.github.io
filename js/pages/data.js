@@ -1,11 +1,11 @@
 // Mục SỐ LIỆU: /so-lieu/<ngành>/<tong-quan|chi-tiet|so-sanh>
-import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612181318';
-import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612181318';
-import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612181318';
-import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612181318';
-import { navigate, setUrl, link } from '../router.js?v=202612181318';
-import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612181318';
-import { withAbbr, RENAME } from '../lib/abbr.js?v=202612181318';
+import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612181403';
+import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612181403';
+import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612181403';
+import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612181403';
+import { navigate, setUrl, link } from '../router.js?v=202612181403';
+import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612181403';
+import { withAbbr, RENAME } from '../lib/abbr.js?v=202612181403';
 
 export const TABS = [['tong-quan', 'Ngành'], ['chi-tiet', 'Chi tiết'], ['so-sanh', 'So sánh']];
 const cache = {}, ST = {};
@@ -548,7 +548,12 @@ function renderNganh() {
       'Chi phí vốn huy động': () => [B('Nguồn vốn chịu lãi', FUND, 0)],
       'Dự phòng / Cho vay': () => [B('Số dư dự phòng tổn thất cho vay', dSum('Dự phòng tổn thất cho vay'), 0)],
       'Tỷ lệ nợ xấu và nợ nhóm 2': () => [B('Dư nợ xấu (nhóm 3–5)', T.npl, 0), B('Dư nợ nhóm 2', T.g2, 1)],
-      'Vốn ngắn hạn cho vay trung và dài hạn': () => [B('Cho vay trung và dài hạn', sumR(['84', '85']), 0)],
+      // B87 (Khoa 18/12): thêm cột vốn ngắn hạn = mẫu số SMLR, từng NH = cho vay trung & dài hạn / SMLR rồi cộng lại
+      'Vốn ngắn hạn cho vay trung và dài hạn': () => {
+        const R = XL.rows, v = (r, k, i) => (((R[r] && R[r].v[k]) || [])[i]);
+        const st = T.q.map((_, i) => { let t = 0, any = false; XL.codes.forEach((k) => { const m = (v('84', k, i) || 0) + (v('85', k, i) || 0), r = v('148', k, i); if (m && r > 0) { t += m / r; any = true; } }); return any ? t : null; });
+        return [B('Vốn ngắn hạn', st, 1), B('Cho vay trung và dài hạn', sumR(['84', '85']), 0)];
+      },
       'Tỷ suất sinh lời trên VCSH': () => [B('VCSH thuộc về công ty mẹ', dSum('VCSH thuộc về công ty mẹ'), 0)],
       'Tỷ suất sinh lời trên tài sản': () => [B('Tài sản sinh lãi', IEA, 0)],
     };

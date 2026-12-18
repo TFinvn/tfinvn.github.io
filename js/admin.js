@@ -1,18 +1,18 @@
 // Trang quản trị TFin (bản GitHub Pages): bật/tắt biểu đồ, lưu thẳng config/display.json vào kho GitHub
-import { $, el } from './lib/dom.js?v=202612182211';
-import { withAbbr } from './lib/abbr.js?v=202612182211';
-import { initPosts, showList, isDirty } from './admin-posts.js?v=202612182211';
-import { initFormulas } from './admin-formulas.js?v=202612182211';
-import { initBctc, renderSaved } from './admin-bctc.js?v=202612182211';
-import { initMacro, renderMacro } from './admin-macro.js?v=202612182211';
-import { initKafi, loadKafi, kafiDirty } from './admin-kafi.js?v=202612182211';
+import { $, el } from './lib/dom.js?v=202612182217';
+import { withAbbr } from './lib/abbr.js?v=202612182217';
+import { initPosts, showList, isDirty } from './admin-posts.js?v=202612182217';
+import { initFormulas } from './admin-formulas.js?v=202612182217';
+import { initBctc, renderSaved } from './admin-bctc.js?v=202612182217';
+import { initMacro, renderMacro } from './admin-macro.js?v=202612182217';
+import { initKafi, loadKafi, kafiDirty } from './admin-kafi.js?v=202612182217';
 
 const SECTOR_LABEL = { 'ngan-hang': 'Ngân hàng', 'chung-khoan': 'Chứng khoán', 'bat-dong-san': 'Bất động sản', 'san-xuat': 'Sản xuất' };
 const FILE = 'config/display.json';
 const LS = 'tfin_admin_github';
 const REMOVED = new Set(['chung-khoan|Sinh lời|Biên lợi nhuận gộp', 'chung-khoan|Sinh lời|Doanh thu', 'chung-khoan|Môi giới|BLN Môi giới',
   'san-xuat|Kết quả kinh doanh|Biên lợi nhuận', 'bat-dong-san|Kết quả kinh doanh|Biên lợi nhuận',
-  'chung-khoan|Cho vay margin|Tăng trưởng số tiền Margin cho vay', 'chung-khoan|Xếp hạng|Biên lợi nhuận gộp (%)', 'chung-khoan|So sánh|Sinh lời|Biên lợi nhuận gộp (%)']); // B103, B104
+  'chung-khoan|Cho vay margin|Tăng trưởng số tiền Margin cho vay', 'chung-khoan|Cho vay margin|Cho vay ký quỹ', 'chung-khoan|Xếp hạng|Biên lợi nhuận gộp (%)', 'chung-khoan|So sánh|Sinh lời|Biên lợi nhuận gộp (%)']); // B103, B104
 const SHOW_AS = { 'chung-khoan|Biên LNTT': 'Doanh thu, LNTT' }; // B101: tên chart trên web khác khóa config
 const short = (n) => n.replace(/ \(%\)$/, '');
 

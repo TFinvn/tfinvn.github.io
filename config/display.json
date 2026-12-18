@@ -318,7 +318,7 @@
           "Tăng trưởng số tiền Margin cho vay": false,
           "Lợi suất cho vay Margin": true,
           "Chi phí lãi vay": true,
-          "Cho vay ký quỹ": true,
+          "Cho vay ký quỹ": false,
           "Mảng cho vay": true
         },
         "Tự doanh": {

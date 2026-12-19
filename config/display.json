@@ -360,11 +360,11 @@
           "Biên lợi nhuận gộp (%)": false
         },
         "Tăng trưởng": {
-          "Tăng trưởng doanh thu YoY (%)": true,
-          "Tăng trưởng LNTT YoY (%)": true,
+          "Tăng trưởng doanh thu YoY (%)": false,
+          "Tăng trưởng LNTT YoY (%)": false,
           "Tăng trưởng LNST YoY (%)": false,
-          "Tăng trưởng margin (%)": true,
-          "Tăng trưởng tài sản tự doanh (%)": true
+          "Tăng trưởng margin (%)": false,
+          "Tăng trưởng tài sản tự doanh (%)": false
         },
         "Cho vay margin": {
           "Dư nợ margin": true,
@@ -376,24 +376,24 @@
           "CP mảng cho vay": false
         },
         "Môi giới": {
-          "Tỷ trọng DT môi giới (%)": true,
-          "Biên LN môi giới (%)": true,
+          "Tỷ trọng DT môi giới (%)": false,
+          "Biên LN môi giới (%)": false,
           "Take rate cổ phiếu (%)": true,
           "Take rate môi giới (%)": true,
           "LN môi giới": true
         },
         "Tự doanh": {
           "Tài sản tự doanh": true,
-          "FVTPL": true,
-          "HTM": true,
-          "AFS": true,
-          "Tự doanh / Tổng tài sản": true,
-          "Tự doanh / VCSH": true,
-          "DT tự doanh": true,
+          "FVTPL": false,
+          "HTM": false,
+          "AFS": false,
+          "Tự doanh / Tổng tài sản": false,
+          "Tự doanh / VCSH": false,
+          "DT tự doanh": false,
           "LN tự doanh": true,
-          "Tỷ trọng DT tự doanh (%)": true,
-          "Tỷ trọng LN tự doanh (%)": true,
-          "Biên LN tự doanh (%)": true
+          "Tỷ trọng DT tự doanh (%)": false,
+          "Tỷ trọng LN tự doanh (%)": false,
+          "Biên LN tự doanh (%)": false
         },
         "Cơ cấu vốn": {
           "Tổng tài sản / VCSH (%)": false,

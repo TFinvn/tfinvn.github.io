@@ -244,6 +244,7 @@
   "chung-khoan": {
     "Xếp hạng": {
       "ROE (%)": true,
+      "Margin spread (%)": true,
       "Tăng trưởng LNTT YoY (%)": true,
       "Tỷ trọng DT môi giới (%)": true,
       "Tăng trưởng tài sản tự doanh (%)": false,
@@ -253,7 +254,6 @@
       "Tăng trưởng LNST YoY (%)": false,
       "Biên LNTT (%)": true,
       "Biên LN tự doanh (%)": false,
-      "Margin spread (%)": true,
       "Tăng trưởng margin (%)": true,
       "Biên LNST (%)": false,
       "Biên lợi nhuận gộp (%)": false,

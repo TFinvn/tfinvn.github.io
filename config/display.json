@@ -148,7 +148,12 @@
           "LLR": true,
           "NPL": true,
           "Các khoản dự phòng": true,
-          "Lãi dự thu": true
+          "Lãi dự thu": true,
+          "Nợ xấu (nhóm 3–5) và tăng trưởng": true,
+          "Nợ nhóm 2 và tăng trưởng": true,
+          "Chi phí trích lập dự phòng và tăng trưởng": true,
+          "Chi phí tín dụng": true,
+          "Dự phòng / Cho vay": true
         },
         "An toàn vốn": {
           "LDR": true,
@@ -164,7 +169,9 @@
           "Cơ cấu vốn chủ và Nợ phải trả": true,
           "Dư nợ đầu tư Trái phiếu": true,
           "Cấu phần vốn cấp 1": true,
-          "Tiền gửi của TCTD khác / Nợ phải trả": true
+          "Tiền gửi của TCTD khác / Nợ phải trả": true,
+          "Phụ thuộc vốn liên ngân hàng": true,
+          "Vốn ngắn hạn cho vay trung và dài hạn (SMLR)": true
         },
         "Sinh lời": {
           "NIM": true,
@@ -320,7 +327,8 @@
           "Lợi suất cho vay Margin": true,
           "Chi phí lãi vay": true,
           "Cho vay ký quỹ": false,
-          "Mảng cho vay": true
+          "Mảng cho vay": true,
+          "Dư nợ margin": true
         },
         "Tự doanh": {
           "Tài sản tự doanh": true,
@@ -338,7 +346,8 @@
           "Giá gốc AFS": false,
           "Giá gốc HTM": false,
           "BLN Tự doanh": false,
-          "Giá gốc đầu tư tài chính": false
+          "Giá gốc đầu tư tài chính": false,
+          "Danh mục cổ phiếu tự doanh": true
         },
         "Môi giới": {
           "Mảng Môi giới": true,
@@ -532,6 +541,78 @@
           "Đầu tư tài chính ngắn hạn và dài hạn": true,
           "Tỷ lệ nợ/VCSH": true,
           "Cơ cấu nguồn nợ vay": true
+        },
+        "Doanh thu & lợi nhuận (DGW)": {
+          "DGW doanh thu": true,
+          "DGW lợi nhuận": true,
+          "DGW cơ cấu doanh thu": true,
+          "DGW tỷ trọng doanh thu": true,
+          "DGW tăng trưởng các mảng": true
+        },
+        "Từng mảng kinh doanh": {
+          "DGW mảng Máy tính xách tay & MTB": true,
+          "DGW mảng Điện thoại di động": true,
+          "DGW mảng Thiết bị văn phòng": true,
+          "DGW mảng Đồ gia dụng": true,
+          "DGW mảng Hàng tiêu dùng": true
+        },
+        "Sản lượng thép (HPG)": {
+          "HPG sản lượng quý": true,
+          "HPG cơ cấu": true,
+          "HPG sản lượng tháng": true,
+          "HPG xuất khẩu": true,
+          "HPG Thép xây dựng": true,
+          "HPG Thép cuộn cán nóng (HRC)": true,
+          "HPG Phôi thép (billet & slab)": true,
+          "HPG Ống thép": true,
+          "HPG Tôn mạ": true
+        },
+        "Chuỗi cửa hàng": {
+          "BHX cửa hàng": true,
+          "ĐMX cửa hàng": true,
+          "Chuỗi nhỏ cửa hàng": true,
+          "An Khang cửa hàng": true,
+          "Ava Kids cửa hàng": true,
+          "Era Blue cửa hàng": true
+        },
+        "Doanh thu theo mảng": {
+          "DT tháng MWG": true,
+          "Tỷ trọng lũy kế": true,
+          "Tỷ trọng tháng": true
+        },
+        "Nhà máy điện (POW)": {
+          "POW sản lượng": true,
+          "POW doanh thu": true,
+          "POW tỷ trọng sản lượng": true,
+          "POW tỷ trọng doanh thu": true
+        },
+        "Từng nhà máy (POW)": {
+          "POW Cà Mau 1&2": true,
+          "POW Nhơn Trạch 1": true,
+          "POW Nhơn Trạch 2": true,
+          "POW Nhơn Trạch 3&4": true,
+          "POW Vũng Áng 1": true,
+          "POW Hủa Na": true,
+          "POW Đakđrinh": true
+        },
+        "Theo sản phẩm (VHC)": {
+          "VHC cơ cấu sản phẩm": true,
+          "VHC tỷ trọng sản phẩm": true,
+          "VHC tăng trưởng sản phẩm": true,
+          "VHC sản phẩm Cá tra": true,
+          "VHC sản phẩm Phụ phẩm": true,
+          "VHC sản phẩm Collagen & gelatin": true,
+          "VHC sản phẩm Sản phẩm GTGT": true,
+          "VHC sản phẩm Sản phẩm khác": true
+        },
+        "Theo thị trường (VHC)": {
+          "VHC cơ cấu thị trường": true,
+          "VHC tỷ trọng thị trường": true,
+          "VHC tăng trưởng thị trường": true,
+          "VHC thị trường Mỹ": true,
+          "VHC thị trường EU": true,
+          "VHC thị trường Trung Quốc": true,
+          "VHC thị trường Thị trường khác": true
         }
       }
     },

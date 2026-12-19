@@ -1,11 +1,11 @@
 // Mục SỐ LIỆU: /so-lieu/<ngành>/<tong-quan|chi-tiet|so-sanh>
-import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612191508';
-import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612191508';
-import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612191508';
-import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612191508';
-import { navigate, setUrl, link } from '../router.js?v=202612191508';
-import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612191508';
-import { withAbbr, RENAME } from '../lib/abbr.js?v=202612191508';
+import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612191530';
+import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612191530';
+import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612191530';
+import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612191530';
+import { navigate, setUrl, link } from '../router.js?v=202612191530';
+import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612191530';
+import { withAbbr, RENAME } from '../lib/abbr.js?v=202612191530';
 
 export const TABS = [['tong-quan', 'Ngành'], ['chi-tiet', 'Chi tiết'], ['so-sanh', 'So sánh']];
 const cache = {}, ST = {};
@@ -1295,12 +1295,12 @@ function renderDetailXL(code) {
   dropCharts('bc-');
   const grid = $('ent-charts'); grid.replaceChildren();
   if (KG.includes(st.cat)) { drawKpi(grid, code, st.cat); $('grp-extras').replaceChildren(); return; }
-  if (SC.key === 'securities' && st.cat === 'Tự doanh') drawPortfolio(grid, code); // B123: danh mục cổ phiếu tự doanh (thuyết minh BCTC)
+  if (SC.key === 'securities' && st.cat === 'Tự doanh' && xlShow('Chi tiết', 'Danh mục cổ phiếu tự doanh', 'Tự doanh')) drawPortfolio(grid, code); // B123: danh mục cổ phiếu tự doanh (thuyết minh BCTC)
   const yr = st.freq === 'Y' && XL.years;
   const Q = yr ? XL.years.map(String) : XL.quarters.map((q) => q.replace('/', ' ')), k = Math.min(Q.length, st.range * (yr ? 1 : 4));
   // biểu đồ kết hợp đã có (vd. dư nợ margin & tỷ lệ margin) giữ ở đầu nhóm của chỉ số cột
   (SC.combos || []).forEach((cb, j) => {
-    if (D.series[cb.bar] && (D.categories.find((c) => c.items.includes(cb.bar)) || {}).name === st.cat) drawCombo(grid, 'bc-cb' + j, code, cb);
+    if (D.series[cb.bar] && (D.categories.find((c) => c.items.includes(cb.bar)) || {}).name === st.cat && xlShow('Chi tiết', cb.title || cb.bar, st.cat)) drawCombo(grid, 'bc-cb' + j, code, cb);
   });
   const val = (row) => { const r = XL.rows[row], d = yr ? r.y : r.v; return ((d[code] || d['*'] || [])).slice(-k); };
   // B75 (Khoa 18/12): dư nợ KHCN/KHDN đa số NH chỉ công bố quý 4 → chart cột KHCN/KHDN chỉ hiện khi xem theo NĂM;

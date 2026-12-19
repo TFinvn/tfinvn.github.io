@@ -248,19 +248,19 @@
       "Tăng trưởng tài sản tự doanh (%)": true,
       "ROA (%)": false,
       "ROE (%)": true,
-      "Tăng trưởng doanh thu YoY (%)": true,
+      "Tăng trưởng doanh thu YoY (%)": false,
       "Biên LN môi giới (%)": true,
       "Tăng trưởng LNST YoY (%)": false,
       "Biên LNTT (%)": true,
-      "Biên LN tự doanh (%)": true,
+      "Biên LN tự doanh (%)": false,
       "Margin spread (%)": true,
       "Tăng trưởng margin (%)": true,
-      "Biên LNST (%)": true,
+      "Biên LNST (%)": false,
       "Biên lợi nhuận gộp (%)": false,
       "Tỷ lệ margin ĐANG CHO VAY (%)": true,
-      "LN môi giới": true,
-      "LN cho vay": true,
-      "LN tự doanh": true,
+      "LN môi giới": false,
+      "LN cho vay": false,
+      "LN tự doanh": false,
       "Margin rate (%)": true,
       "Funding cost (%)": true,
       "Take rate cổ phiếu (%)": true,
@@ -269,7 +269,7 @@
       "Tổng tài sản / VCSH (%)": false
     },
     "Tổng quan": {
-      "Bảng chỉ số": true
+      "Bảng chỉ số": false
     },
     "Mã hiển thị": {
       "Mã": {

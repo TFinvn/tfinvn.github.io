@@ -1,0 +1,112 @@
+{
+ "code": "SIP",
+ "loai": "kcn",
+ "cap_nhat": "19/12/2026",
+ "tom": [
+  "4 KCN, thương phẩm khoảng 2.440 ha: đã cho thuê hơn 1.500 ha, còn hơn 930 ha.",
+  "Đến Q2/2026 ký mới 51 ha / kế hoạch năm 60 ha."
+ ],
+ "tomsrc": [
+  "tnck_sip",
+  "dsc_sip",
+  "shs_sip"
+ ],
+ "note": "Tỷ lệ lấp đầy và diện tích còn lại từng KCN theo KBSV (16/12/2025); giá thuê theo SHS (03/2025).",
+ "p": [
+  {
+   "ten": "KCN Phước Đông (Khu A)",
+   "tinh": "Tây Ninh",
+   "tt": "cho_thue",
+   "tong": 1014,
+   "tp": 817,
+   "con": 34,
+   "ld": 95,
+   "gia": 85,
+   "sh": 100,
+   "src": "kbsv_sip"
+  },
+  {
+   "ten": "KCN Phước Đông (Khu B)",
+   "tinh": "Tây Ninh",
+   "tt": "cho_thue",
+   "tong": 1175,
+   "tp": 911,
+   "con": 691,
+   "ld": 23,
+   "gia": 85,
+   "sh": 100,
+   "gc": "GPMB 80%, tiếp tục đền bù",
+   "src": "kbsv_sip"
+  },
+  {
+   "ten": "KCN Đông Nam",
+   "tinh": "TP.HCM",
+   "tt": "cho_thue",
+   "tong": 287,
+   "tp": 206,
+   "con": 23,
+   "ld": 88,
+   "gia": 260,
+   "sh": 100,
+   "src": "kbsv_sip"
+  },
+  {
+   "ten": "KCN Lê Minh Xuân 3",
+   "tinh": "TP.HCM",
+   "tt": "cho_thue",
+   "tong": 231,
+   "tp": 156,
+   "con": 97,
+   "ld": 33,
+   "gia": 290,
+   "sh": 100,
+   "src": "kbsv_sip"
+  },
+  {
+   "ten": "KCN Lộc An – Bình Sơn",
+   "tinh": "Đồng Nai",
+   "tt": "cho_thue",
+   "tong": 497,
+   "tp": 361,
+   "con": 114,
+   "ld": 68,
+   "gia": 230,
+   "sh": 69,
+   "src": "kbsv_sip"
+  },
+  {
+   "ten": "KCN Long Đức 2",
+   "tinh": "Đồng Nai",
+   "tt": "trien_khai",
+   "tong": 294,
+   "tp": 202,
+   "con": 202,
+   "ld": 0,
+   "sh": 70,
+   "gc": "Đang thu hồi đất, GPMB; dự kiến cho thuê từ 2026",
+   "src": "kbsv_sip"
+  }
+ ],
+ "src": {
+  "kbsv_sip": {
+   "t": "KBSV – Cập nhật SIP",
+   "d": "16/12/2025",
+   "u": "https://www.kbsec.com.vn/pic/Service/KBSV_Baocaocapnhat_SIP_20251216.pdf"
+  },
+  "dsc_sip": {
+   "t": "DSC – SIP cập nhật Q2/2026",
+   "d": "07/08/2026",
+   "u": "https://extgw.dsc.com.vn/eback/uploads/BC_SIP_Q2_2026_20260810_0843_1a9bd38953.pdf"
+  },
+  "shs_sip": {
+   "t": "SHS – SIP đón sóng FDI (giá thuê)",
+   "d": "03/03/2025",
+   "u": "https://s3-storage.shs.com.vn/shs-website/Sites/QuoteVN/SiteRoot/reportattach/20250303_1123_SIP%20%C4%90%C3%B3n%20s%C3%B3ng%20FDI.pdf"
+  },
+  "tnck_sip": {
+   "t": "Tin nhanh chứng khoán – SIP quý II/2026",
+   "d": "2026",
+   "u": "https://www.tinnhanhchungkhoan.vn/dau-tu-sai-gon-vrg-sip-bao-lai-quy-ii-tang-41-doanh-thu-mang-tien-ich-cao-gap-gan-18-lan-cho-thue-dat-post395333.html"
+  }
+ }
+}

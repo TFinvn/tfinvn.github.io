@@ -1,0 +1,53 @@
+{
+ "code": "DIG",
+ "loai": "nha_o",
+ "cap_nhat": "19/12/2026",
+ "tom": [
+  "Kế hoạch 2026 doanh thu 3.000 tỷ, giải ngân đầu tư 4.371 tỷ; vừa bán hàng vừa tái cấu trúc danh mục."
+ ],
+ "src": {
+  "pl_dig": {
+   "t": "Pháp luật",
+   "d": "2026"
+  },
+  "nd_dig": {
+   "t": "Nhà Đầu Tư",
+   "d": "12/2025"
+  },
+  "sb_dig": {
+   "t": "Stockbiz",
+   "d": "04/2026"
+  },
+  "tnck_dig": {
+   "t": "TNCK",
+   "d": "2026"
+  }
+ },
+ "p": [
+  {
+   "ten": "Gateway Vũng Tàu",
+   "tinh": "TP.HCM (BR-VT cũ)",
+   "tt": "mo_ban",
+   "gc": "Đang được tháo gỡ pháp lý để bàn giao"
+  },
+  {
+   "ten": "Đại Phước",
+   "tinh": "Đồng Nai",
+   "tt": "chuyen_nhuong",
+   "dt": 464.5,
+   "gc": "Đã chuyển nhượng ~45 ha (2025, ~2.954 tỷ); 2026 tiếp tục bán bớt"
+  },
+  {
+   "ten": "Long Tân",
+   "tinh": "Đồng Nai",
+   "tt": "phap_ly",
+   "gc": "Đang tháo gỡ pháp lý; dự kiến khởi công Q4"
+  },
+  {
+   "ten": "Bắc Vũng Tàu",
+   "tinh": "TP.HCM (BR-VT cũ)",
+   "tt": "phap_ly",
+   "gc": "Chủ tịch khẳng định không bị thu hồi"
+  }
+ ]
+}

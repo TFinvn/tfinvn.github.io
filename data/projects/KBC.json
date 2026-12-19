@@ -1,0 +1,262 @@
+{
+ "code": "KBC",
+ "loai": "kcn",
+ "cap_nhat": "19/12/2026",
+ "tom": [
+  "Quỹ đất công nghiệp hơn 6.400 ha, thương phẩm còn lại 2.845 ha.",
+  "Đến 10/2026 đã có thỏa thuận thuê khoảng 170 ha; giá thuê bình quân 175 USD/m²."
+ ],
+ "tomsrc": [
+  "acbs_kbc",
+  "vdsc_kbc"
+ ],
+ "note": "Tỷ lệ lấp đầy các KCN hiện hữu theo ACBS là số cuối Q3/2024; diện tích còn lại chỉ có cho 4 KCN đang cho thuê.",
+ "p": [
+  {
+   "ten": "KCN Quế Võ 1",
+   "tinh": "Bắc Ninh",
+   "tt": "lap_day",
+   "tong": 311,
+   "tp": 192,
+   "ld": 100,
+   "sh": 100,
+   "src": "acbs_kbc"
+  },
+  {
+   "ten": "KCN Quế Võ 2",
+   "tinh": "Bắc Ninh",
+   "tt": "lap_day",
+   "tong": 300,
+   "tp": 173,
+   "ld": 100,
+   "sh": 100,
+   "src": "acbs_kbc"
+  },
+  {
+   "ten": "KCN Quang Châu",
+   "tinh": "Bắc Ninh",
+   "tt": "lap_day",
+   "tong": 426,
+   "tp": 307,
+   "ld": 100,
+   "sh": 89,
+   "src": "acbs_kbc"
+  },
+  {
+   "ten": "KCN Tràng Duệ 1",
+   "tinh": "Hải Phòng",
+   "tt": "lap_day",
+   "tong": 188,
+   "tp": 129,
+   "ld": 100,
+   "sh": 89.3,
+   "src": "acbs_kbc"
+  },
+  {
+   "ten": "KCN Tràng Duệ 2",
+   "tinh": "Hải Phòng",
+   "tt": "lap_day",
+   "tong": 214,
+   "tp": 133,
+   "ld": 100,
+   "sh": 89.3,
+   "src": "acbs_kbc"
+  },
+  {
+   "ten": "KCN Nam Sơn Hạp Lĩnh",
+   "tinh": "Bắc Ninh",
+   "tt": "cho_thue",
+   "tong": 300,
+   "tp": 204,
+   "con": 56,
+   "ld": 72.4,
+   "gia": 180,
+   "sh": 100,
+   "src": "acbs_kbc"
+  },
+  {
+   "ten": "KCN Quang Châu mở rộng",
+   "tinh": "Bắc Ninh",
+   "tt": "cho_thue",
+   "tong": 90,
+   "tp": 67,
+   "con": 5,
+   "ld": 93,
+   "gia": 180,
+   "sh": 96.5,
+   "src": "acbs_kbc"
+  },
+  {
+   "ten": "KCN Tân Phú Trung",
+   "tinh": "TP.HCM",
+   "tt": "cho_thue",
+   "tong": 543,
+   "tp": 346,
+   "con": 79,
+   "ld": 74.3,
+   "gia": 223,
+   "sh": 72.8,
+   "gc": "Khoảng 33 ha chưa đền bù",
+   "src": "acbs_kbc"
+  },
+  {
+   "ten": "CCN Hưng Yên",
+   "tinh": "Hưng Yên",
+   "tt": "cho_thue",
+   "tong": 225,
+   "tp": 151,
+   "con": 66,
+   "ld": 58.6,
+   "gia": 116,
+   "sh": 93.9,
+   "src": "acbs_kbc"
+  },
+  {
+   "ten": "KCN Tràng Duệ 3",
+   "tinh": "Hải Phòng",
+   "tt": "chu_truong",
+   "tong": 687,
+   "tp": 456,
+   "sh": 89.3,
+   "gc": "Có chủ trương 01/2025, chờ giấy phép xây dựng",
+   "src": "acbs_kbc"
+  },
+  {
+   "ten": "CCN Tràng Duệ",
+   "tinh": "Hải Phòng",
+   "tt": "chu_truong",
+   "tong": 59,
+   "sh": 89.3,
+   "gc": "Đã duyệt quy hoạch 1/500 (02/2024)",
+   "src": "acbs_kbc"
+  },
+  {
+   "ten": "KCN Kim Thành 2 (GĐ1)",
+   "tinh": "Hải Phòng",
+   "tt": "trien_khai",
+   "tong": 235,
+   "tp": 158,
+   "sh": 96.3,
+   "gc": "Chủ trương 01/2025; đã đền bù 107 ha",
+   "src": "acbs_kbc"
+  },
+  {
+   "ten": "KCN Quế Võ 2 mở rộng",
+   "tinh": "Bắc Ninh",
+   "tt": "chu_truong",
+   "tong": 140,
+   "tp": 95,
+   "sh": 100,
+   "gc": "Chủ trương 04/2025; DT thương phẩm ACBS ước tính",
+   "src": "acbs_kbc"
+  },
+  {
+   "ten": "KCN Sông Hậu 2",
+   "tinh": "Cần Thơ",
+   "tt": "chu_truong",
+   "tong": 380,
+   "tp": 258,
+   "sh": 100,
+   "gc": "Chủ trương 06/2025; DT thương phẩm ACBS ước tính",
+   "src": "acbs_kbc"
+  },
+  {
+   "ten": "KCN Bình Giang",
+   "tinh": "Hải Dương",
+   "tt": "chu_truong",
+   "tong": 148,
+   "tp": 101,
+   "sh": 100,
+   "gc": "Chủ trương 06/2025; DT thương phẩm ACBS ước tính",
+   "src": "acbs_kbc"
+  },
+  {
+   "ten": "KCN Phú Bình",
+   "tinh": "Thái Nguyên",
+   "tt": "trien_khai",
+   "tong": 675,
+   "tp": 549,
+   "sh": 100,
+   "gc": "Chủ trương 06/2025; đang đền bù, khởi công 12/2025; DT thương phẩm ACBS ước tính",
+   "src": "acbs_kbc"
+  },
+  {
+   "ten": "CCN Phước Vĩnh Đông 1",
+   "tinh": "Tây Ninh",
+   "tt": "trien_khai",
+   "tong": 50,
+   "tp": 35,
+   "sh": 100,
+   "gc": "Đang đền bù",
+   "src": "acbs_kbc"
+  },
+  {
+   "ten": "CCN Phước Vĩnh Đông 2",
+   "tinh": "Tây Ninh",
+   "tt": "trien_khai",
+   "tong": 49,
+   "tp": 31,
+   "sh": 89,
+   "gc": "Đang đền bù",
+   "src": "acbs_kbc"
+  },
+  {
+   "ten": "CCN Phước Vĩnh Đông 4",
+   "tinh": "Tây Ninh",
+   "tt": "trien_khai",
+   "tong": 50,
+   "tp": 36,
+   "sh": 72.8,
+   "gc": "Đang đền bù",
+   "src": "acbs_kbc"
+  },
+  {
+   "ten": "KCN Tràng Cát",
+   "tinh": "Hải Phòng",
+   "tt": "tuong_lai",
+   "tong": 206,
+   "tp": 126,
+   "sh": 100,
+   "src": "acbs_kbc"
+  },
+  {
+   "ten": "CCN Tân Tập",
+   "tinh": "Tây Ninh",
+   "tt": "tuong_lai",
+   "tong": 71,
+   "tp": 42,
+   "sh": 89.3,
+   "src": "acbs_kbc"
+  },
+  {
+   "ten": "KCN Tân Tập",
+   "tinh": "Tây Ninh",
+   "tt": "tuong_lai",
+   "tong": 654,
+   "tp": 461,
+   "sh": 66,
+   "src": "acbs_kbc"
+  },
+  {
+   "ten": "KCN Lộc Giang",
+   "tinh": "Tây Ninh",
+   "tt": "tuong_lai",
+   "tong": 466,
+   "tp": 327,
+   "sh": 72.8,
+   "src": "acbs_kbc"
+  }
+ ],
+ "src": {
+  "vdsc_kbc": {
+   "t": "VDSC (24hmoney) – KBC đã ký thỏa thuận thuê 170 ha",
+   "d": "10/2026",
+   "u": "https://24hmoney.vn/posts/-c55a2860890.html"
+  },
+  "acbs_kbc": {
+   "t": "ACBS – Cập nhật KBC",
+   "d": "09/03/2026",
+   "u": "https://acbs.com.vn/acbsmedia/2026/03/KBC_Cap-nhat_9.3.2026.pdf"
+  }
+ }
+}

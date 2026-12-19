@@ -1,0 +1,47 @@
+{
+ "code": "HDC",
+ "loai": "nha_o",
+ "cap_nhat": "19/12/2026",
+ "tom": [
+  "Quỹ đất khoảng 490 ha giá vốn thấp tại Bà Rịa – Vũng Tàu (cũ)."
+ ],
+ "src": {
+  "sb_hdc": {
+   "t": "VCBS qua Stockbiz",
+   "d": "2026"
+  },
+  "vcap_hdc": {
+   "t": "Vietcap",
+   "d": "2026"
+  },
+  "sb2_hdc": {
+   "t": "Stockbiz",
+   "d": "2026"
+  }
+ },
+ "p": [
+  {
+   "ten": "The Light City GĐ1",
+   "tinh": "TP.HCM (BR-VT cũ)",
+   "tt": "mo_ban",
+   "gc": "Mở bán các đợt tiếp theo; tồn kho 946 tỷ"
+  },
+  {
+   "ten": "Ecotown Phú Mỹ (NOXH Eco Home 1)",
+   "tinh": "TP.HCM (BR-VT cũ)",
+   "tt": "mo_ban",
+   "gc": "Cất nóc 12/2025"
+  },
+  {
+   "ten": "Ngọc Tước 2",
+   "tinh": "TP.HCM (BR-VT cũ)",
+   "tt": "mo_ban"
+  },
+  {
+   "ten": "Đại Dương, Thống Nhất",
+   "tinh": "TP.HCM (BR-VT cũ)",
+   "tt": "chuyen_nhuong",
+   "gc": "Đã/đang chuyển nhượng cổ phần, dự án"
+  }
+ ]
+}

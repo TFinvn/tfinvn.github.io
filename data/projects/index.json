@@ -1,0 +1,23 @@
+{
+ "codes": {
+  "KBC": "kcn",
+  "IDC": "kcn",
+  "SZC": "kcn",
+  "BCM": "kcn",
+  "VGC": "kcn",
+  "SIP": "kcn",
+  "VHM": "nha_o",
+  "NVL": "nha_o",
+  "KDH": "nha_o",
+  "NLG": "nha_o",
+  "DXG": "nha_o",
+  "DIG": "nha_o",
+  "PDR": "nha_o",
+  "TCH": "nha_o",
+  "NTL": "nha_o",
+  "HDC": "nha_o",
+  "HDG": "nha_o",
+  "CEO": "nha_o"
+ },
+ "cap_nhat": "19/12/2026"
+}

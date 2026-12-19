@@ -1,11 +1,11 @@
 // Mục SỐ LIỆU: /so-lieu/<ngành>/<tong-quan|chi-tiet|so-sanh>
-import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612191638';
-import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612191638';
-import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612191638';
-import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612191638';
-import { navigate, setUrl, link } from '../router.js?v=202612191638';
-import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612191638';
-import { withAbbr, RENAME } from '../lib/abbr.js?v=202612191638';
+import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612192116';
+import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612192116';
+import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612192116';
+import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612192116';
+import { navigate, setUrl, link } from '../router.js?v=202612192116';
+import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612192116';
+import { withAbbr, RENAME } from '../lib/abbr.js?v=202612192116';
 
 export const TABS = [['tong-quan', 'Ngành'], ['chi-tiet', 'Chi tiết'], ['so-sanh', 'So sánh']];
 const cache = {}, ST = {};
@@ -1305,6 +1305,49 @@ function drawMkt(grid, code) {
     $('grp-extras').replaceChildren(note);
   }).catch(() => { MKT_CACHE[code] = null; grid.appendChild(el('p', { class: 'muted' }, 'Chưa tải được giá dầu từ Investing — thử tải lại trang.')); });
 }
+// B158 (Khoa 19/12) — BĐS KCN: quỹ đất từng dự án (tổng hợp báo cáo CTCK, tin công bố; mỗi số có nguồn + ngày) — nay lưu riêng từng mã ở data/projects/
+let PRJ_IDX = null; const PRJ_CACHE = {};
+const KCN_G = 'Dự án KCN';
+const KCN_TT = [['cho_thue', 'Đang cho thuê'], ['trien_khai', 'Đang giải phóng mặt bằng / xây hạ tầng'], ['chu_truong', 'Đã có chủ trương / pháp lý'], ['tuong_lai', 'Quỹ đất tương lai'], ['lap_day', 'Đã lấp đầy'], ['lien_doanh', 'Liên doanh, liên kết']];
+function drawKcn(grid, K) {
+  const P = K.p, esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const nf = (v, d = 0) => (v == null ? '—' : v.toLocaleString('vi-VN', { maximumFractionDigits: d }));
+  const own = P.filter((p) => p.tt !== 'lien_doanh'), act = own.filter((p) => p.tt === 'cho_thue'), nw = own.filter((p) => ['trien_khai', 'chu_truong', 'tuong_lai'].includes(p.tt));
+  const sumC = act.reduce((t, p) => t + (p.con || 0), 0), sumN = nw.reduce((t, p) => t + (p.con != null ? p.con : p.tp || 0), 0);
+  const wt = (p) => p.tp || p.tong || 1, priced = act.filter((p) => p.gia), avgP = priced.length ? priced.reduce((t, p) => t + p.gia * wt(p), 0) / priced.reduce((t, p) => t + wt(p), 0) : null;
+  const tile = (lab, v) => `<div style="flex:1;min-width:120px;background:var(--surface-2,#F4F7F5);border-radius:8px;padding:8px 12px"><div style="font-size:12px;color:var(--text-secondary)">${lab}</div><div style="font-size:18px;font-weight:700">${v}</div></div>`;
+  const bar = (v) => (v == null ? '—' : `<div style="display:flex;align-items:center;gap:6px;justify-content:flex-end"><div style="width:60px;background:#E6EEE8;border-radius:3px;height:7px;overflow:hidden"><div style="width:${Math.min(100, v)}%;background:#227C45;height:7px"></div></div><span style="min-width:38px;text-align:right">${nf(v)}%</span></div>`);
+  const short = (t) => { const x = String(t || ''); return x.length > 60 ? x.slice(0, 58).replace(/[ ,;]+\S*$/, '') + '…' : x; };
+  const row = (p) => `<tr><td class="l"><b>${esc(p.ten.replace(/^(KCN|CCN) /, (m) => (m === 'CCN ' ? 'CCN ' : '')))}</b></td><td class="l">${esc(p.tinh.replace(/ \(.*\)$/, ''))}</td><td>${p.sh != null && p.sh < 100 ? nf(p.sh) + '%' : ''}</td><td>${nf(p.tp)}</td><td>${nf(p.con)}</td><td>${bar(p.ld)}</td><td>${nf(p.gia)}</td><td class="l" style="font-size:.9em;color:var(--text-secondary);white-space:normal;min-width:150px" title="${esc(p.gc || '')}">${esc(short(p.gc))}</td></tr>`;
+  const sec = ([t, lab], open) => { const L = P.filter((p) => p.tt === t); if (!L.length) return '';
+    return `<tbody class="kcn-g"><tr class="kcn-h" data-t="${t}" style="cursor:pointer"><td class="l" colspan="8" style="background:var(--surface-2,#F4F7F5);font-weight:700">${open ? '▾' : '▸'} ${lab} <span style="font-weight:400;color:var(--text-secondary)">· ${L.length} dự án${L.some((p) => p.tp) ? ' · ' + nf(L.reduce((a, p) => a + (p.tp || 0), 0)) + ' ha thương phẩm' : ''}</span></td></tr>${L.map(row).join('').replace(/<tr>/g, `<tr${open ? '' : ' hidden'}>`)}</tbody>`; };
+  const OPEN = new Set(['cho_thue', 'trien_khai']), srcs = [...new Set(Object.values(K.src).map((x) => x.t.split(/ [–(]/)[0]))].join(', ');
+  const card = el('div', { class: 'card', style: 'grid-column:1/-1' });
+  card.innerHTML = `<div class="card-h"><div><h3>Dự án khu công nghiệp</h3><div class="sub">Cập nhật ${K.cap_nhat} · nguồn: ${esc(srcs)}</div></div></div>
+    <div style="font-size:13.5px;line-height:1.5;margin:6px 0 10px">${K.tom.map((t) => esc(t)).join(' ')}</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">${tile('Còn trống (KCN đang cho thuê)', act.some((p) => p.con != null) ? nf(sumC) + ' ha' : '—')}${tile('Quỹ đất mới chưa cho thuê', nw.length ? nf(sumN) + ' ha' : '—')}${tile('Giá thuê bình quân', avgP ? nf(avgP) + ' USD/m²' : '—')}</div>
+    <div class="data-table" style="overflow-x:auto;max-height:none"><table style="width:100%;font-size:.92em"><thead><tr><th class="l">Dự án</th><th class="l">Tỉnh</th><th>Sở hữu</th><th>Thương phẩm (ha)</th><th>Còn lại (ha)</th><th>Lấp đầy</th><th>Giá (USD/m²)</th><th class="l">Tiến độ</th></tr></thead>${KCN_TT.map((x) => sec(x, OPEN.has(x[0]))).join('')}</table></div>`;
+  card.querySelectorAll('.kcn-h').forEach((h) => { h.onclick = () => { const rs = [...h.parentNode.querySelectorAll('tr:not(.kcn-h)')], hide = !rs[0].hidden; rs.forEach((r) => { r.hidden = hide; }); h.firstElementChild.firstChild.textContent = (hide ? '▸' : '▾') + h.firstElementChild.firstChild.textContent.slice(1); }; });
+  grid.appendChild(card);
+}
+// B159 (Khoa 19/12) — BĐS nhà ở: danh mục dự án (nay lưu riêng từng mã ở data/projects/)
+const BDS_G = 'Dự án';
+const BDS_TT = [['mo_ban', 'Đang bán / bàn giao'], ['trien_khai', 'Đang xây / sắp mở bán'], ['phap_ly', 'Đang hoàn thiện pháp lý'], ['tuong_lai', 'Quỹ đất tương lai'], ['chuyen_nhuong', 'Chuyển nhượng / thoái vốn'], ['da_xong', 'Đã bàn giao xong']];
+function drawBds(grid, K) {
+  const P = K.p, esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const nf = (v) => (v == null ? '—' : v.toLocaleString('vi-VN', { maximumFractionDigits: 1 }));
+  const short = (t) => { const x = String(t || ''); return x.length > 70 ? x.slice(0, 68).replace(/[ ,;]+\S*$/, '') + '…' : x; };
+  const row = (p) => `<tr><td class="l"><b>${esc(p.ten)}</b>${p.sh != null && p.sh < 100 ? ` <span style="color:var(--text-secondary);font-size:.9em">(${nf(p.sh)}%)</span>` : ''}</td><td class="l">${esc(p.tinh.replace(/ \(.*\)$/, ''))}</td><td>${nf(p.dt)}</td><td class="l" style="white-space:normal">${esc(p.sp || '')}</td><td class="l" style="font-size:.9em;color:var(--text-secondary);white-space:normal;min-width:180px" title="${esc(p.gc || '')}">${esc(short(p.gc))}</td></tr>`;
+  const sec = ([t, lab], open) => { const L = P.filter((p) => p.tt === t); if (!L.length) return '';
+    return `<tbody><tr class="kcn-h" style="cursor:pointer"><td class="l" colspan="5" style="background:var(--surface-2,#F4F7F5);font-weight:700">${open ? '▾' : '▸'} ${lab} <span style="font-weight:400;color:var(--text-secondary)">· ${L.length} dự án</span></td></tr>${L.map(row).join('').replace(/<tr>/g, `<tr${open ? '' : ' hidden'}>`)}</tbody>`; };
+  const OPEN = new Set(['mo_ban', 'trien_khai']), srcs = [...new Set(Object.values(K.src).map((x) => x.t))].join(', ');
+  const card = el('div', { class: 'card', style: 'grid-column:1/-1' });
+  card.innerHTML = `<div class="card-h"><div><h3>Danh mục dự án</h3><div class="sub">Cập nhật ${K.cap_nhat} · nguồn: ${esc(srcs)}</div></div></div>
+    <div style="font-size:13.5px;line-height:1.5;margin:6px 0 10px">${K.tom.map((t) => esc(t)).join(' ')}</div>
+    <div class="data-table" style="overflow-x:auto;max-height:none"><table style="width:100%;font-size:.92em"><thead><tr><th class="l">Dự án (sở hữu)</th><th class="l">Tỉnh</th><th>Quy mô (ha)</th><th class="l">Sản phẩm</th><th class="l">Tiến độ</th></tr></thead>${BDS_TT.map((x) => sec(x, OPEN.has(x[0]))).join('')}</table></div>`;
+  card.querySelectorAll('.kcn-h').forEach((h) => { h.onclick = () => { const rs = [...h.parentNode.querySelectorAll('tr:not(.kcn-h)')], hide = !rs[0].hidden; rs.forEach((r) => { r.hidden = hide; }); h.firstElementChild.firstChild.textContent = (hide ? '▸' : '▾') + h.firstElementChild.firstChild.textContent.slice(1); }; });
+  grid.appendChild(card);
+}
 // B143 (Khoa 19/12) — SX & BĐS: cơ cấu doanh thu = DT bán hàng (thuần) + DT tài chính, kèm tỷ trọng DT tài chính
 const KQ_DT = { group: 'Kết quả kinh doanh', key: 'Cơ cấu doanh thu', title: 'Cơ cấu doanh thu: bán hàng & tài chính', parts: [
   { kind: 'bar', grouping: 'stacked', sec: true, series: [{ name: 'Doanh thu bán hàng', row: 4 }, { name: 'Doanh thu tài chính', row: 117 }] },
@@ -1532,6 +1575,13 @@ async function renderBCTC() {
   const det0 = kqDetail(X, asDet ? [...X.detail, ...RE_EXTRA] : X.detail); // BĐS: thêm các chỉ số sức khỏe tài chính (từ số từng mã) mà bộ BCTC chưa có
   const DET = xlLayout(BT, det0).map(kqFix(X)), g0 = [...new Set(det0.map((c) => c.group))];
   const groups = g0.filter((g) => DET.some((c) => c.group === g && xlShow(BT, c.key, c.group)));
+  // B160 (Khoa 19/12): dự án lưu riêng từng mã — data/projects/<MÃ>.json (loai: kcn | nha_o), danh sách ở data/projects/index.json
+  if (asDet) { try { PRJ_IDX = PRJ_IDX || await getJSON('data/projects/index.json'); } catch (e) { PRJ_IDX = { codes: {} }; } }
+  const prjKind = asDet ? PRJ_IDX.codes[code] : null;
+  let PRJ = null;
+  if (prjKind) { try { PRJ = PRJ_CACHE[code] = PRJ_CACHE[code] || await getJSON(`data/projects/${code}.json`); } catch (e) { PRJ = null; } }
+  const hasKcn = !!PRJ && prjKind === 'kcn' && xlShow(BT, KCN_G, KCN_G), hasBds = !!PRJ && prjKind === 'nha_o' && xlShow(BT, BDS_G, BDS_G);
+  if (hasKcn || hasBds) groups.splice(groups.indexOf('Kết quả kinh doanh') + 1, 0, hasKcn ? KCN_G : BDS_G);
   if (!groups.includes(st.bc2Cat)) st.bc2Cat = groups[0];
   $('bc2-cats').replaceChildren(...groups.map((g) => {
     const b = el('button', { class: 'chip', 'aria-pressed': String(g === st.bc2Cat) }, g);
@@ -1545,6 +1595,8 @@ async function renderBCTC() {
   const dSer = (n) => { // chuỗi từ dữ liệu từng mã (D), khớp theo nhãn kỳ của bộ BCTC
     const src = yr ? ((D.seriesY || {})[n] || {})[code] : (D.series[n] || {})[code], lab = yr ? D.years.map(String) : D.quarters;
     return Q.map((q) => { const j = lab.indexOf(q); return j < 0 || !src ? null : src[j]; }).slice(-k); };
+  if (hasKcn && st.bc2Cat === KCN_G) { drawKcn(grid, PRJ); return; }
+  if (hasBds && st.bc2Cat === BDS_G) { drawBds(grid, PRJ); return; }
   DET.filter((c) => c.group === st.bc2Cat && xlShow(BT, c.key, c.group)).forEach((c, i) => {
     const parts = c.parts.map((p) => ({ kind: p.kind, grouping: p.grouping, sec: p.sec,
       series: p.series.map((x) => (x.d ? { name: x.name, data: dSer(x.d), unit: x.unit }

@@ -1,0 +1,38 @@
+{
+ "code": "NTL",
+ "loai": "nha_o",
+ "cap_nhat": "19/12/2026",
+ "tom": [
+  "Năm 2026 tập trung dự án tại Hà Nội và Quảng Ninh."
+ ],
+ "src": {
+  "tnck_ntl": {
+   "t": "TNCK",
+   "d": "04/2026"
+  },
+  "cf_ntl": {
+   "t": "CafeF",
+   "d": "10/2026"
+  }
+ },
+ "p": [
+  {
+   "ten": "NOXH OXH-01 Hạ Long",
+   "tinh": "Quảng Ninh",
+   "tt": "mo_ban",
+   "gc": "Có nguồn thu từ Q4/2026"
+  },
+  {
+   "ten": "Chung cư NO11 Dịch Vọng",
+   "tinh": "Hà Nội",
+   "tt": "trien_khai",
+   "gc": "Dự kiến mở bán Q1/2027"
+  },
+  {
+   "ten": "Bắc Quốc lộ 32",
+   "tinh": "Hà Nội",
+   "tt": "da_xong",
+   "gc": "Đã bàn giao"
+  }
+ ]
+}

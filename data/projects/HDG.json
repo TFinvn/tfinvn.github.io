@@ -1,0 +1,33 @@
+{
+ "code": "HDG",
+ "loai": "nha_o",
+ "cap_nhat": "19/12/2026",
+ "tom": [
+  "Mảng BĐS phục hồi thận trọng, động lực chính là Charm Villas GĐ3."
+ ],
+ "src": {
+  "vnd_hdg": {
+   "t": "VNDirect",
+   "d": "05/2026"
+  },
+  "ng_hdg": {
+   "t": "SSI qua Người Quan Sát",
+   "d": "02/2026"
+  }
+ },
+ "p": [
+  {
+   "ten": "Hado Charm Villas GĐ3",
+   "tinh": "Hà Nội (Hoài Đức)",
+   "tt": "mo_ban",
+   "sp": "~108 căn còn lại",
+   "gc": "Bàn giao 2026–2029"
+  },
+  {
+   "ten": "Các dự án đề xuất theo NQ 171",
+   "tinh": "Hà Nội",
+   "tt": "phap_ly",
+   "gc": "Đang đề xuất thí điểm"
+  }
+ ]
+}

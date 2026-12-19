@@ -1,0 +1,229 @@
+{
+ "code": "VGC",
+ "loai": "kcn",
+ "cap_nhat": "19/12/2026",
+ "tom": [
+  "19 KCN, 5.966 ha; thương phẩm còn lại khoảng 2.461 ha.",
+  "Đến 4/2026 đã ký 111 ha / kế hoạch 125 ha năm."
+ ],
+ "tomsrc": [
+  "kbsv_vgc",
+  "vcci_vgc"
+ ],
+ "note": "Báo cáo KBSV không có giá thuê và tỷ lệ sở hữu từng KCN. Sông Công II: KBSV (02/2026) ghi 0%, nhưng tại ĐHCĐ 4/2026 công ty cho biết đã gần lấp đầy.",
+ "p": [
+  {
+   "ten": "KCN Tiên Sơn",
+   "tinh": "Bắc Ninh",
+   "tt": "lap_day",
+   "tong": 332,
+   "tp": 242,
+   "ld": 100,
+   "src": "kbsv_vgc"
+  },
+  {
+   "ten": "KCN Yên Phong",
+   "tinh": "Bắc Ninh",
+   "tt": "lap_day",
+   "tong": 345,
+   "tp": 255,
+   "ld": 100,
+   "src": "kbsv_vgc"
+  },
+  {
+   "ten": "KCN Yên Phong mở rộng",
+   "tinh": "Bắc Ninh",
+   "tt": "lap_day",
+   "tong": 314,
+   "tp": 213,
+   "ld": 100,
+   "src": "kbsv_vgc"
+  },
+  {
+   "ten": "KCN Đồng Văn IV",
+   "tinh": "Hà Nam",
+   "tt": "cho_thue",
+   "tong": 300,
+   "tp": 228,
+   "con": 11,
+   "ld": 95,
+   "src": "kbsv_vgc"
+  },
+  {
+   "ten": "KCN Đông Mai",
+   "tinh": "Quảng Ninh",
+   "tt": "cho_thue",
+   "tong": 160,
+   "tp": 112,
+   "con": 29,
+   "ld": 74,
+   "src": "kbsv_vgc"
+  },
+  {
+   "ten": "KCN Tiền Hải",
+   "tinh": "Thái Bình",
+   "tt": "cho_thue",
+   "tong": 221,
+   "tp": 170,
+   "con": 51,
+   "ld": 70,
+   "src": "kbsv_vgc"
+  },
+  {
+   "ten": "KCN Yên Phong IIC",
+   "tinh": "Bắc Ninh",
+   "tt": "cho_thue",
+   "tong": 219,
+   "tp": 163,
+   "con": 28,
+   "ld": 70,
+   "src": "kbsv_vgc"
+  },
+  {
+   "ten": "KCN Yên Mỹ",
+   "tinh": "Hưng Yên",
+   "tt": "cho_thue",
+   "tong": 280,
+   "tp": 204,
+   "con": 73,
+   "ld": 64,
+   "src": "kbsv_vgc"
+  },
+  {
+   "ten": "KCN Phú Hà",
+   "tinh": "Phú Thọ",
+   "tt": "cho_thue",
+   "tong": 350,
+   "tp": 258,
+   "con": 134,
+   "ld": 48,
+   "src": "kbsv_vgc"
+  },
+  {
+   "ten": "KCN Hải Yên",
+   "tinh": "Quảng Ninh",
+   "tt": "cho_thue",
+   "tong": 182,
+   "tp": 120,
+   "con": 67,
+   "ld": 44,
+   "src": "kbsv_vgc"
+  },
+  {
+   "ten": "KCN Thuận Thành",
+   "tinh": "Bắc Ninh",
+   "tt": "cho_thue",
+   "tong": 263,
+   "tp": 181,
+   "con": 163,
+   "ld": 10,
+   "src": "kbsv_vgc"
+  },
+  {
+   "ten": "KCN Vimariel",
+   "tinh": "Cuba",
+   "tt": "cho_thue",
+   "tong": 256,
+   "tp": 194,
+   "ld": 0,
+   "gc": "GĐ1 đang hoạt động (thương phẩm 119 ha)",
+   "src": "kbsv_vgc"
+  },
+  {
+   "ten": "KCN Sông Công II",
+   "tinh": "Thái Nguyên",
+   "tt": "trien_khai",
+   "tong": 296,
+   "tp": 209,
+   "con": 209,
+   "ld": 0,
+   "gc": "Đã có phê duyệt đầu tư; 80 ha đã GPMB (đầu 2026). Theo ĐHCĐ 4/2026: gần như lấp đầy",
+   "src": "kbsv_vgc"
+  },
+  {
+   "ten": "KCN Dốc Đá Trắng",
+   "tinh": "Khánh Hòa",
+   "tt": "trien_khai",
+   "tong": 288,
+   "tp": 204,
+   "con": 204,
+   "ld": 0,
+   "gc": "Đã có phê duyệt đầu tư; GPMB khoảng 80% (4/2026)",
+   "src": "kbsv_vgc"
+  },
+  {
+   "ten": "KCN Phong Điền",
+   "tinh": "Huế",
+   "tt": "trien_khai",
+   "tong": 284,
+   "tp": 208,
+   "con": 208,
+   "ld": 0,
+   "gc": "Điều chỉnh quy hoạch (cuối 2024)",
+   "src": "kbsv_vgc"
+  },
+  {
+   "ten": "KCN Trấn Yên",
+   "tinh": "Yên Bái",
+   "tt": "chu_truong",
+   "tong": 339,
+   "tp": 254,
+   "con": 254,
+   "ld": 0,
+   "gc": "Đã có phê duyệt đầu tư; quy hoạch 1/2000",
+   "src": "kbsv_vgc"
+  },
+  {
+   "ten": "KCN Tây Phổ Yên",
+   "tinh": "Thái Nguyên",
+   "tt": "chu_truong",
+   "tong": 868,
+   "tp": 608,
+   "con": 608,
+   "ld": 0,
+   "gc": "Tỉnh chấp thuận nhà đầu tư; GĐ1 ~499 ha; thương phẩm KBSV ước tính",
+   "src": "kbsv_vgc"
+  },
+  {
+   "ten": "KCN Phù Ninh",
+   "tinh": "Phú Thọ",
+   "tt": "chu_truong",
+   "tong": 409,
+   "tp": 286,
+   "con": 286,
+   "ld": 0,
+   "gc": "Chủ trương 19/01/2026; dự kiến khởi công 6/2026",
+   "src": "kbsv_vgc"
+  },
+  {
+   "ten": "KCN số 1 Hưng Yên",
+   "tinh": "Hưng Yên",
+   "tt": "chu_truong",
+   "tong": 260,
+   "tp": 182,
+   "con": 182,
+   "ld": 0,
+   "gc": "Chủ trương cuối 2025",
+   "src": "kbsv_vgc"
+  },
+  {
+   "ten": "KCN Bắc Sơn",
+   "tinh": "Phú Thọ",
+   "tt": "tuong_lai",
+   "tong": 200,
+   "src": "kbsv_vgc"
+  }
+ ],
+ "src": {
+  "kbsv_vgc": {
+   "t": "KBSV – Báo cáo lần đầu VGC",
+   "d": "25/02/2026",
+   "u": "https://kbsec.com.vn/pic/Service/KBSV_VGC_Baocaolandau_250226.pdf"
+  },
+  "vcci_vgc": {
+   "t": "VCCI – Viglacera ký 111 ha đến 4/2026",
+   "d": "2026",
+   "u": "https://vcci.com.vn/tin-tuc/viglacera-don-von-tang-luc-hai-mang-kinh-doanh-chu-chot"
+  }
+ }
+}

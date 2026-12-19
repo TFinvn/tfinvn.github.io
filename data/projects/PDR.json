@@ -1,0 +1,67 @@
+{
+ "code": "PDR",
+ "loai": "nha_o",
+ "cap_nhat": "19/12/2026",
+ "tom": [
+  "Kế hoạch 2026: doanh thu 8.830 tỷ, LNST 868 tỷ; triển khai 6 dự án trọng điểm."
+ ],
+ "src": {
+  "nd_pdr": {
+   "t": "Nhà Đầu Tư",
+   "d": "2026"
+  },
+  "bsc_pdr": {
+   "t": "VPBankS",
+   "d": "2026"
+  },
+  "tnck_pdr": {
+   "t": "TNCK",
+   "d": "2026"
+  }
+ },
+ "p": [
+  {
+   "ten": "Bắc Hà Thanh (Quy Nhơn Iconic)",
+   "tinh": "Gia Lai (Bình Định cũ)",
+   "tt": "mo_ban",
+   "gc": "Có sổ, bàn giao đất nền GĐ1, bán tiếp phần còn lại"
+  },
+  {
+   "ten": "Thuận An 1",
+   "tinh": "TP.HCM (Bình Dương cũ)",
+   "tt": "chuyen_nhuong",
+   "dt": 1.83,
+   "gc": "Bán 80% cho Mitsubishi (02/2026, ~1.900 tỷ)"
+  },
+  {
+   "ten": "Thuận An 2",
+   "tinh": "TP.HCM (Bình Dương cũ)",
+   "tt": "chuyen_nhuong",
+   "gc": "Dự kiến thoái vốn"
+  },
+  {
+   "ten": "Phước Hải",
+   "tinh": "TP.HCM (BR-VT cũ)",
+   "tt": "trien_khai",
+   "gc": "Thuộc 6 dự án bán hàng 2026"
+  },
+  {
+   "ten": "Poulo Condor",
+   "tinh": "Côn Đảo",
+   "tt": "trien_khai",
+   "gc": "Thuộc 6 dự án bán hàng 2026"
+  },
+  {
+   "ten": "239 Cách Mạng Tháng Tám",
+   "tinh": "TP.HCM",
+   "tt": "trien_khai",
+   "gc": "Thuộc 6 dự án bán hàng 2026"
+  },
+  {
+   "ten": "Han River",
+   "tinh": "Đà Nẵng",
+   "tt": "trien_khai",
+   "gc": "Thuộc 6 dự án bán hàng 2026"
+  }
+ ]
+}

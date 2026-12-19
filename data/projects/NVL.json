@@ -1,0 +1,57 @@
+{
+ "code": "NVL",
+ "loai": "nha_o",
+ "cap_nhat": "19/12/2026",
+ "tom": [
+  "Hơn 57 dự án, khoảng 10.600 ha.",
+  "Kế hoạch 2026: doanh thu 45.803 tỷ, bàn giao 5.241 sản phẩm; điểm rơi lợi nhuận từ 2027."
+ ],
+ "src": {
+  "nd_nvl": {
+   "t": "Nhà Đầu Tư",
+   "d": "08/2026"
+  },
+  "24h_nvl": {
+   "t": "24hmoney",
+   "d": "11/2026"
+  },
+  "vt_nvl": {
+   "t": "Viettimes",
+   "d": "2026"
+  },
+  "fh_nvl": {
+   "t": "Finhay",
+   "d": "2026"
+  }
+ },
+ "p": [
+  {
+   "ten": "Aqua City",
+   "tinh": "Đồng Nai",
+   "tt": "mo_ban",
+   "dt": 1000,
+   "sp": "đã bàn giao ~1.300 căn",
+   "gc": "Đủ điều kiện mở bán lại từ 31/10/2026; mục tiêu >9.000 căn bàn giao đến 2028"
+  },
+  {
+   "ten": "Cụm dự án TP.HCM",
+   "tinh": "TP.HCM",
+   "tt": "mo_ban",
+   "gc": "The Grand Manhattan, The Park Avenue, Victoria Village, Palm City… — 2026 bàn giao 2.651 sp, cấp 4.347 sổ"
+  },
+  {
+   "ten": "NovaWorld Hồ Tràm",
+   "tinh": "TP.HCM (BR-VT cũ)",
+   "tt": "trien_khai",
+   "sp": "đã bàn giao ~600 sp",
+   "gc": "Happy Beach bàn giao từ Q3/2026; Bình Châu Onsen, Long Island chờ tiền SDĐ (Q4/2026); bàn giao chính 2029–30"
+  },
+  {
+   "ten": "NovaWorld Phan Thiết",
+   "tinh": "Lâm Đồng (Bình Thuận cũ)",
+   "tt": "trien_khai",
+   "sp": "đã bàn giao ~1.500 sp",
+   "gc": "Chờ tiền SDĐ một lần (Q4/2026); bàn giao chính 2029–30"
+  }
+ ]
+}

@@ -1,0 +1,227 @@
+{
+ "code": "BCM",
+ "loai": "kcn",
+ "cap_nhat": "19/12/2026",
+ "tom": [
+  "8 KCN sở hữu 100%: thương phẩm 3.397 ha, còn lại 944 ha.",
+  "Cây Trường, Bàu Bàng mở rộng dự kiến cho thuê từ cuối 2026."
+ ],
+ "tomsrc": [
+  "acbs_bcm",
+  "acbs_bcm_agm"
+ ],
+ "p": [
+  {
+   "ten": "KCN Mỹ Phước 1",
+   "tinh": "Bình Dương",
+   "tt": "cho_thue",
+   "tong": 377,
+   "tp": 274,
+   "con": 33,
+   "ld": 88,
+   "gia": 150,
+   "sh": 100,
+   "src": "acbs_bcm"
+  },
+  {
+   "ten": "KCN Mỹ Phước 2",
+   "tinh": "Bình Dương",
+   "tt": "cho_thue",
+   "tong": 477,
+   "tp": 344,
+   "con": 12,
+   "ld": 96.5,
+   "gia": 160,
+   "sh": 100,
+   "src": "acbs_bcm"
+  },
+  {
+   "ten": "KCN Mỹ Phước 3",
+   "tinh": "Bình Dương",
+   "tt": "cho_thue",
+   "tong": 978,
+   "tp": 670,
+   "con": 51,
+   "ld": 92.4,
+   "gia": 170,
+   "sh": 100,
+   "src": "acbs_bcm"
+  },
+  {
+   "ten": "KCN Thới Hòa",
+   "tinh": "Bình Dương",
+   "tt": "cho_thue",
+   "tong": 199,
+   "tp": 153,
+   "con": 23,
+   "ld": 85,
+   "gia": 120,
+   "sh": 100,
+   "src": "acbs_bcm"
+  },
+  {
+   "ten": "KCN Bàu Bàng",
+   "tinh": "Bình Dương",
+   "tt": "cho_thue",
+   "tong": 998,
+   "tp": 735,
+   "con": 49,
+   "ld": 93.3,
+   "gia": 150,
+   "sh": 100,
+   "src": "acbs_bcm"
+  },
+  {
+   "ten": "KCN Bàu Bàng mở rộng",
+   "tinh": "Bình Dương",
+   "tt": "cho_thue",
+   "tong": 1000,
+   "tp": 716,
+   "con": 271,
+   "ld": 62.1,
+   "gia": 162,
+   "sh": 100,
+   "gc": "Còn 380 ha chưa đền bù",
+   "src": "acbs_bcm"
+  },
+  {
+   "ten": "KCN Cây Trường",
+   "tinh": "Bình Dương",
+   "tt": "trien_khai",
+   "tong": 700,
+   "tp": 505,
+   "con": 505,
+   "sh": 100,
+   "gc": "Đang xác định tiền sử dụng đất; dự kiến cho thuê từ cuối 2026",
+   "src": "acbs_bcm_agm"
+  },
+  {
+   "ten": "KCN Ninh Xuân 1",
+   "tinh": "Khánh Hòa",
+   "tt": "chu_truong",
+   "tong": 500,
+   "sh": 100,
+   "gc": "Chủ trương cuối 12/2025",
+   "src": "acbs_bcm"
+  },
+  {
+   "ten": "VSIP 3",
+   "tinh": "Bình Dương",
+   "tt": "lien_doanh",
+   "tong": 1000,
+   "tp": 1000,
+   "ld": 34,
+   "gia": 180,
+   "sh": 49,
+   "src": "acbs_bcm"
+  },
+  {
+   "ten": "VSIP Bắc Ninh 2",
+   "tinh": "Bắc Ninh",
+   "tt": "lien_doanh",
+   "tong": 273,
+   "tp": 273,
+   "ld": 38,
+   "gia": 180,
+   "sh": 49,
+   "src": "acbs_bcm"
+  },
+  {
+   "ten": "VSIP Hải Phòng",
+   "tinh": "Hải Phòng",
+   "tt": "lien_doanh",
+   "tong": 1600,
+   "tp": 507,
+   "ld": 76,
+   "gia": 122,
+   "sh": 49,
+   "src": "acbs_bcm"
+  },
+  {
+   "ten": "VSIP Quảng Ngãi 1",
+   "tinh": "Quảng Ngãi",
+   "tt": "lien_doanh",
+   "tong": 1180,
+   "tp": 660,
+   "ld": 77,
+   "gia": 75,
+   "sh": 49,
+   "src": "acbs_bcm"
+  },
+  {
+   "ten": "VSIP Nghệ An 1",
+   "tinh": "Nghệ An",
+   "tt": "lien_doanh",
+   "tong": 309,
+   "tp": 226,
+   "ld": 60,
+   "gia": 80,
+   "sh": 49,
+   "src": "acbs_bcm"
+  },
+  {
+   "ten": "VSIP Nghệ An 2",
+   "tinh": "Nghệ An",
+   "tt": "lien_doanh",
+   "tong": 441,
+   "tp": 441,
+   "ld": 19,
+   "gia": 80,
+   "sh": 49,
+   "src": "acbs_bcm"
+  },
+  {
+   "ten": "Becamex Bình Phước",
+   "tinh": "Bình Phước",
+   "tt": "lien_doanh",
+   "tong": 4633,
+   "tp": 2448,
+   "ld": 12,
+   "gia": 85,
+   "sh": 40,
+   "src": "acbs_bcm"
+  },
+  {
+   "ten": "Becamex VSIP Bình Định GĐ1",
+   "tinh": "Bình Định",
+   "tt": "lien_doanh",
+   "tong": 1425,
+   "tp": 1000,
+   "gia": 80,
+   "sh": 40,
+   "src": "acbs_bcm"
+  },
+  {
+   "ten": "4 VSIP đã lấp đầy",
+   "tinh": "Nhiều tỉnh",
+   "tt": "lien_doanh",
+   "tong": 2695,
+   "tp": 2461,
+   "ld": 100,
+   "sh": 49,
+   "gc": "VSIP 1, VSIP 2 (GĐ1+GĐ2), VSIP Bắc Ninh 1, VSIP Hải Dương GĐ1",
+   "src": "acbs_bcm"
+  },
+  {
+   "ten": "9 VSIP mới & Sơn Mỹ 2",
+   "tinh": "Nhiều tỉnh",
+   "tt": "lien_doanh",
+   "tong": 3925,
+   "tp": 3925,
+   "gc": "VSIP Quảng Ngãi 2, Cần Thơ, Lạng Sơn, Thái Bình, Hà Tĩnh, Quảng Trị, Nam Định, Nghệ An 3, Ninh Xuân 2 và Sơn Mỹ 2 (BCM 38%); cấp 2021–2025, chưa có tỷ lệ lấp đầy",
+   "src": "acbs_bcm"
+  }
+ ],
+ "src": {
+  "acbs_bcm": {
+   "t": "ACBS – Cập nhật nhanh BCM",
+   "d": "09/02/2026",
+   "u": "https://acbs.com.vn/acbsmedia/2026/02/BCM_Cap-nhat-nhanh_9.2.2026.pdf"
+  },
+  "acbs_bcm_agm": {
+   "t": "ACBS – BCM ĐHCĐ 2026",
+   "d": "26/06/2026",
+   "u": "https://acbs.com.vn/acbsmedia/2026/06/BCM_AGM_26.6.2026-VN.pdf"
+  }
+ }
+}

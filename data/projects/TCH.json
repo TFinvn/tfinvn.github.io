@@ -1,0 +1,55 @@
+{
+ "code": "TCH",
+ "loai": "nha_o",
+ "cap_nhat": "19/12/2026",
+ "tom": [
+  "Tập trung 3 dự án trọng điểm tại Hải Phòng: New City II, Green River, Commerce H2; người mua trả trước >6.100 tỷ (31/03/2026)."
+ ],
+ "src": {
+  "cl_tch": {
+   "t": "Cafeland",
+   "d": "2026"
+  },
+  "nd_tch": {
+   "t": "Nhà Đầu Tư",
+   "d": "2026"
+  },
+  "tcbs_tch": {
+   "t": "TCBS",
+   "d": "08/2026"
+  }
+ },
+ "p": [
+  {
+   "ten": "Hoàng Huy New City GĐ2",
+   "tinh": "Hải Phòng (Thủy Nguyên)",
+   "tt": "mo_ban",
+   "dt": 49.4,
+   "sp": "Sky Light: 2.494 căn hộ + 247 shophouse",
+   "gc": "Vốn đầu tư 7.818 tỷ; bàn giao từ 2026"
+  },
+  {
+   "ten": "Hoàng Huy Green River",
+   "tinh": "Hải Phòng",
+   "tt": "mo_ban",
+   "gc": "Bàn giao 2026"
+  },
+  {
+   "ten": "Hoang Huy Commerce – H2",
+   "tinh": "Hải Phòng",
+   "tt": "trien_khai"
+  },
+  {
+   "ten": "Dự án Mê Linh – Tô Hiệu",
+   "tinh": "Hải Phòng",
+   "tt": "tuong_lai",
+   "gc": "Dự án mới"
+  },
+  {
+   "ten": "Hoàng Huy New City GĐ1",
+   "tinh": "Hải Phòng",
+   "tt": "da_xong",
+   "gc": "Đã bàn giao"
+  }
+ ]
+}

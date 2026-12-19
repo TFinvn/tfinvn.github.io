@@ -1,0 +1,57 @@
+{
+ "code": "CEO",
+ "loai": "nha_o",
+ "cap_nhat": "19/12/2026",
+ "tom": [
+  "Kế hoạch 2026 doanh thu 3.000 tỷ, LNST ~300 tỷ."
+ ],
+ "src": {
+  "cl_ceo": {
+   "t": "Cafeland",
+   "d": "2026"
+  },
+  "nqs_ceo": {
+   "t": "Người Quan Sát",
+   "d": "2026"
+  },
+  "tnck_ceo": {
+   "t": "TNCK",
+   "d": "01/2026"
+  }
+ },
+ "p": [
+  {
+   "ten": "Sonasea Vân Đồn Harbor City",
+   "tinh": "Quảng Ninh",
+   "tt": "mo_ban",
+   "dt": 350,
+   "gc": "Đang bán (Sonasea Sparkling, Singapore Shoptel…)"
+  },
+  {
+   "ten": "CEOHomes Hana Garden (Mê Linh)",
+   "tinh": "Hà Nội",
+   "tt": "trien_khai",
+   "dt": 17,
+   "gc": "Được giao đất sau 16 năm vướng"
+  },
+  {
+   "ten": "CEOHomes Sunny Garden City (Quốc Oai)",
+   "tinh": "Hà Nội",
+   "tt": "trien_khai",
+   "dt": 23.8,
+   "gc": "Được giao lại đất"
+  },
+  {
+   "ten": "Novotel Cam Ranh Resort",
+   "tinh": "Khánh Hòa",
+   "tt": "trien_khai",
+   "gc": "Dự kiến vận hành cuối 2026"
+  },
+  {
+   "ten": "KCN tại Hải Phòng",
+   "tinh": "Hải Phòng",
+   "tt": "trien_khai",
+   "gc": "Khởi công 01/2026"
+  }
+ ]
+}

@@ -1,0 +1,55 @@
+{
+ "code": "DXG",
+ "loai": "nha_o",
+ "cap_nhat": "19/12/2026",
+ "tom": [
+  "16 dự án, khoảng 52.000 sản phẩm tại TP.HCM – Bình Dương – Đồng Nai (2025–2030).",
+  "2026 dựa vào Gem Sky World; The Privé ghi nhận 2027–2029."
+ ],
+ "src": {
+  "tcbs_dxg": {
+   "t": "TCBS",
+   "d": "07/2026"
+  },
+  "ld_dxg": {
+   "t": "Lao Động",
+   "d": "04/2026"
+  },
+  "bsc_dxg": {
+   "t": "BSC",
+   "d": "2026"
+  },
+  "sb_dxg": {
+   "t": "MBS/VFS qua Stockbiz",
+   "d": "2026"
+  }
+ },
+ "p": [
+  {
+   "ten": "Gem Sky World",
+   "tinh": "Đồng Nai (Long Thành)",
+   "tt": "mo_ban",
+   "dt": 92,
+   "sp": "4.025 sp",
+   "gc": "Xong hạ tầng; >4.000 lô có sổ; bàn giao ~200 sp 6T2026"
+  },
+  {
+   "ten": "The Privé (DatXanhHomes Riverside)",
+   "tinh": "TP.HCM",
+   "tt": "trien_khai",
+   "gc": "GĐ1 bán hết; GĐ2 (Block 10) đã giới thiệu; ghi nhận 2027–2029"
+  },
+  {
+   "ten": "Các dự án Bình Dương (cũ)",
+   "tinh": "TP.HCM (Bình Dương cũ)",
+   "tt": "phap_ly",
+   "gc": "Hoàn thiện pháp lý; đóng góp 2028–2031"
+  },
+  {
+   "ten": "10 dự án trung tâm TP.HCM",
+   "tinh": "TP.HCM",
+   "tt": "tuong_lai",
+   "gc": "Quy mô 5–10 ha mỗi dự án, sẵn sàng chuẩn bị đầu tư"
+  }
+ ]
+}

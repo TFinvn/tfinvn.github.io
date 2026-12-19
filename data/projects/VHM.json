@@ -1,0 +1,124 @@
+{
+ "code": "VHM",
+ "loai": "nha_o",
+ "cap_nhat": "19/12/2026",
+ "tom": [
+  "Quỹ đất khoảng 29.500 ha (cuối 2025), lớn nhất ngành.",
+  "Doanh số 2025 đạt 205,3 nghìn tỷ, dẫn dắt bởi Green Paradise và Wonder City."
+ ],
+ "src": {
+  "vt_vhm": {
+   "t": "Viettimes",
+   "d": "2026"
+  },
+  "vnd_vhm": {
+   "t": "VNDirect",
+   "d": "04/2026"
+  },
+  "shs_vhm": {
+   "t": "Shinhan",
+   "d": "09/2026"
+  },
+  "cafef_vhm": {
+   "t": "Vietcap qua CafeF",
+   "d": "09/2026"
+  },
+  "tnck_vhm": {
+   "t": "Chứng khoán (TNCK)",
+   "d": "03/2026"
+  },
+  "post_vhm": {
+   "t": "24hmoney",
+   "d": "2026"
+  }
+ },
+ "p": [
+  {
+   "ten": "Green Paradise (Cần Giờ)",
+   "tinh": "TP.HCM",
+   "tt": "mo_ban",
+   "dt": 2870,
+   "sp": "còn ~63.300 căn",
+   "gc": "Bán sỉ + lẻ; ghi nhận kéo dài đến 2041 (Vietcap)"
+  },
+  {
+   "ten": "Ocean Park 2 & 3",
+   "tinh": "Hưng Yên",
+   "tt": "mo_ban",
+   "dt": 752,
+   "gc": "Đang bàn giao"
+  },
+  {
+   "ten": "Wonder City (Đan Phượng)",
+   "tinh": "Hà Nội",
+   "tt": "mo_ban",
+   "gc": "Mở bán 2025, đang bàn giao"
+  },
+  {
+   "ten": "Royal Island",
+   "tinh": "Hải Phòng",
+   "tt": "mo_ban",
+   "gc": "Đang bàn giao"
+  },
+  {
+   "ten": "Golden City (Dương Kinh)",
+   "tinh": "Hải Phòng",
+   "tt": "mo_ban",
+   "dt": 240,
+   "gc": "Mở bán 2025"
+  },
+  {
+   "ten": "Green City (Hậu Nghĩa)",
+   "tinh": "Tây Ninh",
+   "tt": "mo_ban",
+   "dt": 197,
+   "gc": "Mở bán 2025, đang bàn giao"
+  },
+  {
+   "ten": "Saigon Park",
+   "tinh": "TP.HCM",
+   "tt": "mo_ban",
+   "gc": "~19% doanh số chưa ghi nhận (Q2/2026)"
+  },
+  {
+   "ten": "Global Gate Hạ Long",
+   "tinh": "Quảng Ninh",
+   "tt": "mo_ban",
+   "dt": 4110,
+   "gc": "~5.000 booking trong Q1/2026"
+  },
+  {
+   "ten": "Hải Vân Bay",
+   "tinh": "Đà Nẵng",
+   "tt": "trien_khai",
+   "gc": "Dự kiến mở bán 2026"
+  },
+  {
+   "ten": "Làng Vân",
+   "tinh": "Đà Nẵng",
+   "tt": "tuong_lai",
+   "dt": 512,
+   "gc": "Kỳ vọng mở bán 2026–27"
+  },
+  {
+   "ten": "Mỹ Lâm",
+   "tinh": "Tuyên Quang",
+   "tt": "tuong_lai",
+   "dt": 455,
+   "gc": "Kỳ vọng mở bán 2026–27"
+  },
+  {
+   "ten": "Vinhomes Cam Lâm",
+   "tinh": "Khánh Hòa",
+   "tt": "tuong_lai",
+   "dt": 10360,
+   "gc": "Đại đô thị sân bay"
+  },
+  {
+   "ten": "Apollo City (Hạ Long Xanh)",
+   "tinh": "Quảng Ninh",
+   "tt": "tuong_lai",
+   "dt": 5540
+  }
+ ]
+}

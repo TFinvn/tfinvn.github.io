@@ -1,0 +1,97 @@
+{
+ "code": "NLG",
+ "loai": "nha_o",
+ "cap_nhat": "19/12/2026",
+ "tom": [
+  "Quỹ đất sạch 681 ha.",
+  "2026 mở bán Waterpoint, Izumi City (Canaria), Elyse Island, Mizuki CC11, Sol Garden Hải Phòng; đang tính bán một phần quỹ đất Waterpoint, Izumi."
+ ],
+ "src": {
+  "vcbs_nlg": {
+   "t": "VCBS",
+   "d": "03/2026"
+  },
+  "el_nlg": {
+   "t": "Elibook",
+   "d": "2026"
+  },
+  "zn_nlg": {
+   "t": "Znews",
+   "d": "2026"
+  }
+ },
+ "p": [
+  {
+   "ten": "Southgate (Waterpoint GĐ1)",
+   "tinh": "Tây Ninh (Long An cũ)",
+   "tt": "mo_ban",
+   "dt": 165,
+   "sh": 50,
+   "gc": "The Pearl, Solaria Rise mở bán 9/2025"
+  },
+  {
+   "ten": "Izumi City",
+   "tinh": "Đồng Nai",
+   "tt": "mo_ban",
+   "dt": 170,
+   "sh": 65,
+   "gc": "Hạ tầng Carina ~90%; mở bán Canaria 2026"
+  },
+  {
+   "ten": "Mizuki Park",
+   "tinh": "TP.HCM",
+   "tt": "mo_ban",
+   "dt": 37,
+   "sh": 50,
+   "gc": "Phân khu CC11 mở bán 2026"
+  },
+  {
+   "ten": "Central Lake",
+   "tinh": "Cần Thơ",
+   "tt": "mo_ban",
+   "dt": 43,
+   "sh": 100,
+   "gc": "Đang bàn giao, mở bán giai đoạn cuối"
+  },
+  {
+   "ten": "Akari City",
+   "tinh": "TP.HCM",
+   "tt": "mo_ban",
+   "dt": 8.5,
+   "sh": 50,
+   "gc": "Lên phương án giai đoạn 3"
+  },
+  {
+   "ten": "An Zen Residences",
+   "tinh": "Hải Phòng",
+   "tt": "mo_ban",
+   "dt": 1.5,
+   "sh": 100,
+   "gc": "Đang bán"
+  },
+  {
+   "ten": "Paragon Đại Phước (Elyse Island)",
+   "tinh": "Đồng Nai",
+   "tt": "trien_khai",
+   "dt": 43,
+   "sh": 50,
+   "gc": "Hoàn thiện hạ tầng"
+  },
+  {
+   "ten": "Waterpoint GĐ2",
+   "tinh": "Tây Ninh (Long An cũ)",
+   "tt": "phap_ly",
+   "dt": 190,
+   "sh": 100,
+   "gc": "Xin giấy phép xây dựng"
+  },
+  {
+   "ten": "VSIP Hải Phòng",
+   "tinh": "Hải Phòng",
+   "tt": "phap_ly",
+   "dt": 21,
+   "sh": 50,
+   "gc": "Chờ duyệt điều chỉnh quy hoạch"
+  }
+ ]
+}

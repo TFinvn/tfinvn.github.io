@@ -1,0 +1,82 @@
+{
+ "code": "KDH",
+ "loai": "nha_o",
+ "cap_nhat": "19/12/2026",
+ "tom": [
+  "Quỹ đất hơn 500 ha, toàn bộ tại TP.HCM.",
+  "Gladia Heights mở bán ~500 căn ngày 1/8/2026; The Solina, Bình Trưng Đông bán từ 2027."
+ ],
+ "src": {
+  "vcap_kdh": {
+   "t": "Vietcap",
+   "d": "11/05/2026"
+  },
+  "24h_kdh": {
+   "t": "24hmoney",
+   "d": "08/2026"
+  }
+ },
+ "p": [
+  {
+   "ten": "Gladia by the Waters",
+   "tinh": "TP.HCM (Bình Trưng)",
+   "tt": "mo_ban",
+   "dt": 11.8,
+   "sp": "226 thấp tầng + 616 căn hộ",
+   "sh": 51,
+   "gc": "Thấp tầng bán >60% (Q1/2026); cao tầng mở bán 8/2026, bàn giao từ Q4/2027"
+  },
+  {
+   "ten": "Bình Trưng Đông",
+   "tinh": "TP.HCM",
+   "tt": "trien_khai",
+   "dt": 18.2,
+   "sp": "202 thấp tầng + 3.165 căn hộ",
+   "sh": 100,
+   "gc": "Bán và bàn giao dự kiến 2027"
+  },
+  {
+   "ten": "The Solina",
+   "tinh": "TP.HCM (Bình Hưng)",
+   "tt": "trien_khai",
+   "dt": 16.4,
+   "sp": "~500 thấp tầng + ~1.000 căn hộ",
+   "sh": 100,
+   "gc": "Đã khởi công; bán và bàn giao từ 2027"
+  },
+  {
+   "ten": "KCN Lê Minh Xuân mở rộng",
+   "tinh": "TP.HCM",
+   "tt": "trien_khai",
+   "dt": 109.9,
+   "sp": "~60 ha đất cho thuê",
+   "sh": 100,
+   "gc": "Cho thuê từ 2027"
+  },
+  {
+   "ten": "Cát Lái (An Lập)",
+   "tinh": "TP.HCM",
+   "tt": "chuyen_nhuong",
+   "dt": 8.2,
+   "sp": "202 thấp tầng",
+   "sh": 98,
+   "gc": "Chuyển nhượng Q1/2026 (2.550 tỷ)"
+  },
+  {
+   "ten": "Tân Tạo",
+   "tinh": "TP.HCM",
+   "tt": "tuong_lai",
+   "dt": 330,
+   "sh": 100,
+   "gc": "Bán dự kiến 2028"
+  },
+  {
+   "ten": "Phong Phú 2",
+   "tinh": "TP.HCM",
+   "tt": "tuong_lai",
+   "dt": 26,
+   "sh": 100,
+   "gc": "Bán dự kiến 2030"
+  }
+ ]
+}

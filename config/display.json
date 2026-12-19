@@ -794,6 +794,12 @@
           "(Tiền mặt + đầu tư ngắn hạn) / Tổng tài sản": true,
           "Hàng tồn kho / Tổng tài sản": true,
           "Nợ phải trả / Tổng tài sản": true
+        },
+        "Dự án KCN": {
+          "Dự án KCN": true
+        },
+        "Dự án": {
+          "Dự án": true
         }
       }
     },

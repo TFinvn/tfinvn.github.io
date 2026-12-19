@@ -1,0 +1,51 @@
+{
+ "code": "SZC",
+ "loai": "kcn",
+ "cap_nhat": "19/12/2026",
+ "tom": [
+  "KCN Châu Đức: 1.556 ha đất KCN, còn hơn 400 ha sẵn sàng cho thuê.",
+  "Kế hoạch 2026 cho thuê mới khoảng 25 ha."
+ ],
+ "tomsrc": [
+  "dsc_szc",
+  "cafeland_szc",
+  "vcci_szc",
+  "beta_szc"
+ ],
+ "note": "Đã cho thuê và tỷ lệ lấp đầy là số cuối 2024 (gần nhất có công bố).",
+ "p": [
+  {
+   "ten": "KCN Châu Đức",
+   "tinh": "TP.HCM (BR-VT cũ)",
+   "tt": "cho_thue",
+   "tong": 1556,
+   "con": 400,
+   "ld": 52,
+   "gia": 95,
+   "gc": "Đã cho thuê 570 ha, lấp đầy gần 52% (cuối 2024, VCCI); còn hơn 400 ha sẵn sàng cho thuê (DSC 08/2026); giá 90–100 USD/m²/chu kỳ (BETA)",
+   "src": "vcci_szc"
+  }
+ ],
+ "src": {
+  "dsc_szc": {
+   "t": "DSC – SZC cập nhật Q2/2026",
+   "d": "07/08/2026",
+   "u": "https://extgw.dsc.com.vn/eback/uploads/BC_SZC_Q2_2026_20260807_1457_7c84f96c2f.pdf"
+  },
+  "cafeland_szc": {
+   "t": "Cafeland – SZC kế hoạch 2026",
+   "d": "03/2026",
+   "u": "https://cafeland.vn/tin-tuc/sonadezi-chau-duc-dat-ke-hoach-loi-nhuan-2026-giam-manh-149964.html"
+  },
+  "vcci_szc": {
+   "t": "VCCI – SZC năm 2024 (đã cho thuê 570 ha, lấp đầy gần 52%)",
+   "d": "2025",
+   "u": "https://www.vcci.com.vn/tin-tuc/nam-2024-sonadezi-chau-duc-szc-bao-lai-hon-300-ty-dong"
+  },
+  "beta_szc": {
+   "t": "BETA Securities – SZC KQKD Q4/2025 (qua Stockbiz)",
+   "d": "2026",
+   "u": "https://stockbiz.vn/en/markets/research?ma=SZC"
+  }
+ }
+}

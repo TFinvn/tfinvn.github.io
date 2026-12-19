@@ -515,14 +515,14 @@
           "Cấu trúc chi phí": true,
           "CP bán hàng & QLDN / Doanh thu": true,
           "Chi phí sản xuất kinh doanh theo yếu tố": true,
-          "Lợi nhuận Tài chính": true
+          "Lợi nhuận Tài chính": false
         },
         "Hiệu quả & dòng tiền": {
           "Hiệu quả sử dụng vốn": true,
           "Biểu đồ lưu chuyển dòng tiền": true,
           "Khả năng thanh toán lãi vay": true,
-          "Tương quan dòng tiền HĐKD và nghĩa vụ lãi tích luỹ": true,
-          "Nghĩa vụ lãi tích luỹ": true
+          "Tương quan dòng tiền HĐKD và nghĩa vụ lãi tích luỹ": false,
+          "Nghĩa vụ lãi tích luỹ": false
         },
         "Vốn lưu động": {
           "Hàng tồn kho": true,
@@ -758,14 +758,14 @@
           "Cấu trúc lợi nhuận trước thuế": true,
           "Cấu trúc chi phí": true,
           "Chi phí sản xuất kinh doanh theo yếu tố": true,
-          "Lợi nhuận Tài chính": true
+          "Lợi nhuận Tài chính": false
         },
         "Hiệu quả & dòng tiền": {
           "Hiệu quả sử dụng vốn": true,
           "Biểu đồ lưu chuyển dòng tiền": true,
           "Khả năng thanh toán lãi vay": true,
-          "Tương quan dòng tiền HĐKD và nghĩa vụ lãi tích luỹ": true,
-          "Nghĩa vụ lãi tích luỹ": true
+          "Tương quan dòng tiền HĐKD và nghĩa vụ lãi tích luỹ": false,
+          "Nghĩa vụ lãi tích luỹ": false
         },
         "Vốn lưu động": {
           "Hàng tồn kho": true,

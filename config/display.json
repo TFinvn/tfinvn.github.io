@@ -243,11 +243,11 @@
   },
   "chung-khoan": {
     "Xếp hạng": {
+      "ROE (%)": true,
       "Tăng trưởng LNTT YoY (%)": true,
       "Tỷ trọng DT môi giới (%)": true,
       "Tăng trưởng tài sản tự doanh (%)": false,
       "ROA (%)": false,
-      "ROE (%)": true,
       "Tăng trưởng doanh thu YoY (%)": false,
       "Biên LN môi giới (%)": false,
       "Tăng trưởng LNST YoY (%)": false,

@@ -1,11 +1,11 @@
 // Mục SỐ LIỆU: /so-lieu/<ngành>/<tong-quan|chi-tiet|so-sanh>
-import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612191621';
-import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612191621';
-import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612191621';
-import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612191621';
-import { navigate, setUrl, link } from '../router.js?v=202612191621';
-import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612191621';
-import { withAbbr, RENAME } from '../lib/abbr.js?v=202612191621';
+import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612191630';
+import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612191630';
+import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612191630';
+import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612191630';
+import { navigate, setUrl, link } from '../router.js?v=202612191630';
+import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612191630';
+import { withAbbr, RENAME } from '../lib/abbr.js?v=202612191630';
 
 export const TABS = [['tong-quan', 'Ngành'], ['chi-tiet', 'Chi tiết'], ['so-sanh', 'So sánh']];
 const cache = {}, ST = {};
@@ -1280,14 +1280,39 @@ async function drawPortfolio(grid, code) {
   };
   render();
 }
+// B154 (Khoa 19/12) — chỉ số thị trường gắn với từng mã, lấy giá tương lai từ Investing (đọc thẳng trên trình duyệt như trang Hàng hóa)
+// BSR: crack spread 3-2-1 = (2 × xăng RBOB + 1 × dầu sưởi) × 42 / 3 − dầu Brent (USD/thùng) — Khoa 19/12: dùng Brent (BSR mua dầu theo giá Brent)
+const INVF = (id) => fetch(`https://api.investing.com/api/financialdata/${id}/historical/chart/?period=MAX&interval=P1M&pointscount=160`)
+  .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((j) => new Map((j.data || []).map((d) => [new Date(d[0]).toISOString().slice(0, 7), d[4]])));
+const MKT = {
+  BSR: { group: 'Biên lọc dầu (crack spread)', key: 'Crack spread 3-2-1', load: async () => {
+    const [w, g, h] = await Promise.all([INVF(8833), INVF(954867), INVF(8988)]);
+    const ms = [...w.keys()].filter((m) => g.has(m) && h.has(m) && w.get(m) > 0).sort();
+    return { labels: ms.map((m) => `${m.slice(5)}/${m.slice(0, 4)}`), parts: [
+      { kind: 'bar', grouping: 'clustered', sec: true, series: [{ name: 'Crack spread 3-2-1', data: ms.map((m) => (2 * g.get(m) + h.get(m)) * 42 / 3 - w.get(m)), unit: 'USD/thùng', fix: '#227C45' }] },
+      { kind: 'line', grouping: 'standard', sec: true, series: [{ name: 'Dầu Brent', data: ms.map((m) => w.get(m)), unit: 'USD/thùng', fix: '#B8903F' }] }] };
+  } },
+};
+const MKT_CACHE = {};
+function drawMkt(grid, code) {
+  const M = MKT[code], k = st.range * 12;
+  (MKT_CACHE[code] = MKT_CACHE[code] || M.load()).then((d) => {
+    if (st.ent !== code || st.cat !== M.group) return;
+    const s0 = Math.max(0, d.labels.length - k);
+    xlDraw(grid, 'bc-m0', { title: 'Crack spread 3-2-1 & giá dầu Brent', labels: d.labels.slice(s0),
+      parts: d.parts.map((p) => ({ ...p, series: p.series.map((x) => ({ ...x, data: x.data.slice(s0) })) })) });
+    const note = el('p', { class: 'muted', style: 'font-size:12px;margin:4px 2px 0' }, 'Crack spread 3-2-1 = (2 thùng xăng RBOB + 1 thùng dầu sưởi − 3 thùng dầu Brent) / 3, giá đóng cửa cuối tháng hợp đồng tương lai (Investing.com). Đo biên lợi nhuận gộp của nhà máy lọc dầu — biên rộng thì BSR thường lãi tốt.');
+    $('grp-extras').replaceChildren(note);
+  }).catch(() => { MKT_CACHE[code] = null; grid.appendChild(el('p', { class: 'muted' }, 'Chưa tải được giá dầu từ Investing — thử tải lại trang.')); });
+}
 // B143 (Khoa 19/12) — SX & BĐS: cơ cấu doanh thu = DT bán hàng (thuần) + DT tài chính, kèm tỷ trọng DT tài chính
 const KQ_DT = { group: 'Kết quả kinh doanh', key: 'Cơ cấu doanh thu', title: 'Cơ cấu doanh thu: bán hàng & tài chính', parts: [
   { kind: 'bar', grouping: 'stacked', sec: true, series: [{ name: 'Doanh thu bán hàng', row: 4 }, { name: 'Doanh thu tài chính', row: 117 }] },
-  { kind: 'line', grouping: 'standard', sec: false, series: [{ name: 'Tỷ trọng DT tài chính / tổng DT', row: '_dttc', fix: '#E6A100' }] }] };
+  { kind: 'line', grouping: 'standard', sec: false, series: [{ name: 'Tỷ trọng DT tài chính / tổng DT', row: '_dttc', fix: '#B8903F' }] }] };
 // B146: cột LN theo đúng chỉ tiêu BCTC (LN gộp + LN TC + liên kết + khác + CP BH&QLDN âm) — cộng lại = LNTT
 const KQ_LN = { group: 'Kết quả kinh doanh', key: 'Cơ cấu lợi nhuận', title: 'Cơ cấu lợi nhuận trước thuế: kinh doanh chính & tài chính', parts: [
   { kind: 'bar', grouping: 'stacked', sec: true, series: [{ name: 'Lợi nhuận gộp', row: 5 }, { name: 'LN tài chính', row: 19 }, { name: 'LN công ty liên kết', row: 20 }, { name: 'LN khác', row: 21 }, { name: 'CP bán hàng & QLDN', row: 22 }] },
-  { kind: 'line', grouping: 'standard', sec: false, series: [{ name: 'Tỷ trọng LN tài chính / LNTT', row: '_lntc', fix: '#C2185B' }] }] };
+  { kind: 'line', grouping: 'standard', sec: false, series: [{ name: 'Tỷ trọng LN tài chính / LNTT', row: '_lntc', fix: '#7A5C9E' }] }] };
 function kqDetail(X, list) {
   if (!X || !X.rows || !X.rows['4'] || !X.rows['117']) return list;
   if (!X.rows._dttc) {
@@ -1318,7 +1343,11 @@ function kqFix(X) {
     if (c.key === 'Tỷ trọng khoản phải thu' && SC.key === 'realestate' && X.rows['47'] && X.rows['40'] && X.rows['76']) // B150 (Khoa 19/12): BĐS gộp phải thu NH + DH + tỷ trọng vào 1 chart
       return { ...c, title: 'Phải thu ngắn hạn & dài hạn', parts: [
         { kind: 'bar', grouping: 'stacked', sec: true, series: [{ name: 'Phải thu ngắn hạn', row: 47 }, { name: 'Phải thu dài hạn', row: 40 }] },
-        { kind: 'line', grouping: 'standard', sec: false, series: [{ name: 'Phải thu / Tổng tài sản', row: 76, fix: '#E6A100' }] }] }; // tăng trưởng YoY phải thu DH nổ hàng nghìn % khi nền gần 0 → bỏ
+        { kind: 'line', grouping: 'standard', sec: false, series: [{ name: 'Phải thu / Tổng tài sản', row: 76, fix: '#B8903F' }] }] }; // tăng trưởng YoY phải thu DH nổ hàng nghìn % khi nền gần 0 → bỏ
+    if (c.key === 'Biểu đồ lưu chuyển dòng tiền' && ['13', '14', '15', '60'].every((r) => X.rows[r])) // B153 (Khoa 19/12): kiểu cột chồng HĐKD/ĐT/TC + tiền cuối kỳ
+      return { ...c, title: 'Lưu chuyển tiền tệ', parts: [
+        { kind: 'bar', grouping: 'stacked', sec: true, series: [{ name: 'Từ hoạt động kinh doanh', row: 13, fix: '#227C45' }, { name: 'Từ hoạt động đầu tư', row: 14, fix: '#D9785A' }, { name: 'Từ hoạt động tài chính', row: 15, fix: '#B8903F' }] },
+        { kind: 'line', grouping: 'standard', sec: true, series: [{ name: 'Tiền và tương đương tiền cuối kỳ', row: 60, fix: '#4A79A0' }] }] };
     if (c.key === 'Biểu đồ doanh thu và lợi nhuận') return { ...c, parts: c.parts.map((p) => (p.kind === 'bar' ? { ...p, series: [...p.series].reverse() } : p)) };
     if (c.key !== 'Doanh thu' || !c.parts.some((p) => p.series.some((x) => x.row === 90))) return c;
     return { ...c, title: 'Doanh thu, lợi nhuận và tăng trưởng YoY', parts: [
@@ -1333,7 +1362,8 @@ function renderDetailXL(code) {
   const KG = KPID[code] ? [...new Set(KPID[code].charts.map((c) => c.group))] : [];
   const groups = [...new Set(DET.map((c) => c.group))].sort((a, b) => order.indexOf(a) - order.indexOf(b))
     .filter((g) => DET.some((c) => c.group === g && xlShow('Chi tiết', c.key, g)));
-  { const at = groups.indexOf('Kết quả kinh doanh') + 1; groups.splice(at, 0, ...KG); } // B151 (Khoa 19/12): nhóm data riêng của mã (KPI) đứng ngay sau Kết quả kinh doanh
+  const EXG = MKT[code] && xlShow('Chi tiết', MKT[code].key, MKT[code].group) ? [MKT[code].group] : []; // B154: chỉ số thị trường riêng của mã (vd. BSR: crack spread)
+  { const at = groups.indexOf('Kết quả kinh doanh') + 1; groups.splice(at, 0, ...KG, ...EXG); } // B151 (Khoa 19/12): nhóm data riêng của mã (KPI) đứng ngay sau Kết quả kinh doanh
   if (!groups.includes(st.cat)) st.cat = groups[0];
   $('cat-chips').replaceChildren(...groups.map((g) => {
     const x = el('button', { class: 'chip', 'aria-pressed': String(g === st.cat) }, g);
@@ -1342,6 +1372,7 @@ function renderDetailXL(code) {
   dropCharts('bc-');
   const grid = $('ent-charts'); grid.replaceChildren();
   if (KG.includes(st.cat)) { drawKpi(grid, code, st.cat); $('grp-extras').replaceChildren(); return; }
+  if (EXG.includes(st.cat)) { drawMkt(grid, code); $('grp-extras').replaceChildren(); return; }
   if (SC.key === 'securities' && st.cat === 'Tự doanh' && xlShow('Chi tiết', 'Danh mục cổ phiếu tự doanh', 'Tự doanh')) drawPortfolio(grid, code); // B123: danh mục cổ phiếu tự doanh (thuyết minh BCTC)
   const yr = st.freq === 'Y' && XL.years;
   const Q = yr ? XL.years.map(String) : XL.quarters.map((q) => q.replace('/', ' ')), k = Math.min(Q.length, st.range * (yr ? 1 : 4));

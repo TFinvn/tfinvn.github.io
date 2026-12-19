@@ -614,6 +614,9 @@
           "VHC thị trường EU": true,
           "VHC thị trường Trung Quốc": true,
           "VHC thị trường Thị trường khác": true
+        },
+        "Biên lọc dầu (crack spread)": {
+          "Crack spread 3-2-1": true
         }
       }
     },

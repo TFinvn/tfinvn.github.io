@@ -265,7 +265,7 @@
       "Funding cost (%)": true,
       "Take rate cổ phiếu (%)": true,
       "Take rate môi giới (%)": true,
-      "Tự doanh / VCSH": true,
+      "Tự doanh / VCSH": false,
       "Tổng tài sản / VCSH (%)": false
     },
     "Tổng quan": {

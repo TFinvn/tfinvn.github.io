@@ -246,7 +246,7 @@
       "Tăng trưởng LNTT YoY (%)": true,
       "Tỷ trọng DT môi giới (%)": true,
       "Tăng trưởng tài sản tự doanh (%)": true,
-      "ROA (%)": true,
+      "ROA (%)": false,
       "ROE (%)": true,
       "Tăng trưởng doanh thu YoY (%)": true,
       "Biên LN môi giới (%)": true,

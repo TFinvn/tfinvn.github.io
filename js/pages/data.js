@@ -1,11 +1,11 @@
 // Mục SỐ LIỆU: /so-lieu/<ngành>/<tong-quan|chi-tiet|so-sanh>
-import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612191437';
-import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612191437';
-import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612191437';
-import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612191437';
-import { navigate, setUrl, link } from '../router.js?v=202612191437';
-import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612191437';
-import { withAbbr, RENAME } from '../lib/abbr.js?v=202612191437';
+import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612191444';
+import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612191444';
+import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612191444';
+import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612191444';
+import { navigate, setUrl, link } from '../router.js?v=202612191444';
+import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612191444';
+import { withAbbr, RENAME } from '../lib/abbr.js?v=202612191444';
 
 export const TABS = [['tong-quan', 'Ngành'], ['chi-tiet', 'Chi tiết'], ['so-sanh', 'So sánh']];
 const cache = {}, ST = {};
@@ -947,8 +947,20 @@ function renderXepHang() {
       : [{ kind: 'bar', grouping: 'clustered', series: [{ name: nm(c.sub), data: v, unit: c.unit }] }];
     const tw = tbW(c.sub, yr), tbv = tw ? tw[tw.length - 1] : c.tb;
     if (tbv != null && !SC.noTB) parts.push({ kind: 'line', series: [{ name: 'TB ngành', data: cats.map(() => tbv), unit: c.unit, tb: true }] });
-    xlDraw(grid, 'rk-' + i, { title: mm ? mm.title : withAbbr(nm(c.title)), labels: cats, parts, allLabels: true,
-      sub: am.length ? `cột: ${am.map((a) => a.key.replace(' (tỷ đồng)', '')).join(' + ')} (tỷ đồng, trục trái) · chấm: ${[c, ...mg].map((o) => short(nm(o.sub))).join(', ')} (trục phải) · xếp theo ${mg.length ? short(nm(c.sub)) : 'chấm'}` : undefined });
+    const pbOn = SC.key === 'securities' && c0.key === 'ROE (%)' && !yr && am.length && D.series.BVPS; // B135 (Khoa 19/12): ROE kèm chấm P/B (giá hiện tại / BVPS quý gần nhất)
+    const spec = { title: mm ? mm.title : pbOn ? 'ROE & P/B' : withAbbr(nm(c.title)), labels: cats, parts, allLabels: true,
+      sub: am.length ? `cột: ${am.map((a) => a.key.replace(' (tỷ đồng)', '')).join(' + ')} (tỷ đồng, trục trái) · chấm: ${[c, ...mg].map((o) => short(nm(o.sub))).join(', ')} (trục phải) · xếp theo ${mg.length ? short(nm(c.sub)) : 'chấm'}${pbOn ? ' · chấm xanh: P/B = giá hiện tại / BVPS ' + lastQ() + ' (trục phải ngoài cùng, lần)' : ''}` : undefined };
+    xlDraw(grid, 'rk-' + i, spec);
+    if (pbOn) (async () => {
+      const bv = (k) => { const a = (D.series.BVPS || {})[k]; if (!a) return null; for (let j = a.length - 1; j >= 0; j--) if (a[j] != null) return a[j]; return null; };
+      const px = await Promise.all(cats.map(async (k) => { if (PRICE_NOW[k] === undefined) { try { const t = Math.floor(Date.now() / 1000); const j = await getJSON(`https://dchart-api.vndirect.com.vn/dchart/history?resolution=D&symbol=${k}&from=${t - 86400 * 10}&to=${t}`); PRICE_NOW[k] = j.c && j.c.length ? Math.round(j.c[j.c.length - 1] * 1000) : null; } catch (e) { PRICE_NOW[k] = null; } } return PRICE_NOW[k]; }));
+      const pb = cats.map((k, j) => { const b = bv(k); return px[j] && b > 0 ? px[j] / b : null; });
+      if (!pb.some((x) => x != null)) return;
+      const cv = document.getElementById('rk-' + i), card = cv && cv.closest('.card'); if (!card) return;
+      const tmp = document.createElement('div'); card.replaceWith(tmp);
+      const sp = { ...spec, parts: spec.parts.map((p, pi) => (pi === 1 ? { ...p, series: [...p.series, { name: 'P/B', data: pb, unit: 'x', fix: '#1E88E5', dots: true, ax3: true }] } : p)) };
+      xlDraw(tmp, 'rk-' + i, sp); tmp.replaceWith(...tmp.childNodes);
+    })();
   });
   const tbl = fromD && !SC.noOvTable && show('Tổng quan', 'Bảng chỉ số');
   $('rk-table-block').classList.toggle('hidden', !tbl);

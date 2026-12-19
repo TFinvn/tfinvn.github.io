@@ -1,6 +1,6 @@
 // Vẽ biểu đồ theo định nghĩa lấy từ file Excel: cột / đường / vùng; cụm, chồng, chồng 100%; 2 trục khi khác đơn vị.
-import { fmt } from './format.js?v=202612191437';
-import { C, draw, charts, chartCard, axisOpts, xCat, legendItem } from './charts.js?v=202612191437';
+import { fmt } from './format.js?v=202612191444';
+import { C, draw, charts, chartCard, axisOpts, xCat, legendItem } from './charts.js?v=202612191444';
 
 // Bảng màu cố định (đủ cho 16 mã) — mã nào cũng giữ một màu
 export const PAL = [...C.s, '#5B6B82', '#D4A017', '#2E7D5B', '#B03A6F', '#6C8EBF', '#8C6D46', '#3B3F8F', '#7FA36B', '#C0504D', '#4BACC6'];
@@ -46,14 +46,14 @@ export function xlDraw(grid, id, spec) {
   const bySec = parts.some((p) => p.sec !== undefined && p.sec !== p1.sec);
   const onLeft = (p, s) => (bySec ? p.sec === p1.sec : s.unit === p1.series[0].unit);
   const u1 = p1.series[0].unit;
-  const right = parts.flatMap((p) => p.series.filter((s) => !onLeft(p, s)));
+  const right = parts.flatMap((p) => p.series.filter((s) => !s.ax3 && !onLeft(p, s)));
   const u2 = right.length ? right[0].unit : undefined;
   const sets = [], nSer = parts.reduce((t, p) => t + p.series.length, 0);
   parts.forEach((p, pi) => {
     const stacked = p.grouping === 'stacked' || p.grouping === 'percentStacked';
     p.series.forEach((s, si) => {
       const color = s.color;
-      const yAxisID = onLeft(p, s) ? 'y' : 'y1';
+      const yAxisID = s.ax3 ? 'y2' : onLeft(p, s) ? 'y' : 'y1'; // B135: ax3 = trục phải thứ 2 (vd. P/B lần cạnh ROE %)
       const tg = s.toggle != null ? !!s.toggle : nSer > 1 && !s.tb; // mọi chart có từ 2 chỉ tiêu: bấm chú thích để bật/tắt (gạch ngang) — Khoa 16/12
       const base = { label: s.name, data: s.data, unit: s.unit, raw: s.raw, rawUnit: s.rawUnit, yAxisID, toggle: tg, hidden: tg && ((spec.title + '|' + s.name) in VIS ? !VIS[spec.title + '|' + s.name] : !!s.defHidden) };
       if (p.kind === 'bar') {
@@ -100,6 +100,8 @@ export function xlDraw(grid, id, spec) {
   }
   const scales = { x: { ...xCat, stacked: anyStack, ...(spec.allLabels || spec.labels.length <= 6 ? { ticks: { ...xCat.ticks, autoSkip: false, font: { size: 10, ...(spec.allLabels ? { weight: '600' } : {}) }, ...(spec.allLabels ? { color: C.text } : {}), ...(spec.labels.length > 18 ? { maxRotation: 90, minRotation: 90 } : {}) } } : {}) }, y: { ...axisOpts(u1), stacked: anyStack, ...(pct100 && u1 === '%' ? { max: 1, min: 0 } : {}) } };
   if (u2) scales.y1 = { ...axisOpts(u2), position: 'right', grid: { drawOnChartArea: false }, stacked: false };
+  const a3 = parts.flatMap((p) => p.series).find((x) => x.ax3);
+  if (a3) scales.y2 = { ...axisOpts(a3.unit), position: 'right', grid: { drawOnChartArea: false }, stacked: false, beginAtZero: true, ticks: { ...(axisOpts(a3.unit).ticks || {}), color: a3.fix || undefined } };
   const head = ['Kỳ', ...sets.map((d) => d.label)];
   const rows = spec.labels.map((l, i) => [l, ...sets.map((d) => fmt(d.raw ? d.raw[i] : d.data[i], d.raw ? d.rawUnit : d.unit))]);
   draw(id, {

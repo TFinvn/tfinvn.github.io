@@ -1,11 +1,11 @@
 // Mục SỐ LIỆU: /so-lieu/<ngành>/<tong-quan|chi-tiet|so-sanh>
-import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612191444';
-import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612191444';
-import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612191444';
-import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612191444';
-import { navigate, setUrl, link } from '../router.js?v=202612191444';
-import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612191444';
-import { withAbbr, RENAME } from '../lib/abbr.js?v=202612191444';
+import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612191451';
+import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612191451';
+import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612191451';
+import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612191451';
+import { navigate, setUrl, link } from '../router.js?v=202612191451';
+import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612191451';
+import { withAbbr, RENAME } from '../lib/abbr.js?v=202612191451';
 
 export const TABS = [['tong-quan', 'Ngành'], ['chi-tiet', 'Chi tiết'], ['so-sanh', 'So sánh']];
 const cache = {}, ST = {};
@@ -947,12 +947,13 @@ function renderXepHang() {
       : [{ kind: 'bar', grouping: 'clustered', series: [{ name: nm(c.sub), data: v, unit: c.unit }] }];
     const tw = tbW(c.sub, yr), tbv = tw ? tw[tw.length - 1] : c.tb;
     if (tbv != null && !SC.noTB) parts.push({ kind: 'line', series: [{ name: 'TB ngành', data: cats.map(() => tbv), unit: c.unit, tb: true }] });
-    const pbOn = SC.key === 'securities' && c0.key === 'ROE (%)' && !yr && am.length && D.series.BVPS; // B135 (Khoa 19/12): ROE kèm chấm P/B (giá hiện tại / BVPS quý gần nhất)
+    const pbOn = !yr && am.length && ((SC.key === 'securities' && c0.key === 'ROE (%)' && D.series.BVPS) || (SC.key === 'bank' && c0.key === 'Tỷ suất sinh lời trên VCSH' && D.series['VCSH thuộc về công ty mẹ'] && D.series['Số lượng cổ phiếu lưu hành'])); // B136: thêm ngân hàng (BVPS = VCSH công ty mẹ / số CP lưu hành) // B135 (Khoa 19/12): ROE kèm chấm P/B (giá hiện tại / BVPS quý gần nhất)
     const spec = { title: mm ? mm.title : pbOn ? 'ROE & P/B' : withAbbr(nm(c.title)), labels: cats, parts, allLabels: true,
       sub: am.length ? `cột: ${am.map((a) => a.key.replace(' (tỷ đồng)', '')).join(' + ')} (tỷ đồng, trục trái) · chấm: ${[c, ...mg].map((o) => short(nm(o.sub))).join(', ')} (trục phải) · xếp theo ${mg.length ? short(nm(c.sub)) : 'chấm'}${pbOn ? ' · chấm xanh: P/B = giá hiện tại / BVPS ' + lastQ() + ' (trục phải ngoài cùng, lần)' : ''}` : undefined };
     xlDraw(grid, 'rk-' + i, spec);
     if (pbOn) (async () => {
-      const bv = (k) => { const a = (D.series.BVPS || {})[k]; if (!a) return null; for (let j = a.length - 1; j >= 0; j--) if (a[j] != null) return a[j]; return null; };
+      const lastV = (a) => { if (!a) return null; for (let j = a.length - 1; j >= 0; j--) if (a[j] != null) return a[j]; return null; };
+      const bv = (k) => (SC.key === 'bank' ? ((v, n) => (v != null && n > 0 ? v * 1e9 / n : null))(lastV((D.series['VCSH thuộc về công ty mẹ'] || {})[k]), lastV((D.series['Số lượng cổ phiếu lưu hành'] || {})[k])) : lastV((D.series.BVPS || {})[k]));
       const px = await Promise.all(cats.map(async (k) => { if (PRICE_NOW[k] === undefined) { try { const t = Math.floor(Date.now() / 1000); const j = await getJSON(`https://dchart-api.vndirect.com.vn/dchart/history?resolution=D&symbol=${k}&from=${t - 86400 * 10}&to=${t}`); PRICE_NOW[k] = j.c && j.c.length ? Math.round(j.c[j.c.length - 1] * 1000) : null; } catch (e) { PRICE_NOW[k] = null; } } return PRICE_NOW[k]; }));
       const pb = cats.map((k, j) => { const b = bv(k); return px[j] && b > 0 ? px[j] / b : null; });
       if (!pb.some((x) => x != null)) return;

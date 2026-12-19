@@ -1,19 +1,19 @@
 // Trang quản trị TFin (bản GitHub Pages): bật/tắt biểu đồ, lưu thẳng config/display.json vào kho GitHub
-import { $, el } from './lib/dom.js?v=202612191451';
-import { withAbbr } from './lib/abbr.js?v=202612191451';
-import { initPosts, showList, isDirty } from './admin-posts.js?v=202612191451';
-import { initFormulas } from './admin-formulas.js?v=202612191451';
-import { initBctc, renderSaved } from './admin-bctc.js?v=202612191451';
-import { initMacro, renderMacro } from './admin-macro.js?v=202612191451';
-import { initKafi, loadKafi, kafiDirty } from './admin-kafi.js?v=202612191451';
+import { $, el } from './lib/dom.js?v=202612191455';
+import { withAbbr } from './lib/abbr.js?v=202612191455';
+import { initPosts, showList, isDirty } from './admin-posts.js?v=202612191455';
+import { initFormulas } from './admin-formulas.js?v=202612191455';
+import { initBctc, renderSaved } from './admin-bctc.js?v=202612191455';
+import { initMacro, renderMacro } from './admin-macro.js?v=202612191455';
+import { initKafi, loadKafi, kafiDirty } from './admin-kafi.js?v=202612191455';
 
 const SECTOR_LABEL = { 'ngan-hang': 'Ngân hàng', 'chung-khoan': 'Chứng khoán', 'bat-dong-san': 'Bất động sản', 'san-xuat': 'Sản xuất' };
 const FILE = 'config/display.json';
 const LS = 'tfin_admin_github';
 const REMOVED = new Set(['chung-khoan|Sinh lời|Biên lợi nhuận gộp', 'chung-khoan|Sinh lời|Doanh thu', 'chung-khoan|Môi giới|BLN Môi giới',
   'san-xuat|Kết quả kinh doanh|Biên lợi nhuận', 'bat-dong-san|Kết quả kinh doanh|Biên lợi nhuận',
-  'chung-khoan|Cho vay margin|Tăng trưởng số tiền Margin cho vay', 'chung-khoan|Cho vay margin|Cho vay ký quỹ', 'chung-khoan|Tự doanh|Mảng Tự doanh', 'chung-khoan|Tự doanh|Hiệu suất đầu tư mảng tự doanh', 'chung-khoan|Tự doanh|BLN Tự doanh', 'chung-khoan|Tự doanh|Cơ cấu tài sản tự doanh', 'chung-khoan|Tự doanh|Tỷ trọng lãi FVTPL', 'chung-khoan|Tự doanh|Giá gốc FVTPL', 'chung-khoan|Tự doanh|Giá gốc AFS', 'chung-khoan|Tự doanh|Giá gốc HTM', 'chung-khoan|Tự doanh|Giá gốc đầu tư tài chính', 'chung-khoan|Xếp hạng|Biên lợi nhuận gộp (%)', 'chung-khoan|Xếp hạng|Tỷ trọng DT môi giới (%)', 'chung-khoan|Xếp hạng|Tăng trưởng margin (%)', 'chung-khoan|Xếp hạng|Margin rate (%)', 'chung-khoan|Xếp hạng|Tổng tài sản / VCSH (%)', 'chung-khoan|Xếp hạng|Tăng trưởng LNTT YoY (%)', 'chung-khoan|Xếp hạng|Take rate môi giới (%)', 'chung-khoan|So sánh|Sinh lời|Biên lợi nhuận gộp (%)']); // B103, B104
-const SHOW_AS = { 'chung-khoan|Biên LNTT': 'Doanh thu, LNTT', 'chung-khoan|Mảng cho vay': 'Biên lợi nhuận cho vay', 'chung-khoan|Cấu trúc phân bổ tài sản': 'Tỷ trọng phân bổ tài sản', 'chung-khoan|Tài sản tự doanh': 'Tài sản & hiệu suất tự doanh', 'chung-khoan|Xếp hạng|Biên LN môi giới (%)': 'Biên LN & tỷ trọng DT môi giới', 'chung-khoan|Xếp hạng|Biên LNTT (%)': 'Biên LNTT & tăng trưởng LNTT', 'chung-khoan|Xếp hạng|Take rate cổ phiếu (%)': 'Take rate cổ phiếu & môi giới (gồm phái sinh)', 'chung-khoan|Xếp hạng|Margin spread (%)': 'Margin: lãi suất, spread & tăng trưởng' }; // B101: tên chart trên web khác khóa config
+  'chung-khoan|Cho vay margin|Tăng trưởng số tiền Margin cho vay', 'chung-khoan|Cho vay margin|Cho vay ký quỹ', 'chung-khoan|Tự doanh|Mảng Tự doanh', 'chung-khoan|Tự doanh|Hiệu suất đầu tư mảng tự doanh', 'chung-khoan|Tự doanh|BLN Tự doanh', 'chung-khoan|Tự doanh|Cơ cấu tài sản tự doanh', 'chung-khoan|Tự doanh|Tỷ trọng lãi FVTPL', 'chung-khoan|Tự doanh|Giá gốc FVTPL', 'chung-khoan|Tự doanh|Giá gốc AFS', 'chung-khoan|Tự doanh|Giá gốc HTM', 'chung-khoan|Tự doanh|Giá gốc đầu tư tài chính', 'chung-khoan|Xếp hạng|Biên lợi nhuận gộp (%)', 'chung-khoan|Xếp hạng|Tỷ trọng DT môi giới (%)', 'chung-khoan|Xếp hạng|Tăng trưởng margin (%)', 'chung-khoan|Xếp hạng|Margin rate (%)', 'chung-khoan|Xếp hạng|Tỷ lệ margin ĐANG CHO VAY (%)', 'chung-khoan|Xếp hạng|Tổng tài sản / VCSH (%)', 'chung-khoan|Xếp hạng|Tăng trưởng LNTT YoY (%)', 'chung-khoan|Xếp hạng|Take rate môi giới (%)', 'chung-khoan|So sánh|Sinh lời|Biên lợi nhuận gộp (%)']); // B103, B104
+const SHOW_AS = { 'chung-khoan|Biên LNTT': 'Doanh thu, LNTT', 'chung-khoan|Mảng cho vay': 'Biên lợi nhuận cho vay', 'chung-khoan|Cấu trúc phân bổ tài sản': 'Tỷ trọng phân bổ tài sản', 'chung-khoan|Tài sản tự doanh': 'Tài sản & hiệu suất tự doanh', 'chung-khoan|Xếp hạng|Biên LN môi giới (%)': 'Biên LN & tỷ trọng DT môi giới', 'chung-khoan|Xếp hạng|Biên LNTT (%)': 'Biên LNTT & tăng trưởng LNTT', 'chung-khoan|Xếp hạng|Take rate cổ phiếu (%)': 'Take rate cổ phiếu & môi giới (gồm phái sinh)', 'chung-khoan|Xếp hạng|Margin spread (%)': 'Margin: lãi suất, spread & tỷ lệ đang cho vay' }; // B101: tên chart trên web khác khóa config
 const short = (n) => n.replace(/ \(%\)$/, '');
 
 function toast(msg) {

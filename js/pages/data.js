@@ -1,11 +1,11 @@
 // Mục SỐ LIỆU: /so-lieu/<ngành>/<tong-quan|chi-tiet|so-sanh>
-import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612182250';
-import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612182250';
-import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612182250';
-import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612182250';
-import { navigate, setUrl, link } from '../router.js?v=202612182250';
-import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612182250';
-import { withAbbr, RENAME } from '../lib/abbr.js?v=202612182250';
+import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612191137';
+import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612191137';
+import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612191137';
+import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612191137';
+import { navigate, setUrl, link } from '../router.js?v=202612191137';
+import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612191137';
+import { withAbbr, RENAME } from '../lib/abbr.js?v=202612191137';
 
 export const TABS = [['tong-quan', 'Ngành'], ['chi-tiet', 'Chi tiết'], ['so-sanh', 'So sánh']];
 const cache = {}, ST = {};
@@ -1322,6 +1322,11 @@ function renderDetailXL(code) {
         if (p.kind === 'line' && !x.tb) x.data = yv;
         if (p.kind === 'bar' && /Lãi thu/.test(x.name)) { x.data = I.slice(-k); if (yr) x.name = 'Lãi thu từ Margin trong năm'; }
       }));
+    }
+    if (SC.key === 'securities' && c.key === 'Tài sản tự doanh') { // B118 (Khoa 19/12): gộp 'Cơ cấu tài sản tự doanh' vào đây = 3 đường tỷ trọng % ẩn sẵn
+      const bp = parts.find((p) => p.kind === 'bar'), lp = parts.find((p) => p.kind === 'line');
+      if (bp && lp) { const tot = bp.series[0].data.map((_, i) => bp.series.reduce((t, x) => t + (x.data[i] || 0), 0));
+        bp.series.forEach((x, j) => lp.series.push({ name: 'Tỷ trọng ' + x.name.replace('Tài sản ', ''), data: x.data.map((v, i) => (v == null || !(tot[i] > 0) ? null : v / tot[i])), unit: '%', ci: 3 + j, toggle: true, defHidden: true })); }
     }
     if (SC.key === 'securities' && c.key === 'Hiệu suất đầu tư mảng tự doanh') parts.forEach((p) => { // B114: TS Tự doanh trước, LN sau; B115: theo quý quy năm ×4
       if (p.kind === 'bar') p.series.reverse();

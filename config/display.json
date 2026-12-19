@@ -354,7 +354,7 @@
       "Chỉ số": {
         "Sinh lời": {
           "ROE (%)": true,
-          "ROA (%)": true,
+          "ROA (%)": false,
           "Biên LNTT (%)": true,
           "Biên LNST (%)": true,
           "Biên lợi nhuận gộp (%)": false

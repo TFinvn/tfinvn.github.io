@@ -1,11 +1,11 @@
 // Mục SỐ LIỆU: /so-lieu/<ngành>/<tong-quan|chi-tiet|so-sanh>
-import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612192116';
-import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612192116';
-import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612192116';
-import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612192116';
-import { navigate, setUrl, link } from '../router.js?v=202612192116';
-import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612192116';
-import { withAbbr, RENAME } from '../lib/abbr.js?v=202612192116';
+import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612192128';
+import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612192128';
+import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612192128';
+import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612192128';
+import { navigate, setUrl, link } from '../router.js?v=202612192128';
+import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612192128';
+import { withAbbr, RENAME } from '../lib/abbr.js?v=202612192128';
 
 export const TABS = [['tong-quan', 'Ngành'], ['chi-tiet', 'Chi tiết'], ['so-sanh', 'So sánh']];
 const cache = {}, ST = {};
@@ -774,7 +774,7 @@ function tnCharts(T, sys) {
     const last = S.map((v, i) => [v, i]).filter((x) => x[0] != null).pop(), sh = T.L[last[1]] / last[0];
     out.push({ key: 'Toàn ngành · Tín dụng niêm yết so với toàn hệ thống', title: 'Toàn ngành · Tín dụng niêm yết so với toàn hệ thống',
       sub: `tỷ đồng (trục trái) · tỷ lệ (trục phải) · niêm yết chiếm ${fmt(sh, '%')} hệ thống (${T.q[last[1]]})`,
-      parts: combo([bar(`${XL.codes.length} NH niêm yết`, T.L, 0), bar('Toàn hệ thống (NHNN)', S, 1)], [ln('YoY niêm yết', T.ch(T.L, 4), 2), ln('YoY toàn hệ thống', T.ch(S, 4), 3, [5, 3]), ln('YTD niêm yết', T.ytd(T.L), 4), ln('YTD toàn hệ thống', T.ytd(S), 5)]) }); // B82 (Khoa 18/12): thêm YTD
+      parts: combo([bar(`${XL.codes.length} NH niêm yết`, T.L, 0), bar('Toàn hệ thống (NHNN)', S, 1)], [ln('QoQ niêm yết', T.ch(T.L, 1), 6), ln('QoQ toàn hệ thống', T.ch(S, 1), 7, [2, 3]), ln('YoY niêm yết', T.ch(T.L, 4), 2), ln('YoY toàn hệ thống', T.ch(S, 4), 3, [5, 3]), ln('YTD niêm yết', T.ytd(T.L), 4), ln('YTD toàn hệ thống', T.ytd(S), 5)]) }); // B82 (Khoa 18/12): thêm YTD
   }
   out.push(
     // số dư (nợ xấu, nhóm 2): thêm YTD = so với cuối năm trước; trích lập là số phát sinh → "lũy kế từ đầu năm so với cùng kỳ" (Khoa 17/12)
@@ -1706,7 +1706,9 @@ function renderCompare() {
     st.cmp = st.cmp.filter((c) => ENT.some((e) => e.code === c));
     if (!st.cmp.length) { st.cmp = [ENT[0].code]; st.cmpColor = { [ENT[0].code]: 0 }; }
   }
-  $('cmp-chips').replaceChildren(...(ENT.length ? ENT : D.entities).map((x) => {
+  const ABC = ['bank', 'securities'].includes(SC.key); // B161 (Khoa 19/12): NH & CK xếp mã theo ABC
+  const CH = [...(ENT.length ? ENT : D.entities)]; if (ABC) CH.sort((a, b) => a.code.localeCompare(b.code));
+  $('cmp-chips').replaceChildren(...CH.map((x) => {
     const on = st.cmp.includes(x.code);
     const c = el('button', { class: 'chip', 'aria-pressed': String(on) });
     if (on) { const d = el('span', { class: 'dot' }); d.style.background = colOf(x.code); c.appendChild(d); }

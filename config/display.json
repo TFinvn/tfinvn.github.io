@@ -249,7 +249,7 @@
       "ROA (%)": false,
       "ROE (%)": true,
       "Tăng trưởng doanh thu YoY (%)": false,
-      "Biên LN môi giới (%)": true,
+      "Biên LN môi giới (%)": false,
       "Tăng trưởng LNST YoY (%)": false,
       "Biên LNTT (%)": true,
       "Biên LN tự doanh (%)": false,

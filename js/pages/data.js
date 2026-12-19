@@ -1,11 +1,11 @@
 // Mục SỐ LIỆU: /so-lieu/<ngành>/<tong-quan|chi-tiet|so-sanh>
-import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612191616';
-import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612191616';
-import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612191616';
-import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612191616';
-import { navigate, setUrl, link } from '../router.js?v=202612191616';
-import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612191616';
-import { withAbbr, RENAME } from '../lib/abbr.js?v=202612191616';
+import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612191621';
+import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612191621';
+import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612191621';
+import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612191621';
+import { navigate, setUrl, link } from '../router.js?v=202612191621';
+import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612191621';
+import { withAbbr, RENAME } from '../lib/abbr.js?v=202612191621';
 
 export const TABS = [['tong-quan', 'Ngành'], ['chi-tiet', 'Chi tiết'], ['so-sanh', 'So sánh']];
 const cache = {}, ST = {};
@@ -1332,7 +1332,8 @@ function renderDetailXL(code) {
   const DET = xlLayout('Chi tiết', kqDetail(XL, XL.detail)).map(kqFix(XL));
   const KG = KPID[code] ? [...new Set(KPID[code].charts.map((c) => c.group))] : [];
   const groups = [...new Set(DET.map((c) => c.group))].sort((a, b) => order.indexOf(a) - order.indexOf(b))
-    .filter((g) => DET.some((c) => c.group === g && xlShow('Chi tiết', c.key, g))).concat(KG);
+    .filter((g) => DET.some((c) => c.group === g && xlShow('Chi tiết', c.key, g)));
+  { const at = groups.indexOf('Kết quả kinh doanh') + 1; groups.splice(at, 0, ...KG); } // B151 (Khoa 19/12): nhóm data riêng của mã (KPI) đứng ngay sau Kết quả kinh doanh
   if (!groups.includes(st.cat)) st.cat = groups[0];
   $('cat-chips').replaceChildren(...groups.map((g) => {
     const x = el('button', { class: 'chip', 'aria-pressed': String(g === st.cat) }, g);

@@ -1,11 +1,11 @@
 // Mục SỐ LIỆU: /so-lieu/<ngành>/<tong-quan|chi-tiet|so-sanh>
-import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612192135';
-import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612192135';
-import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612192135';
-import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612192135';
-import { navigate, setUrl, link } from '../router.js?v=202612192135';
-import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612192135';
-import { withAbbr, RENAME } from '../lib/abbr.js?v=202612192135';
+import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612192141';
+import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612192141';
+import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612192141';
+import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612192141';
+import { navigate, setUrl, link } from '../router.js?v=202612192141';
+import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612192141';
+import { withAbbr, RENAME } from '../lib/abbr.js?v=202612192141';
 
 export const TABS = [['tong-quan', 'Ngành'], ['chi-tiet', 'Chi tiết'], ['so-sanh', 'So sánh']];
 const cache = {}, ST = {};
@@ -754,6 +754,11 @@ function bankTotals() {
   // chuẩn chính (Khoa 17/12): 4 quý gần nhất = tổng trích lập 4 quý / dư nợ bình quân 5 điểm cuối quý (khớp NIM, ROE… tính theo 4 quý)
   T.ccT = T.dp.map((_, i) => { if (i < 4) return null; let t = 0, l = 0; for (let k = i - 3; k <= i; k++) { if (T.dp[k] == null) return null; t += T.dp[k]; }
     for (let k = i - 4; k <= i; k++) { if (!T.L[k]) return null; l += T.L[k]; } return t / (l / 5); });
+  // B163 (Khoa 19/12): nợ xấu hình thành mới toàn ngành — số tiền quý = tỷ lệ quý (dòng 143) × dư nợ bình quân đầu–cuối quý, cộng các NH;
+  // tốc độ 4 quý = tổng 4 quý / dư nợ bình quân 5 điểm cuối quý (cùng chuẩn Chi phí tín dụng)
+  T.nf = Q.map((_, i) => { if (!i || !R['143']) return null; let t = 0, n = 0; C0.forEach((c) => { const r = val('143', c, i), a = val('103', c, i), b = val('103', c, i - 1); if (r != null && a && b) { t += r * (a + b) / 2; n++; } }); return n ? t : null; });
+  T.nfT = T.nf.map((_, i) => { if (i < 4) return null; let t = 0, l = 0; for (let k = i - 3; k <= i; k++) { if (T.nf[k] == null) return null; t += T.nf[k]; }
+    for (let k = i - 4; k <= i; k++) { if (!T.L[k]) return null; l += T.L[k]; } return t / (l / 5); });
   // lũy kế từ đầu năm (số phát sinh) so với cùng kỳ năm trước
   const cum = (a) => { let t = 0, y0 = null, ok = false; return a.map((v, i) => { const y = Q[i].slice(-4); if (y !== y0) { t = 0; y0 = y; ok = Q[i].startsWith('Q1'); } if (v == null) { ok = false; return null; } t += v; return ok ? t : null; }); };
   const cumYoY = (a) => { const c = cum(a); return ch(c, 4); };
@@ -783,6 +788,9 @@ function tnCharts(T, sys) {
     { key: 'Toàn ngành · Chi phí trích lập dự phòng và tăng trưởng', title: 'Toàn ngành · Chi phí trích lập dự phòng và tăng trưởng', parts: combo([bar('Trích lập dự phòng', T.dp)], [...g(T.dp), ln('Lũy kế từ đầu năm YoY', T.cumYoY(T.dp), 4)]) },
     { key: 'Toàn ngành · Chi phí tín dụng (4 quý gần nhất)', title: 'Toàn ngành · Chi phí tín dụng (4 quý gần nhất)', sub: 'tổng trích lập 4 quý gần nhất / dư nợ cho vay bình quân · đường năm hóa theo quý (×4) đang ẩn, bấm chú thích để bật',
       parts: [{ kind: 'line', series: [ln('Chi phí tín dụng (4 quý gần nhất)', T.ccT, 0), { ...ln('Năm hóa theo quý (×4)', T.cc, 2), toggle: true, defHidden: true }] }] },
+    ...(T.nf.some((v) => v != null) ? [{ key: 'Toàn ngành · Tốc độ hình thành nợ xấu mới', title: 'Toàn ngành · Tốc độ hình thành nợ xấu mới',
+      sub: 'tỷ đồng (trục trái) · tỷ lệ 4 quý gần nhất / dư nợ bình quân (trục phải)',
+      parts: combo([bar('Nợ xấu hình thành mới trong quý', T.nf)], [ln('Tốc độ hình thành nợ xấu mới (4 quý)', T.nfT, 3), ln('Chi phí tín dụng (4 quý)', T.ccT, 2)]) }] : []),
     { key: 'Toàn ngành · Lợi suất tài sản (YOEA), chi phí vốn (COF) và NIM', title: 'Toàn ngành · Lợi suất tài sản (YOEA), chi phí vốn (COF) và NIM', sub: 'tỷ lệ · bình quân có trọng số theo quy mô', parts: [{ kind: 'line', series: [ln('NIM', T.nim, 0), ln('COF', T.cof, 2, [5, 3]), ...(T.yoea ? [ln('YOEA', T.yoea, 4, [2, 3])] : [])] }] },
   );
   return out;

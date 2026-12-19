@@ -266,7 +266,7 @@
       "Take rate cổ phiếu (%)": true,
       "Take rate môi giới (%)": true,
       "Tự doanh / VCSH": true,
-      "Tổng tài sản / VCSH (%)": true
+      "Tổng tài sản / VCSH (%)": false
     },
     "Tổng quan": {
       "Bảng chỉ số": true

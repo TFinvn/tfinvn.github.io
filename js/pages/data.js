@@ -1,11 +1,11 @@
 // Mục SỐ LIỆU: /so-lieu/<ngành>/<tong-quan|chi-tiet|so-sanh>
-import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612191400';
-import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612191400';
-import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612191400';
-import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612191400';
-import { navigate, setUrl, link } from '../router.js?v=202612191400';
-import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612191400';
-import { withAbbr, RENAME } from '../lib/abbr.js?v=202612191400';
+import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612191423';
+import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612191423';
+import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612191423';
+import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612191423';
+import { navigate, setUrl, link } from '../router.js?v=202612191423';
+import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612191423';
+import { withAbbr, RENAME } from '../lib/abbr.js?v=202612191423';
 
 export const TABS = [['tong-quan', 'Ngành'], ['chi-tiet', 'Chi tiết'], ['so-sanh', 'So sánh']];
 const cache = {}, ST = {};
@@ -814,6 +814,9 @@ function renderXepHang() {
   const RK_STACK = [{ key: 'Nợ xấu và nợ nhóm 2', of: ['Tỷ lệ nợ xấu', 'Nợ nhóm 2'], sub: 'Nợ nhóm 2–5 trên dư nợ cho vay · xếp theo tổng' },
     { key: 'CIR và chi phí dự phòng / TOI', of: ['Tỷ lệ chi phí trên doanh thu', 'Chi phí dự phòng / Thu nhập hoạt động'], sub: 'Phần thu nhập hoạt động bị chi phí và dự phòng lấy đi · xếp theo tổng' }];
   const byK = Object.fromEntries(NG.map((c) => [c.key, c]));
+  // B130 (Khoa 19/12): gộp 2 chỉ số cùng cột số tiền vào 1 chart — 2 loại chấm, xếp theo chấm thứ nhất
+  const RK_MERGE = SC.key === 'securities' ? [{ into: 'Biên LN môi giới (%)', add: 'Tỷ trọng DT môi giới (%)', title: 'Biên LN & tỷ trọng DT môi giới' },
+    { into: 'Margin spread (%)', add: ['Margin rate (%)', 'Tăng trưởng margin (%)'], title: 'Margin: lãi suất, spread & tăng trưởng' }] : [];
   // nợ xấu (nhóm 3–5) và nợ nhóm 2 theo số tiền, từng NH, kỳ đang xếp hạng
   const RK_ABS = 'Nợ xấu và nợ nhóm 2 (tỷ đồng)';
   // số tuyệt đối đặt ngay sau chỉ số tỷ lệ/tăng trưởng tương ứng (Khoa 17/12: cần cả con số tuyệt đối)
@@ -888,7 +891,7 @@ function renderXepHang() {
     const g = (r) => { const o = R[r]; if (!o) return null; const a = yr ? (o.y || {})[code] : o.v[code], x = a ? a[yr ? iY : iQ] : null; return x == null ? null : x; };
     const n = ['130', '131', '132'].map(g); return { g2: g('129'), npl: n.every((x) => x == null) ? null : n.reduce((t, x) => t + (x || 0), 0) }; };
   const items = []; NG.forEach((c) => {
-    if (RK_DROP.includes(c.key)) return;
+    if (RK_DROP.includes(c.key) || RK_MERGE.some((m) => [].concat(m.add).includes(c.key))) return;
     const g = RK_STACK.find((x) => x.of.includes(c.key));
     if (!g) items.push(c); else if (!items.some((x) => x.key === g.key)) {
       items.push({ key: g.key, title: g.key, stack: g });
@@ -898,7 +901,7 @@ function renderXepHang() {
   const list = xlOrder(RK, items.filter((c) => xlShow(RK, c.key)));
   if (st.rkSel && !list.some((c) => c.key === st.rkSel)) st.rkSel = '';
   const sel = $('rk-metric');
-  sel.replaceChildren(el('option', { value: '' }, `Tất cả chỉ số (${list.length})`), ...list.map((c) => el('option', { value: c.key }, c.stack ? c.title : withAbbr(nm(c.title)))));
+  sel.replaceChildren(el('option', { value: '' }, `Tất cả chỉ số (${list.length})`), ...list.map((c) => el('option', { value: c.key }, c.stack ? c.title : (RK_MERGE.find((m) => m.into === c.key) || {}).title || withAbbr(nm(c.title)))));
   sel.value = st.rkSel || ''; sel.onchange = () => { st.rkSel = sel.value; renderCompare(); };
   grid.classList.toggle('g2', !st.rkSel);
 
@@ -934,15 +937,16 @@ function renderXepHang() {
     const c = yr && c0.y ? { ...c0, ...c0.y } : c0;
     const { cats, arrs: [v] } = pickCodes(c.cats, [c.v]);
     const am = RK_AMT.filter((a) => a.after === c0.key && c.unit !== 'tỷ');
+    const mm = RK_MERGE.find((m) => m.into === c0.key), mg = mm ? [].concat(mm.add).map((k) => byK[k]).filter(Boolean).map((o) => (yr && o.y ? { ...o, ...o.y } : o)) : [];
     // có số tiền đi kèm (Khoa 17/12): cột = số tiền (trục trái), chấm = tỷ lệ (trục phải), vẫn xếp theo tỷ lệ
     const parts = am.length
       ? [{ kind: 'bar', grouping: am.length > 1 && !am[0].grp ? 'stacked' : 'clustered', series: am.map((a, j) => ({ name: a.key.replace(' (tỷ đồng)', ''), data: cats.map((k) => amtOf(a, k)), unit: 'tỷ', ci: j })) },
-        { kind: 'line', series: [{ name: nm(c.sub), data: v, unit: c.unit, ci: 2, dots: true, toggle: false }] }]
+        { kind: 'line', series: [{ name: nm(c.sub), data: v, unit: c.unit, ci: 2, dots: true, toggle: false }, ...mg.map((o, j) => ({ name: nm(o.sub), data: cats.map((k) => { const j = o.cats.indexOf(k); return j < 0 ? null : o.v[j]; }), unit: o.unit, ci: 1, fix: ['#1E88E5', '#C2185B'][j], dots: true })) /* B131: chấm thứ 3 hồng đậm thay than đen (Khoa 19/12: đen bị chìm) */] }]
       : [{ kind: 'bar', grouping: 'clustered', series: [{ name: nm(c.sub), data: v, unit: c.unit }] }];
     const tw = tbW(c.sub, yr), tbv = tw ? tw[tw.length - 1] : c.tb;
     if (tbv != null && !SC.noTB) parts.push({ kind: 'line', series: [{ name: 'TB ngành', data: cats.map(() => tbv), unit: c.unit, tb: true }] });
-    xlDraw(grid, 'rk-' + i, { title: withAbbr(nm(c.title)), labels: cats, parts, allLabels: true,
-      sub: am.length ? `cột: ${am.map((a) => a.key.replace(' (tỷ đồng)', '')).join(' + ')} (tỷ đồng, trục trái) · chấm: ${short(nm(c.sub))} (trục phải) · xếp theo chấm` : undefined });
+    xlDraw(grid, 'rk-' + i, { title: mm ? mm.title : withAbbr(nm(c.title)), labels: cats, parts, allLabels: true,
+      sub: am.length ? `cột: ${am.map((a) => a.key.replace(' (tỷ đồng)', '')).join(' + ')} (tỷ đồng, trục trái) · chấm: ${[c, ...mg].map((o) => short(nm(o.sub))).join(', ')} (trục phải) · xếp theo ${mg.length ? short(nm(c.sub)) : 'chấm'}` : undefined });
   });
   const tbl = fromD && !SC.noOvTable && show('Tổng quan', 'Bảng chỉ số');
   $('rk-table-block').classList.toggle('hidden', !tbl);

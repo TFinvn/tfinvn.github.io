@@ -526,7 +526,7 @@
         },
         "Vốn lưu động": {
           "Hàng tồn kho": true,
-          "Vòng quay hàng tồn kho": true,
+          "Vòng quay hàng tồn kho": false,
           "Phải thu ngắn hạn": true,
           "Phải thu dài hạn": true,
           "Tỷ trọng khoản phải thu": true,
@@ -769,7 +769,7 @@
         },
         "Vốn lưu động": {
           "Hàng tồn kho": true,
-          "Vòng quay hàng tồn kho": true,
+          "Vòng quay hàng tồn kho": false,
           "Phải thu ngắn hạn": true,
           "Phải thu dài hạn": true,
           "Tỷ trọng khoản phải thu": true,

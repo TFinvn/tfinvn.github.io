@@ -1,11 +1,11 @@
 // Mục SỐ LIỆU: /so-lieu/<ngành>/<tong-quan|chi-tiet|so-sanh>
-import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612191605';
-import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612191605';
-import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612191605';
-import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612191605';
-import { navigate, setUrl, link } from '../router.js?v=202612191605';
-import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612191605';
-import { withAbbr, RENAME } from '../lib/abbr.js?v=202612191605';
+import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612191611';
+import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612191611';
+import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612191611';
+import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612191611';
+import { navigate, setUrl, link } from '../router.js?v=202612191611';
+import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612191611';
+import { withAbbr, RENAME } from '../lib/abbr.js?v=202612191611';
 
 export const TABS = [['tong-quan', 'Ngành'], ['chi-tiet', 'Chi tiết'], ['so-sanh', 'So sánh']];
 const cache = {}, ST = {};
@@ -1313,6 +1313,8 @@ function kqFix(X) {
   const ok = X && X.rows && X.rows['93'] && X.rows['96'];
   return (c) => {
     if (!ok) return c;
+    if (c.key === 'Hàng tồn kho' && X.rows['38'] && c.parts.some((p) => p.kind === 'bar' && p.series.some((x) => x.row === 34))) // B149: gộp vòng quay HTK (trục ngoài bên phải, lần)
+      return { ...c, title: 'Hàng tồn kho & vòng quay', parts: [...c.parts.filter((p) => p.kind !== 'line'), ...c.parts.filter((p) => p.kind === 'line').map((p, i) => (i ? p : { ...p, series: [...p.series, { name: 'Vòng quay hàng tồn kho', row: 38, ax3: true, fix: '#C2185B' }] }))] };
     if (c.key === 'Biểu đồ doanh thu và lợi nhuận') return { ...c, parts: c.parts.map((p) => (p.kind === 'bar' ? { ...p, series: [...p.series].reverse() } : p)) };
     if (c.key !== 'Doanh thu' || !c.parts.some((p) => p.series.some((x) => x.row === 90))) return c;
     return { ...c, title: 'Doanh thu, lợi nhuận và tăng trưởng YoY', parts: [
@@ -1354,7 +1356,7 @@ function renderDetailXL(code) {
     ? { ...c, parts: c.parts.map((p) => (p.kind === 'line' ? { ...p, series: [...p.series, { name: 'SMLR (%)', row: 148 }] } : p)) } : c)).forEach((c, i) => {
     const noTB = (x) => SC.noTB && (x.tb || /^TB/i.test(String(x.name || '')));
     const parts = c.parts.map((p) => ({ kind: p.kind, grouping: p.grouping, sec: p.sec,
-      series: p.series.filter((x) => !noTB(x)).map((x) => ({ name: x.tb ? 'TB ngành' : nm(x.name), data: val(x.row), unit: XL.rows[x.row].unit, tb: x.tb, ...(x.fix ? { fix: x.fix } : {}) })) }))
+      series: p.series.filter((x) => !noTB(x)).map((x) => ({ name: x.tb ? 'TB ngành' : nm(x.name), data: val(x.row), unit: XL.rows[x.row].unit, tb: x.tb, ...(x.fix ? { fix: x.fix } : {}), ...(x.ax3 ? { ax3: true } : {}) })) }))
       .filter((p) => p.series.length);
     if (!parts.length) return;
     const dS = (n) => { const src = yr ? ((D.seriesY || {})[n] || {})[code] : (D.series[n] || {})[code], lab = yr ? (D.years || []).map(String) : D.quarters;
@@ -1509,7 +1511,7 @@ async function renderBCTC() {
   DET.filter((c) => c.group === st.bc2Cat && xlShow(BT, c.key, c.group)).forEach((c, i) => {
     const parts = c.parts.map((p) => ({ kind: p.kind, grouping: p.grouping, sec: p.sec,
       series: p.series.map((x) => (x.d ? { name: x.name, data: dSer(x.d), unit: x.unit }
-        : { name: x.name, data: (((yr ? X.rows[x.row].y : X.rows[x.row].v)[code]) || []).slice(-k), unit: X.rows[x.row].unit, ...(x.fix ? { fix: x.fix } : {}) })) }));
+        : { name: x.name, data: (((yr ? X.rows[x.row].y : X.rows[x.row].v)[code]) || []).slice(-k), unit: X.rows[x.row].unit, ...(x.fix ? { fix: x.fix } : {}), ...(x.ax3 ? { ax3: true } : {}) })) }));
     const rv = (row) => (X.rows[row] ? (((yr ? X.rows[row].y : X.rows[row].v)[code]) || []).slice(-k) : Q.slice(-k).map(() => null));
     if (asDet) parts.splice(0, parts.length, ...withScale(c.key, parts, rv, dSer));
     const s0 = trimLabels(Q.slice(-k), parts.flatMap((p) => p.series.map((x) => x.data)));

@@ -14,10 +14,11 @@ export function fmt(v, unit) {
 }
 export const withUnit = (v, u) => fmt(v, u) + (u === 'tỷ' && v != null ? ' tỷ' : '');
 
+const AX2 = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 2 });
 export function fmtAxis(v, unit) {
   if (unit === '%') return nf1.format(v * 100) + '%';
   const a = Math.abs(v);
-  return a >= 1e6 ? nf1.format(v / 1e6) + ' tr' : a >= 1e3 ? nf1.format(v / 1e3) + 'k' : a < 10 && !Number.isInteger(v) ? nf1.format(v) : nf0.format(v);
+  return a >= 1e6 ? nf1.format(v / 1e6) + ' tr' : a >= 1e3 ? nf1.format(v / 1e3) + 'k' : a < 1 && !Number.isInteger(v) ? AX2.format(v) : a < 10 && !Number.isInteger(v) ? nf1.format(v) : nf0.format(v);
 }
 
 export const pctChg = (a, b) => (a == null || b == null || b === 0) ? null : a / Math.abs(b) - 1;

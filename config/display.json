@@ -30,6 +30,7 @@
       "Tăng trưởng tín dụng": false
     },
     "Xếp hạng": {
+      "Tỷ suất sinh lời trên VCSH": true,
       "NIM (%)": true,
       "Tăng trưởng tín dụng": true,
       "Tăng trưởng tiền gửi": true,
@@ -50,7 +51,6 @@
       "Trích lập/Cho vay": true,
       "Vay các TCTD khác": true,
       "Tỷ suất sinh lời trên tài sản": false,
-      "Tỷ suất sinh lời trên VCSH": true,
       "Dư nợ đầu tư Trái phiếu": true,
       "Tiền gửi của TCTD khác / Nợ phải trả": true,
       "Lãi dự thu / Tổng tài sản (%)": true

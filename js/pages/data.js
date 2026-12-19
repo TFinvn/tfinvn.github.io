@@ -1,11 +1,11 @@
 // Mục SỐ LIỆU: /so-lieu/<ngành>/<tong-quan|chi-tiet|so-sanh>
-import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612191611';
-import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612191611';
-import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612191611';
-import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612191611';
-import { navigate, setUrl, link } from '../router.js?v=202612191611';
-import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612191611';
-import { withAbbr, RENAME } from '../lib/abbr.js?v=202612191611';
+import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612191616';
+import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612191616';
+import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612191616';
+import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612191616';
+import { navigate, setUrl, link } from '../router.js?v=202612191616';
+import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612191616';
+import { withAbbr, RENAME } from '../lib/abbr.js?v=202612191616';
 
 export const TABS = [['tong-quan', 'Ngành'], ['chi-tiet', 'Chi tiết'], ['so-sanh', 'So sánh']];
 const cache = {}, ST = {};
@@ -1315,6 +1315,10 @@ function kqFix(X) {
     if (!ok) return c;
     if (c.key === 'Hàng tồn kho' && X.rows['38'] && c.parts.some((p) => p.kind === 'bar' && p.series.some((x) => x.row === 34))) // B149: gộp vòng quay HTK (trục ngoài bên phải, lần)
       return { ...c, title: 'Hàng tồn kho & vòng quay', parts: [...c.parts.filter((p) => p.kind !== 'line'), ...c.parts.filter((p) => p.kind === 'line').map((p, i) => (i ? p : { ...p, series: [...p.series, { name: 'Vòng quay hàng tồn kho', row: 38, ax3: true, fix: '#C2185B' }] }))] };
+    if (c.key === 'Tỷ trọng khoản phải thu' && SC.key === 'realestate' && X.rows['47'] && X.rows['40'] && X.rows['76']) // B150 (Khoa 19/12): BĐS gộp phải thu NH + DH + tỷ trọng vào 1 chart
+      return { ...c, title: 'Phải thu ngắn hạn & dài hạn', parts: [
+        { kind: 'bar', grouping: 'stacked', sec: true, series: [{ name: 'Phải thu ngắn hạn', row: 47 }, { name: 'Phải thu dài hạn', row: 40 }] },
+        { kind: 'line', grouping: 'standard', sec: false, series: [{ name: 'Phải thu / Tổng tài sản', row: 76, fix: '#E6A100' }] }] }; // tăng trưởng YoY phải thu DH nổ hàng nghìn % khi nền gần 0 → bỏ
     if (c.key === 'Biểu đồ doanh thu và lợi nhuận') return { ...c, parts: c.parts.map((p) => (p.kind === 'bar' ? { ...p, series: [...p.series].reverse() } : p)) };
     if (c.key !== 'Doanh thu' || !c.parts.some((p) => p.series.some((x) => x.row === 90))) return c;
     return { ...c, title: 'Doanh thu, lợi nhuận và tăng trưởng YoY', parts: [

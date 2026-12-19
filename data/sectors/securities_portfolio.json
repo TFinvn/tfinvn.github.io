@@ -1,0 +1,117 @@
+{
+ "_ghi_chu": "Danh mục cổ phiếu tự doanh từ thuyết minh BCTC riêng. kl = gthl / giá đóng cửa ngày cuối quý (chưa điều chỉnh); kl_truoc = KL quý trước đã quy đổi cổ phiếu thưởng/chia tách trong quý.",
+ "SSI": {
+  "Q3/2026": {
+   "ngay": "30/09/2026",
+   "nguon": "BCTC riêng Q3/2026 – TM 7.1, 7.2",
+   "FVTPL": {
+    "ma": [
+     {
+      "ma": "MSB",
+      "gia_goc": 272559776916,
+      "gthl": 311169712000,
+      "gia": 14200,
+      "kl": 21913360,
+      "kl_truoc": 30000000
+     },
+     {
+      "ma": "VIC",
+      "gia_goc": 71173171580,
+      "gthl": 69285702200,
+      "gia": 227900,
+      "kl": 304018,
+      "kl_truoc": 151400
+     },
+     {
+      "ma": "MWG",
+      "gia_goc": 61232793118,
+      "gthl": 61139772800,
+      "gia": 72400,
+      "kl": 844472,
+      "kl_truoc": 502704
+     },
+     {
+      "ma": "FPT",
+      "gia_goc": 59831537595,
+      "gthl": 58088079000,
+      "gia": 63000,
+      "kl": 922033,
+      "kl_truoc": 453094
+     },
+     {
+      "ma": "HPG",
+      "gia_goc": 58201961203,
+      "gthl": 56416050600,
+      "gia": 20150,
+      "kl": 2799804,
+      "kl_truoc": 1506604
+     }
+    ],
+    "khac": {
+     "gia_goc": 485104887881,
+     "gthl": 478788347531
+    }
+   },
+   "AFS": {
+    "ma": [],
+    "khac": {
+     "gia_goc": 160599937846,
+     "gthl": 160184148000
+    },
+    "ghi": "AFS niêm yết không ghi tên từng mã"
+   }
+  },
+  "Q2/2026": {
+   "ngay": "30/06/2026",
+   "nguon": "BCTC riêng soát xét bán niên 2026 – TM 7.1",
+   "FVTPL": {
+    "ma": [
+     {
+      "ma": "MSB",
+      "gia_goc": 372507391746,
+      "gthl": 405000000000,
+      "gia": 16200,
+      "kl": 25000000,
+      "kl_truoc": null
+     },
+     {
+      "ma": "MWG",
+      "gia_goc": 40095464579,
+      "gthl": 39261182400,
+      "gia": 78100,
+      "kl": 502704,
+      "kl_truoc": null
+     },
+     {
+      "ma": "HPG",
+      "gia_goc": 36531777199,
+      "gthl": 35103873200,
+      "gia": 23300,
+      "kl": 1506604,
+      "kl_truoc": null
+     },
+     {
+      "ma": "VIC",
+      "gia_goc": 33466650002,
+      "gthl": 33308000000,
+      "gia": 220000,
+      "kl": 151400,
+      "kl_truoc": null
+     },
+     {
+      "ma": "FPT",
+      "gia_goc": 29504202044,
+      "gthl": 28915660800,
+      "gia": 70200,
+      "kl": 411904,
+      "kl_truoc": null
+     }
+    ],
+    "khac": {
+     "gia_goc": 277964193907,
+     "gthl": 278304247879
+    }
+   }
+  }
+ }
+}

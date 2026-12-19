@@ -1,11 +1,11 @@
 // Mục SỐ LIỆU: /so-lieu/<ngành>/<tong-quan|chi-tiet|so-sanh>
-import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612192155';
-import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612192155';
-import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612192155';
-import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612192155';
-import { navigate, setUrl, link } from '../router.js?v=202612192155';
-import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612192155';
-import { withAbbr, RENAME } from '../lib/abbr.js?v=202612192155';
+import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612192210';
+import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612192210';
+import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612192210';
+import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612192210';
+import { navigate, setUrl, link } from '../router.js?v=202612192210';
+import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612192210';
+import { withAbbr, RENAME } from '../lib/abbr.js?v=202612192210';
 
 export const TABS = [['tong-quan', 'Ngành'], ['chi-tiet', 'Chi tiết'], ['so-sanh', 'So sánh']];
 const cache = {}, ST = {};
@@ -745,8 +745,9 @@ function bankTotals() {
   const val = (r, c, i) => { const a = (R[r] && R[r].v[c]) || []; return a[i] == null ? null : a[i]; };
   const sum = (rs, i) => C0.reduce((t, c) => t + rs.reduce((u, r) => u + (val(r, c, i) || 0), 0), 0);
   const wavg = (r, ws, i) => { let n = 0, d = 0; C0.forEach((c) => { const x = val(r, c, i), w = ws.reduce((u, k) => u + (val(k, c, i) || 0), 0); if (x != null && w) { n += x * w; d += w; } }); return d ? n / d : null; };
-  const T = { q: Q, L: [], npl: [], g2: [], dp: [], nim: [], cof: [] };
-  Q.forEach((_, i) => { T.L.push(sum(['103'], i)); T.npl.push(sum(['130', '131', '132'], i)); T.g2.push(sum(['129'], i));
+  const T = { q: Q, L: [], dep: [], npl: [], g2: [], dp: [], nim: [], cof: [] };
+  Q.forEach((_, i) => { T.L.push(sum(['103'], i)); T.dep.push(sum(['67'], i)); // B166: tiền gửi KH toàn ngành
+    T.npl.push(sum(['130', '131', '132'], i)); T.g2.push(sum(['129'], i));
     T.dp.push(-sum(['54'], i)); T.nim.push(wavg('4', ['103', '104', '105', '106'], i)); T.cof.push(wavg('10', ['67', '68', '69'], i)); });
   const ch = (a, k) => a.map((v, i) => (i >= k && a[i - k] ? v / a[i - k] - 1 : null));
   const ytd = (a) => a.map((v, i) => { const y = +Q[i].slice(-4), j = Q.indexOf('Q4/' + (y - 1)); return j >= 0 && a[j] ? v / a[j] - 1 : null; });
@@ -778,7 +779,10 @@ function tnCharts(T, sys) {
   const combo = (bars, lines) => [{ kind: 'bar', grouping: 'clustered', series: bars }, { kind: 'line', series: lines }];
   const g = (a) => [ln('Tăng trưởng QoQ', T.ch(a, 1), 2), ln('Tăng trưởng YoY', T.ch(a, 4), 3, [5, 3])];
   const out = [
-    { key: 'Toàn ngành · Dư nợ tín dụng và tăng trưởng', title: 'Toàn ngành · Dư nợ tín dụng và tăng trưởng', parts: combo([bar('Dư nợ cho vay KH', T.L)], [...g(T.L), ln('Tăng trưởng YTD', T.ytd(T.L), 4, [2, 3])]) },
+    // B166 (Khoa 19/12): dư nợ cho vay và tiền gửi KH toàn ngành cạnh nhau; QoQ mặc định ẩn, bấm chú thích để bật
+    { key: 'Toàn ngành · Dư nợ tín dụng và tăng trưởng', title: 'Toàn ngành · Dư nợ tín dụng, tiền gửi và tăng trưởng', sub: 'tỷ đồng (trục trái) · tỷ lệ (trục phải)',
+      parts: combo([bar('Dư nợ cho vay KH', T.L, 0), bar('Tiền gửi khách hàng', T.dep, 1)], [{ ...ln('YoY tín dụng', T.ch(T.L, 4), 3), fix: '#1E88E5' }, { ...ln('YoY tiền gửi', T.ch(T.dep, 4), 3), fix: '#7A5C9E' }, { ...ln('YTD tín dụng', T.ytd(T.L), 4), fix: '#C2185B' }, { ...ln('YTD tiền gửi', T.ytd(T.dep), 4), fix: '#B8903F' },
+        { ...ln('QoQ tín dụng', T.ch(T.L, 1), 2), fix: '#D9785A', toggle: true, defHidden: true }, { ...ln('QoQ tiền gửi', T.ch(T.dep, 1), 2), fix: '#4A79A0', toggle: true, defHidden: true }]) },
   ];
   const S = T.q.map((q) => (sys[q] == null ? null : sys[q]));
   if (S.some((v) => v != null)) {

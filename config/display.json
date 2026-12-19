@@ -538,8 +538,8 @@
           "Cơ cấu tài sản ngắn hạn": true,
           "Cơ cấu tài sản dài hạn": true,
           "Tài sản cố định": true,
-          "Diễn biến hoạt động kinh doanh vốn": true,
-          "Đầu tư tài chính ngắn hạn và dài hạn": true,
+          "Diễn biến hoạt động kinh doanh vốn": false,
+          "Đầu tư tài chính ngắn hạn và dài hạn": false,
           "Tỷ lệ nợ/VCSH": true,
           "Cơ cấu nguồn nợ vay": true
         },
@@ -784,8 +784,8 @@
           "Cơ cấu tài sản ngắn hạn": true,
           "Cơ cấu tài sản dài hạn": true,
           "Tài sản cố định": true,
-          "Diễn biến hoạt động kinh doanh vốn": true,
-          "Đầu tư tài chính ngắn hạn và dài hạn": true,
+          "Diễn biến hoạt động kinh doanh vốn": false,
+          "Đầu tư tài chính ngắn hạn và dài hạn": false,
           "Tỷ lệ nợ/VCSH": true,
           "Cơ cấu nguồn nợ vay": true
         },

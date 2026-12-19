@@ -1,11 +1,11 @@
 // Mục SỐ LIỆU: /so-lieu/<ngành>/<tong-quan|chi-tiet|so-sanh>
-import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612191630';
-import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612191630';
-import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612191630';
-import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612191630';
-import { navigate, setUrl, link } from '../router.js?v=202612191630';
-import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612191630';
-import { withAbbr, RENAME } from '../lib/abbr.js?v=202612191630';
+import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612191638';
+import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612191638';
+import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612191638';
+import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612191638';
+import { navigate, setUrl, link } from '../router.js?v=202612191638';
+import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612191638';
+import { withAbbr, RENAME } from '../lib/abbr.js?v=202612191638';
 
 export const TABS = [['tong-quan', 'Ngành'], ['chi-tiet', 'Chi tiết'], ['so-sanh', 'So sánh']];
 const cache = {}, ST = {};
@@ -1314,6 +1314,7 @@ const KQ_LN = { group: 'Kết quả kinh doanh', key: 'Cơ cấu lợi nhuận',
   { kind: 'bar', grouping: 'stacked', sec: true, series: [{ name: 'Lợi nhuận gộp', row: 5 }, { name: 'LN tài chính', row: 19 }, { name: 'LN công ty liên kết', row: 20 }, { name: 'LN khác', row: 21 }, { name: 'CP bán hàng & QLDN', row: 22 }] },
   { kind: 'line', grouping: 'standard', sec: false, series: [{ name: 'Tỷ trọng LN tài chính / LNTT', row: '_lntc', fix: '#7A5C9E' }] }] };
 function kqDetail(X, list) {
+  if (!['production', 'realestate'].includes(SC.key)) return list; // B157: chỉ SX & BĐS (NH có dòng 4/117 nhưng nghĩa khác)
   if (!X || !X.rows || !X.rows['4'] || !X.rows['117']) return list;
   if (!X.rows._dttc) {
     const mk = (a, b) => { const o = {}; for (const c of Object.keys(a || {})) { const f = (b || {})[c] || []; o[c] = a[c].map((v, i) => (v == null || f[i] == null || v + f[i] <= 0 ? null : f[i] / (v + f[i]))); } return o; };
@@ -1335,7 +1336,7 @@ function kqDetail(X, list) {
 // B141/B142 (Khoa 19/12) — SX & BĐS: chart "Biểu đồ doanh thu và lợi nhuận" xếp cột DT → LN gộp → LN ròng;
 // chart "Doanh thu" gộp luôn LN gộp & LNST (3 cột + 3 đường YoY). Các chart lặp đã tắt trong config.
 function kqFix(X) {
-  const ok = X && X.rows && X.rows['93'] && X.rows['96'];
+  const ok = ['production', 'realestate'].includes(SC.key) && X && X.rows && X.rows['93'] && X.rows['96'];
   return (c) => {
     if (!ok) return c;
     if (c.key === 'Hàng tồn kho' && X.rows['38'] && c.parts.some((p) => p.kind === 'bar' && p.series.some((x) => x.row === 34))) // B149: gộp vòng quay HTK (trục ngoài bên phải, lần)

@@ -1,11 +1,11 @@
 // Mục SỐ LIỆU: /so-lieu/<ngành>/<tong-quan|chi-tiet|so-sanh>
-import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612191530';
-import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612191530';
-import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612191530';
-import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612191530';
-import { navigate, setUrl, link } from '../router.js?v=202612191530';
-import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612191530';
-import { withAbbr, RENAME } from '../lib/abbr.js?v=202612191530';
+import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612191555';
+import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612191555';
+import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612191555';
+import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612191555';
+import { navigate, setUrl, link } from '../router.js?v=202612191555';
+import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612191555';
+import { withAbbr, RENAME } from '../lib/abbr.js?v=202612191555';
 
 export const TABS = [['tong-quan', 'Ngành'], ['chi-tiet', 'Chi tiết'], ['so-sanh', 'So sánh']];
 const cache = {}, ST = {};
@@ -1280,10 +1280,50 @@ async function drawPortfolio(grid, code) {
   };
   render();
 }
+// B143 (Khoa 19/12) — SX & BĐS: cơ cấu doanh thu = DT bán hàng (thuần) + DT tài chính, kèm tỷ trọng DT tài chính
+const KQ_DT = { group: 'Kết quả kinh doanh', key: 'Cơ cấu doanh thu', title: 'Cơ cấu doanh thu: bán hàng & tài chính', parts: [
+  { kind: 'bar', grouping: 'stacked', sec: true, series: [{ name: 'Doanh thu bán hàng', row: 4 }, { name: 'Doanh thu tài chính', row: 117 }] },
+  { kind: 'line', grouping: 'standard', sec: false, series: [{ name: 'Tỷ trọng DT tài chính / tổng DT', row: '_dttc', fix: '#E6A100' }] }] };
+// B146: cột LN theo đúng chỉ tiêu BCTC (LN gộp + LN TC + liên kết + khác + CP BH&QLDN âm) — cộng lại = LNTT
+const KQ_LN = { group: 'Kết quả kinh doanh', key: 'Cơ cấu lợi nhuận', title: 'Cơ cấu lợi nhuận trước thuế: kinh doanh chính & tài chính', parts: [
+  { kind: 'bar', grouping: 'stacked', sec: true, series: [{ name: 'Lợi nhuận gộp', row: 5 }, { name: 'LN tài chính', row: 19 }, { name: 'LN công ty liên kết', row: 20 }, { name: 'LN khác', row: 21 }, { name: 'CP bán hàng & QLDN', row: 22 }] },
+  { kind: 'line', grouping: 'standard', sec: false, series: [{ name: 'Tỷ trọng LN tài chính / LNTT', row: '_lntc', fix: '#C2185B' }] }] };
+function kqDetail(X, list) {
+  if (!X || !X.rows || !X.rows['4'] || !X.rows['117']) return list;
+  if (!X.rows._dttc) {
+    const mk = (a, b) => { const o = {}; for (const c of Object.keys(a || {})) { const f = (b || {})[c] || []; o[c] = a[c].map((v, i) => (v == null || f[i] == null || v + f[i] <= 0 ? null : f[i] / (v + f[i]))); } return o; };
+    X.rows._dttc = { unit: '%', v: mk(X.rows['4'].v, X.rows['117'].v), y: mk(X.rows['4'].y, X.rows['117'].y) };
+  }
+  const ok2 = ['5', '19', '20', '21', '22'].every((r) => X.rows[r]);
+  if (ok2 && !X.rows._lnkd) { // LN kinh doanh chính = LN gộp + chi phí hoạt động (dòng 22 mang dấu âm = −(CPBH + QLDN)); LNTT = tổng 4 phần
+    const kd = (f) => { const o = {}; for (const c of Object.keys(X.rows['5'][f] || {})) { const op = (X.rows['22'][f] || {})[c] || []; o[c] = X.rows['5'][f][c].map((v, i) => (v == null ? null : v + (op[i] || 0))); } return o; };
+    const tc = (f, K) => { const o = {}; for (const c of Object.keys(K)) { const g = (r) => ((X.rows[r][f] || {})[c] || []);
+      o[c] = K[c].map((v, i) => { if (v == null) return null; const t = v + (g('19')[i] || 0) + (g('20')[i] || 0) + (g('21')[i] || 0); return t > 0 && g('19')[i] != null ? g('19')[i] / t : null; }); } return o; };
+    const v = kd('v'), y = kd('y');
+    X.rows._lnkd = { unit: 'tỷ', v, y }; X.rows._lntc = { unit: '%', v: tc('v', v), y: tc('y', y) };
+  }
+  if (list.some((c) => c.key === KQ_DT.key)) return list;
+  // B145 (Khoa 19/12): gộp cơ cấu doanh thu & lợi nhuận vào 1 chart — mỗi kỳ 2 cột chồng đứng cạnh nhau
+  return [...list, !X.rows._lnkd ? KQ_DT : { ...KQ_DT, title: 'Cơ cấu doanh thu & lợi nhuận',
+    parts: [KQ_DT.parts[0], KQ_LN.parts[0], { ...KQ_DT.parts[1], series: [...KQ_DT.parts[1].series, ...KQ_LN.parts[1].series] }] }];
+}
+// B141/B142 (Khoa 19/12) — SX & BĐS: chart "Biểu đồ doanh thu và lợi nhuận" xếp cột DT → LN gộp → LN ròng;
+// chart "Doanh thu" gộp luôn LN gộp & LNST (3 cột + 3 đường YoY). Các chart lặp đã tắt trong config.
+function kqFix(X) {
+  const ok = X && X.rows && X.rows['93'] && X.rows['96'];
+  return (c) => {
+    if (!ok) return c;
+    if (c.key === 'Biểu đồ doanh thu và lợi nhuận') return { ...c, parts: c.parts.map((p) => (p.kind === 'bar' ? { ...p, series: [...p.series].reverse() } : p)) };
+    if (c.key !== 'Doanh thu' || !c.parts.some((p) => p.series.some((x) => x.row === 90))) return c;
+    return { ...c, title: 'Doanh thu, lợi nhuận và tăng trưởng YoY', parts: [
+      { kind: 'bar', grouping: 'clustered', sec: true, series: [{ name: 'Doanh thu thuần', row: 4 }, { name: 'Lợi nhuận gộp', row: 5 }, { name: 'Lợi nhuận ròng', row: 7 }] },
+      { kind: 'line', grouping: 'standard', sec: false, series: [{ name: 'Tăng trưởng doanh thu YoY', row: 90 }, { name: 'Tăng trưởng LNG YoY', row: 93 }, { name: 'Tăng trưởng LNST YoY', row: 96 }] }] };
+  };
+}
 function renderDetailXL(code) {
   if (kpiNeedsLoad(code)) { ensureKpi(code).then(() => { if (st.ent === code) renderDetail(); }); }
   const order = D.categories.map((c) => c.name);
-  const DET = xlLayout('Chi tiết', XL.detail);
+  const DET = xlLayout('Chi tiết', kqDetail(XL, XL.detail)).map(kqFix(XL));
   const KG = KPID[code] ? [...new Set(KPID[code].charts.map((c) => c.group))] : [];
   const groups = [...new Set(DET.map((c) => c.group))].sort((a, b) => order.indexOf(a) - order.indexOf(b))
     .filter((g) => DET.some((c) => c.group === g && xlShow('Chi tiết', c.key, g))).concat(KG);
@@ -1314,7 +1354,7 @@ function renderDetailXL(code) {
     ? { ...c, parts: c.parts.map((p) => (p.kind === 'line' ? { ...p, series: [...p.series, { name: 'SMLR (%)', row: 148 }] } : p)) } : c)).forEach((c, i) => {
     const noTB = (x) => SC.noTB && (x.tb || /^TB/i.test(String(x.name || '')));
     const parts = c.parts.map((p) => ({ kind: p.kind, grouping: p.grouping, sec: p.sec,
-      series: p.series.filter((x) => !noTB(x)).map((x) => ({ name: x.tb ? 'TB ngành' : nm(x.name), data: val(x.row), unit: XL.rows[x.row].unit, tb: x.tb })) }))
+      series: p.series.filter((x) => !noTB(x)).map((x) => ({ name: x.tb ? 'TB ngành' : nm(x.name), data: val(x.row), unit: XL.rows[x.row].unit, tb: x.tb, ...(x.fix ? { fix: x.fix } : {}) })) }))
       .filter((p) => p.series.length);
     if (!parts.length) return;
     const dS = (n) => { const src = yr ? ((D.seriesY || {})[n] || {})[code] : (D.series[n] || {})[code], lab = yr ? (D.years || []).map(String) : D.quarters;
@@ -1450,8 +1490,8 @@ async function renderBCTC() {
   const nm = (D.entities.find((e) => e.code === code) || {}).name || X.names?.[code] || '';
   $('bc2-name').replaceChildren(...(nm ? nameWithLogo(code, nm) : [code]));
   const BT = asDet ? 'Chi tiết' : 'Báo cáo tài chính';
-  const det0 = asDet ? [...X.detail, ...RE_EXTRA] : X.detail; // BĐS: thêm các chỉ số sức khỏe tài chính (từ số từng mã) mà bộ BCTC chưa có
-  const DET = xlLayout(BT, det0), g0 = [...new Set(det0.map((c) => c.group))];
+  const det0 = kqDetail(X, asDet ? [...X.detail, ...RE_EXTRA] : X.detail); // BĐS: thêm các chỉ số sức khỏe tài chính (từ số từng mã) mà bộ BCTC chưa có
+  const DET = xlLayout(BT, det0).map(kqFix(X)), g0 = [...new Set(det0.map((c) => c.group))];
   const groups = g0.filter((g) => DET.some((c) => c.group === g && xlShow(BT, c.key, c.group)));
   if (!groups.includes(st.bc2Cat)) st.bc2Cat = groups[0];
   $('bc2-cats').replaceChildren(...groups.map((g) => {
@@ -1469,7 +1509,7 @@ async function renderBCTC() {
   DET.filter((c) => c.group === st.bc2Cat && xlShow(BT, c.key, c.group)).forEach((c, i) => {
     const parts = c.parts.map((p) => ({ kind: p.kind, grouping: p.grouping, sec: p.sec,
       series: p.series.map((x) => (x.d ? { name: x.name, data: dSer(x.d), unit: x.unit }
-        : { name: x.name, data: (((yr ? X.rows[x.row].y : X.rows[x.row].v)[code]) || []).slice(-k), unit: X.rows[x.row].unit })) }));
+        : { name: x.name, data: (((yr ? X.rows[x.row].y : X.rows[x.row].v)[code]) || []).slice(-k), unit: X.rows[x.row].unit, ...(x.fix ? { fix: x.fix } : {}) })) }));
     const rv = (row) => (X.rows[row] ? (((yr ? X.rows[row].y : X.rows[row].v)[code]) || []).slice(-k) : Q.slice(-k).map(() => null));
     if (asDet) parts.splice(0, parts.length, ...withScale(c.key, parts, rv, dSer));
     const s0 = trimLabels(Q.slice(-k), parts.flatMap((p) => p.series.map((x) => x.data)));

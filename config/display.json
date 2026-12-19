@@ -504,11 +504,12 @@
       "Biểu đồ": {
         "Kết quả kinh doanh": {
           "Biểu đồ doanh thu và lợi nhuận": true,
-          "Biểu đồ doanh thu và lợi nhuận gộp": true,
-          "Biểu đồ doanh thu và lợi nhuận ròng": true,
+          "Biểu đồ doanh thu và lợi nhuận gộp": false,
+          "Biểu đồ doanh thu và lợi nhuận ròng": false,
           "Doanh thu": true,
-          "Lợi nhuận gộp": true,
-          "Lợi nhuận sau thuế": true,
+          "Cơ cấu doanh thu": true,
+          "Lợi nhuận gộp": false,
+          "Lợi nhuận sau thuế": false,
           "Biên lợi nhuận": false,
           "Cấu trúc lợi nhuận trước thuế": true,
           "Cấu trúc chi phí": true,
@@ -747,11 +748,12 @@
       "Biểu đồ": {
         "Kết quả kinh doanh": {
           "Biểu đồ doanh thu và lợi nhuận": true,
-          "Biểu đồ doanh thu và lợi nhuận gộp": true,
-          "Biểu đồ doanh thu và lợi nhuận ròng": true,
+          "Biểu đồ doanh thu và lợi nhuận gộp": false,
+          "Biểu đồ doanh thu và lợi nhuận ròng": false,
           "Doanh thu": true,
-          "Lợi nhuận gộp": true,
-          "Lợi nhuận sau thuế": true,
+          "Cơ cấu doanh thu": true,
+          "Lợi nhuận gộp": false,
+          "Lợi nhuận sau thuế": false,
           "Biên lợi nhuận": false,
           "Cấu trúc lợi nhuận trước thuế": true,
           "Cấu trúc chi phí": true,

@@ -250,7 +250,7 @@
       "ROE (%)": true,
       "Tăng trưởng doanh thu YoY (%)": true,
       "Biên LN môi giới (%)": true,
-      "Tăng trưởng LNST YoY (%)": true,
+      "Tăng trưởng LNST YoY (%)": false,
       "Biên LNTT (%)": true,
       "Biên LN tự doanh (%)": true,
       "Margin spread (%)": true,

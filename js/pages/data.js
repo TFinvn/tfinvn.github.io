@@ -1,11 +1,11 @@
 // Mục SỐ LIỆU: /so-lieu/<ngành>/<tong-quan|chi-tiet|so-sanh>
-import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612191229';
-import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612191229';
-import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612191229';
-import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612191229';
-import { navigate, setUrl, link } from '../router.js?v=202612191229';
-import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612191229';
-import { withAbbr, RENAME } from '../lib/abbr.js?v=202612191229';
+import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612191300';
+import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612191300';
+import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612191300';
+import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612191300';
+import { navigate, setUrl, link } from '../router.js?v=202612191300';
+import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612191300';
+import { withAbbr, RENAME } from '../lib/abbr.js?v=202612191300';
 
 export const TABS = [['tong-quan', 'Ngành'], ['chi-tiet', 'Chi tiết'], ['so-sanh', 'So sánh']];
 const cache = {}, ST = {};
@@ -1237,7 +1237,7 @@ async function drawPortfolio(grid, code) {
   const P = PORT[code]; if (!P) return;
   const qs = Object.keys(P).sort((a, b) => { const f = (x) => +x.slice(3) * 10 + +x[1]; return f(b) - f(a); });
   const card = el('div', { class: 'card', style: 'grid-column:1/-1' }); grid.prepend(card);
-  let q = qs[0], kind = 'FVTPL';
+  let q = qs[0], kind = P[qs[0]].FVTPL ? 'FVTPL' : 'AFS';
   const nf = (v, d = 0) => Math.abs(v).toLocaleString('vi-VN', { minimumFractionDigits: d, maximumFractionDigits: d });
   const sg = (v, d) => (v > 0 ? '+' : v < 0 ? '−' : '') + nf(v, d), cl = (v) => (v > 0 ? '#1E7B3C' : v < 0 ? '#C62828' : 'inherit');
   const ll = (a, p) => `<td style="color:${cl(a)}"><b>${sg(a, 1)}</b> <span style="font-size:.85em">(${sg(p, 1)}%)</span></td>`;
@@ -1250,13 +1250,14 @@ async function drawPortfolio(grid, code) {
     const hasPrev = ma.some((r) => r.kl_truoc != null);
     const rows = ma.map((r, i) => { const pn = now[i], vn = pn ? r.kl * pn : null, d = r.kl_truoc != null ? r.kl - r.kl_truoc : null;
       return `<tr><td class="l"><b>${r.ma}</b></td><td>${nf(r.kl)}</td>${hasPrev ? `<td style="color:${cl(d || 0)}">${d == null ? '—' : d === 0 ? '0' : sg(d, 0)}</td>` : ''}<td>${nf(r.gia_goc / r.kl)}</td><td>${nf(r.gia)}</td><td>${pn ? nf(pn) : '—'}</td><td>${nf(r.gthl / 1e9, 1)}</td>${ll((r.gthl - r.gia_goc) / 1e9, (r.gthl / r.gia_goc - 1) * 100)}${vn ? ll((vn - r.gia_goc) / 1e9, (vn / r.gia_goc - 1) * 100) : '<td>—</td>'}<td>${bar(r.gthl)}</td></tr>`; }).join('');
+    const sold = ''; // B128: bỏ dòng 'bán hết' — xem từng quý qua ô chọn quý
     const dash = '<td>—</td>', khac = kh ? `<tr><td class="l">${ma.length ? 'Cổ phiếu khác' : 'Cổ phiếu niêm yết'}</td>${dash}${hasPrev ? dash : ''}${dash}${dash}${dash}<td>${nf(kh.gthl / 1e9, 1)}</td>${ll((kh.gthl - kh.gia_goc) / 1e9, (kh.gthl / kh.gia_goc - 1) * 100)}${dash}<td>${bar(kh.gthl, '#9FC9A9')}</td></tr>` : '';
     const btn = (k) => `<button data-k="${k}" class="chip" aria-pressed="${k === kind}">${k}</button>`;
     card.innerHTML = `<div class="card-h"><div><h3>Danh mục cổ phiếu tự doanh</h3><div class="sub">Cổ phiếu niêm yết ${kind} · ${R.ngay}${ma.length ? ' · giá hiện tại: phiên gần nhất' : ''}</div></div><div style="display:flex;gap:6px;align-items:center">${['FVTPL', 'AFS'].filter((k) => R[k]).map(btn).join('')}<select class="pf-q" style="padding:4px 8px;border-radius:8px;border:1px solid #cfd8d2">${qs.map((x) => `<option ${x === q ? 'selected' : ''}>${x}</option>`).join('')}</select></div></div>
-      <div class="data-table" style="margin-top:10px;overflow-x:auto"><table style="width:100%;font-size:.92em"><thead><tr><th class="l">Mã</th><th>Số lượng (cp)</th>${hasPrev ? '<th>+/− SL so với quý trước</th>' : ''}<th>Giá vốn (đ)</th><th>Giá ${R.ngay.slice(0, 5)} (đ)</th><th>Giá hiện tại (đ)</th><th>Giá trị ${R.ngay.slice(0, 5)} (tỷ)</th><th>Lãi/lỗ tạm tính ${R.ngay.slice(0, 5)} (tỷ)</th><th>Lãi/lỗ theo giá hiện tại (tỷ)</th><th style="width:130px">Tỷ trọng</th></tr></thead>
-      <tbody>${rows}${khac}<tr style="border-top:2px solid #cfd8d2"><td class="l"><b>Tổng</b></td>${dash}${hasPrev ? dash : ''}${dash}${dash}${dash}<td><b>${nf(tot / 1e9, 1)}</b></td>${ll((tot - totC) / 1e9, (tot / totC - 1) * 100)}${dash}<td></td></tr></tbody></table></div>`;
+      <div class="data-table" style="margin-top:10px;overflow-x:auto"><table style="width:100%;font-size:.92em"><thead><tr><th class="l">Mã</th><th>Số lượng (cp)</th>${hasPrev ? `<th>+/− SL so với ${R.ky_truoc ? R.ky_truoc.slice(0, 5) + '/' + R.ky_truoc.slice(8) : 'quý trước'}</th>` : ''}<th>Giá vốn (đ)</th><th>Giá ${R.ngay.slice(0, 5)} (đ)</th><th>Giá hiện tại (đ)</th><th>Giá trị ${R.ngay.slice(0, 5)} (tỷ)</th><th>Lãi/lỗ tạm tính ${R.ngay.slice(0, 5)} (tỷ)</th><th>Lãi/lỗ theo giá hiện tại (tỷ)</th><th style="width:130px">Tỷ trọng</th></tr></thead>
+      <tbody>${rows}${sold}${khac}<tr style="border-top:2px solid #cfd8d2"><td class="l"><b>Tổng</b></td>${dash}${hasPrev ? dash : ''}${dash}${dash}${dash}<td><b>${nf(tot / 1e9, 1)}</b></td>${ll((tot - totC) / 1e9, (tot / totC - 1) * 100)}${dash}<td></td></tr></tbody></table></div>`;
     card.querySelectorAll('button[data-k]').forEach((b) => { b.onclick = () => { kind = b.dataset.k; render(); }; });
-    card.querySelector('.pf-q').onchange = (e) => { q = e.target.value; if (!P[q][kind]) kind = 'FVTPL'; render(); };
+    card.querySelector('.pf-q').onchange = (e) => { q = e.target.value; if (!P[q][kind]) kind = P[q].FVTPL ? 'FVTPL' : 'AFS'; render(); };
   };
   render();
 }

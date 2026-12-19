@@ -49,7 +49,7 @@
       "Dự phòng / Cho vay": true,
       "Trích lập/Cho vay": true,
       "Vay các TCTD khác": true,
-      "Tỷ suất sinh lời trên tài sản": true,
+      "Tỷ suất sinh lời trên tài sản": false,
       "Tỷ suất sinh lời trên VCSH": true,
       "Dư nợ đầu tư Trái phiếu": true,
       "Tiền gửi của TCTD khác / Nợ phải trả": true,

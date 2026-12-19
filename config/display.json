@@ -330,7 +330,7 @@
           "Cơ cấu AFS": true,
           "Cơ cấu HTM": true,
           "Đánh giá lại tài sản": true,
-          "Hiệu suất đầu tư mảng tự doanh": true,
+          "Hiệu suất đầu tư mảng tự doanh": false,
           "Cơ cấu tài sản tự doanh": false,
           "Tỷ trọng lãi FVTPL": false,
           "Mảng Tự doanh": false,

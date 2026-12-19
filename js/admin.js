@@ -1,19 +1,19 @@
 // Trang quản trị TFin (bản GitHub Pages): bật/tắt biểu đồ, lưu thẳng config/display.json vào kho GitHub
-import { $, el } from './lib/dom.js?v=202612191142';
-import { withAbbr } from './lib/abbr.js?v=202612191142';
-import { initPosts, showList, isDirty } from './admin-posts.js?v=202612191142';
-import { initFormulas } from './admin-formulas.js?v=202612191142';
-import { initBctc, renderSaved } from './admin-bctc.js?v=202612191142';
-import { initMacro, renderMacro } from './admin-macro.js?v=202612191142';
-import { initKafi, loadKafi, kafiDirty } from './admin-kafi.js?v=202612191142';
+import { $, el } from './lib/dom.js?v=202612191218';
+import { withAbbr } from './lib/abbr.js?v=202612191218';
+import { initPosts, showList, isDirty } from './admin-posts.js?v=202612191218';
+import { initFormulas } from './admin-formulas.js?v=202612191218';
+import { initBctc, renderSaved } from './admin-bctc.js?v=202612191218';
+import { initMacro, renderMacro } from './admin-macro.js?v=202612191218';
+import { initKafi, loadKafi, kafiDirty } from './admin-kafi.js?v=202612191218';
 
 const SECTOR_LABEL = { 'ngan-hang': 'Ngân hàng', 'chung-khoan': 'Chứng khoán', 'bat-dong-san': 'Bất động sản', 'san-xuat': 'Sản xuất' };
 const FILE = 'config/display.json';
 const LS = 'tfin_admin_github';
 const REMOVED = new Set(['chung-khoan|Sinh lời|Biên lợi nhuận gộp', 'chung-khoan|Sinh lời|Doanh thu', 'chung-khoan|Môi giới|BLN Môi giới',
   'san-xuat|Kết quả kinh doanh|Biên lợi nhuận', 'bat-dong-san|Kết quả kinh doanh|Biên lợi nhuận',
-  'chung-khoan|Cho vay margin|Tăng trưởng số tiền Margin cho vay', 'chung-khoan|Cho vay margin|Cho vay ký quỹ', 'chung-khoan|Tự doanh|Mảng Tự doanh', 'chung-khoan|Tự doanh|BLN Tự doanh', 'chung-khoan|Tự doanh|Cơ cấu tài sản tự doanh', 'chung-khoan|Tự doanh|Tỷ trọng lãi FVTPL', 'chung-khoan|Tự doanh|Giá gốc FVTPL', 'chung-khoan|Tự doanh|Giá gốc AFS', 'chung-khoan|Tự doanh|Giá gốc HTM', 'chung-khoan|Tự doanh|Giá gốc đầu tư tài chính', 'chung-khoan|Xếp hạng|Biên lợi nhuận gộp (%)', 'chung-khoan|So sánh|Sinh lời|Biên lợi nhuận gộp (%)']); // B103, B104
-const SHOW_AS = { 'chung-khoan|Biên LNTT': 'Doanh thu, LNTT', 'chung-khoan|Mảng cho vay': 'Biên lợi nhuận cho vay', 'chung-khoan|Cấu trúc phân bổ tài sản': 'Tỷ trọng phân bổ tài sản' }; // B101: tên chart trên web khác khóa config
+  'chung-khoan|Cho vay margin|Tăng trưởng số tiền Margin cho vay', 'chung-khoan|Cho vay margin|Cho vay ký quỹ', 'chung-khoan|Tự doanh|Mảng Tự doanh', 'chung-khoan|Tự doanh|Hiệu suất đầu tư mảng tự doanh', 'chung-khoan|Tự doanh|BLN Tự doanh', 'chung-khoan|Tự doanh|Cơ cấu tài sản tự doanh', 'chung-khoan|Tự doanh|Tỷ trọng lãi FVTPL', 'chung-khoan|Tự doanh|Giá gốc FVTPL', 'chung-khoan|Tự doanh|Giá gốc AFS', 'chung-khoan|Tự doanh|Giá gốc HTM', 'chung-khoan|Tự doanh|Giá gốc đầu tư tài chính', 'chung-khoan|Xếp hạng|Biên lợi nhuận gộp (%)', 'chung-khoan|So sánh|Sinh lời|Biên lợi nhuận gộp (%)']); // B103, B104
+const SHOW_AS = { 'chung-khoan|Biên LNTT': 'Doanh thu, LNTT', 'chung-khoan|Mảng cho vay': 'Biên lợi nhuận cho vay', 'chung-khoan|Cấu trúc phân bổ tài sản': 'Tỷ trọng phân bổ tài sản', 'chung-khoan|Tài sản tự doanh': 'Tài sản & hiệu suất tự doanh' }; // B101: tên chart trên web khác khóa config
 const short = (n) => n.replace(/ \(%\)$/, '');
 
 function toast(msg) {

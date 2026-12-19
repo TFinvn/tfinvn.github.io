@@ -1,6 +1,6 @@
 // Vẽ biểu đồ theo định nghĩa lấy từ file Excel: cột / đường / vùng; cụm, chồng, chồng 100%; 2 trục khi khác đơn vị.
-import { fmt } from './format.js?v=202612191142';
-import { C, draw, charts, chartCard, axisOpts, xCat, legendItem } from './charts.js?v=202612191142';
+import { fmt } from './format.js?v=202612191218';
+import { C, draw, charts, chartCard, axisOpts, xCat, legendItem } from './charts.js?v=202612191218';
 
 // Bảng màu cố định (đủ cho 16 mã) — mã nào cũng giữ một màu
 export const PAL = [...C.s, '#5B6B82', '#D4A017', '#2E7D5B', '#B03A6F', '#6C8EBF', '#8C6D46', '#3B3F8F', '#7FA36B', '#C0504D', '#4BACC6'];
@@ -106,7 +106,15 @@ export function xlDraw(grid, id, spec) {
     type: 'bar', data: { labels: spec.labels, datasets: sets },
     options: {
       interaction: { mode: 'index', intersect: false }, scales,
-      plugins: { tooltip: { callbacks: { label: (c) => {
+      plugins: { tooltip: { callbacks: {
+        footer: (items) => { // B121 (Khoa 19/12): cột chồng từ 2 chỉ tiêu -> thêm dòng Tổng khi rê chuột
+          const st = items.filter((it) => /^[ab]\d+$/.test(String(it.dataset.stack || '')) && it.raw != null);
+          if (st.length < 2) return '';
+          const d0 = st[0].dataset, useRaw = d0.raw && d0.rawUnit && d0.rawUnit !== '%';
+          if (d0.unit === '%' && !useRaw) return '';
+          const sum = st.reduce((t, it) => t + ((useRaw ? it.dataset.raw[it.dataIndex] : it.raw) || 0), 0), u = useRaw ? d0.rawUnit : d0.unit;
+          return ` ${fmt(sum, u)}   Tổng`; },
+        label: (c) => {
         const d = c.dataset, v = c.raw;
         return ` ${fmt(v, d.unit)}${d.raw && d.rawUnit !== '%' ? ` (${fmt(d.raw[c.dataIndex], d.rawUnit)}${d.rawUnit === 'tỷ' ? ' tỷ' : ''})` : ''}   ${d.label}`;
       } } } },

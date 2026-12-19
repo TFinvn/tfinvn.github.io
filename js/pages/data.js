@@ -1,11 +1,11 @@
 // Mục SỐ LIỆU: /so-lieu/<ngành>/<tong-quan|chi-tiet|so-sanh>
-import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612191142';
-import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612191142';
-import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612191142';
-import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612191142';
-import { navigate, setUrl, link } from '../router.js?v=202612191142';
-import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612191142';
-import { withAbbr, RENAME } from '../lib/abbr.js?v=202612191142';
+import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612191218';
+import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612191218';
+import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612191218';
+import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612191218';
+import { navigate, setUrl, link } from '../router.js?v=202612191218';
+import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612191218';
+import { withAbbr, RENAME } from '../lib/abbr.js?v=202612191218';
 
 export const TABS = [['tong-quan', 'Ngành'], ['chi-tiet', 'Chi tiết'], ['so-sanh', 'So sánh']];
 const cache = {}, ST = {};
@@ -1326,6 +1326,13 @@ function renderDetailXL(code) {
     if (SC.key === 'securities' && c.key === 'Tài sản tự doanh') { // B118 (Khoa 19/12): gộp 'Cơ cấu tài sản tự doanh' vào đây = 3 đường tỷ trọng % ẩn sẵn
       const bp = parts.find((p) => p.kind === 'bar'), lp = parts.find((p) => p.kind === 'line');
       if (bp && lp) { const tot = bp.series[0].data.map((_, i) => bp.series.reduce((t, x) => t + (x.data[i] || 0), 0));
+        // B120 (Khoa 19/12): gộp 'Hiệu suất đầu tư mảng tự doanh' vào đây — cột LN Tự doanh + đường hiệu suất (quy năm, TS bình quân) là đường chính; tăng trưởng TS ẩn sẵn
+        lp.series.forEach((x) => { if (!x.tb) { x.defHidden = true; x.toggle = true; } });
+        if (XL.rows['102'] && XL.rows['141']) { const n = (yr ? XL.years : XL.quarters).length;
+          const fr = (r) => { const a = (yr ? XL.rows[r].y : XL.rows[r].v)[code] || []; return Array.from({ length: n }, (_, i) => { const v = a[i - (n - a.length)]; return v == null ? null : v; }); };
+          const LN = fr('102'), TS = fr('141');
+          parts.splice(parts.indexOf(bp) + 1, 0, { kind: 'bar', grouping: 'clustered', sec: bp.sec, series: [{ name: 'LN Tự doanh', data: LN.slice(-k), unit: bp.series[0].unit, ci: 5, toggle: true }] });
+          lp.series.unshift({ name: 'Hiệu suất tự doanh' + (yr ? '' : ' (quy năm)'), data: LN.map((v, i) => (v == null || TS[i] == null || TS[i - 1] == null || TS[i] + TS[i - 1] <= 0 ? null : v * (yr ? 1 : 4) / ((TS[i] + TS[i - 1]) / 2))).slice(-k), unit: '%', ci: 2, toggle: true }); }
         bp.series.forEach((x, j) => lp.series.push({ name: 'Tỷ trọng ' + x.name.replace('Tài sản ', ''), data: x.data.map((v, i) => (v == null || !(tot[i] > 0) ? null : v / tot[i])), unit: '%', ci: 3 + j, toggle: true, defHidden: true })); }
     }
     if (SC.key === 'securities' && c.key === 'Hiệu suất đầu tư mảng tự doanh') parts.forEach((p) => { // B114: TS Tự doanh trước, LN sau; B115: theo quý quy năm ×4
@@ -1353,7 +1360,7 @@ function renderDetailXL(code) {
     }
     const s0 = trimLabels(Q.slice(-k), parts.flatMap((p) => p.series.filter((x) => !x.tb).map((x) => x.data)));
     parts.forEach((p) => p.series.forEach((x) => { x.data = x.data.slice(s0); }));
-    xlDraw(grid, 'bc-' + i, { title: (SC.key === 'securities' && ({ 'Biên LNTT': 'Doanh thu, LNTT', 'Mảng cho vay': 'Biên lợi nhuận cho vay', 'Cấu trúc phân bổ tài sản': 'Tỷ trọng phân bổ tài sản' })[c.key]) || (BX && c.parts.some((p) => p.kind === 'area') && RENAME[c.key]) || c.title, labels: Q.slice(-k).slice(s0), parts });
+    xlDraw(grid, 'bc-' + i, { title: (SC.key === 'securities' && ({ 'Biên LNTT': 'Doanh thu, LNTT', 'Mảng cho vay': 'Biên lợi nhuận cho vay', 'Cấu trúc phân bổ tài sản': 'Tỷ trọng phân bổ tài sản', 'Tài sản tự doanh': 'Tài sản & hiệu suất tự doanh' })[c.key]) || (BX && c.parts.some((p) => p.kind === 'area') && RENAME[c.key]) || c.title, labels: Q.slice(-k).slice(s0), parts });
   });
   if (BX) BX.out.filter((c) => c.group === st.cat && xlShow('Chi tiết', c.key, c.group)).forEach((c, j) => {
     const parts = c.parts.map((p) => ({ ...p, series: p.series.filter((x) => x.data.some((v) => v != null)) })).filter((p) => p.series.length);

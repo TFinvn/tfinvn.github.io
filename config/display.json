@@ -310,6 +310,7 @@
           "Biên lợi nhuận từng mảng": true,
           "Tăng trưởng từng mảng": true,
           "ROE": true,
+          "Cấu trúc phân bổ tài sản": true,
           "ROA": false,
           "Doanh thu": false
         },
@@ -322,23 +323,22 @@
           "Mảng cho vay": true
         },
         "Tự doanh": {
-          "Hiệu suất đầu tư mảng tự doanh": true,
           "Tài sản tự doanh": true,
-          "Cơ cấu tài sản tự doanh": false,
-          "Cơ cấu lãi từ FVTPL": true,
-          "Tỷ trọng lãi FVTPL": false,
-          "Mảng Tự doanh": false,
           "Cơ cấu tự doanh": true,
           "Cơ cấu FVTPL": true,
+          "Cơ cấu lãi từ FVTPL": true,
           "Cơ cấu AFS": true,
           "Cơ cấu HTM": true,
           "Đánh giá lại tài sản": true,
+          "Hiệu suất đầu tư mảng tự doanh": true,
+          "Cơ cấu tài sản tự doanh": false,
+          "Tỷ trọng lãi FVTPL": false,
+          "Mảng Tự doanh": false,
           "Giá gốc FVTPL": false,
           "Giá gốc AFS": false,
           "Giá gốc HTM": false,
           "BLN Tự doanh": false,
-          "Giá gốc đầu tư tài chính": false,
-          "Cấu trúc phân bổ tài sản": true
+          "Giá gốc đầu tư tài chính": false
         },
         "Môi giới": {
           "Mảng Môi giới": true,

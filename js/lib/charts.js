@@ -1,6 +1,6 @@
 // Nền tảng biểu đồ dùng chung: màu, plugin (crosshair, đường TB, watermark), thẻ biểu đồ, xem bảng
-import { el, $, buildTable } from './dom.js?v=202612192128';
-import { fmt, fmtAxis } from './format.js?v=202612192128';
+import { el, $, buildTable } from './dom.js?v=202612192135';
+import { fmt, fmtAxis } from './format.js?v=202612192135';
 
 const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 export const C = {
@@ -165,7 +165,8 @@ function openZoom(id) {
       plugins: { ...(o.plugins || {}),
         title: { display: true, text: name, align: 'start', color: C.text, font: { size: 20, weight: '700' }, padding: { bottom: 2 } },
         subtitle: { display: !!sub, text: sub, align: 'start', color: C.text2, font: { size: 14 }, padding: { bottom: 10 } },
-        legend: { display: true, position: 'top', align: 'start', labels: { boxWidth: 14, boxHeight: 14, color: C.text2, padding: 16, font: { size: 14 } } } } },
+        legend: { display: true, position: 'top', align: 'start', labels: { boxWidth: 14, boxHeight: 14, color: C.text2, padding: 16, font: { size: 14 },
+          sort: (a, b) => a.datasetIndex - b.datasetIndex /* B162: giữ đúng thứ tự chú thích như ngoài thẻ (Chart.js mặc định xếp theo 'order' → cột bị đẩy xuống cuối) */ } } } },
     plugins: [bgWhite],
   });
   dl.onclick = () => {

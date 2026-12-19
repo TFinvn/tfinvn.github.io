@@ -1,11 +1,11 @@
 // Mục SỐ LIỆU: /so-lieu/<ngành>/<tong-quan|chi-tiet|so-sanh>
-import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612191429';
-import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612191429';
-import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612191429';
-import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612191429';
-import { navigate, setUrl, link } from '../router.js?v=202612191429';
-import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612191429';
-import { withAbbr, RENAME } from '../lib/abbr.js?v=202612191429';
+import { $, el, segControl, kpiCard, getJSON } from '../lib/dom.js?v=202612191437';
+import { fmt, withUnit, qLabel, pctChg, chgHtml } from '../lib/format.js?v=202612191437';
+import { C, draw, dropCharts, chartCard, barDs, lineDs, axisOpts, xCat, yCat, tipLabel, seriesTable, legendItem } from '../lib/charts.js?v=202612191437';
+import { SECTORS, sectorBySlug } from '../sectors/index.js?v=202612191437';
+import { navigate, setUrl, link } from '../router.js?v=202612191437';
+import { xlDraw, trimLabels, PAL } from '../lib/xlchart.js?v=202612191437';
+import { withAbbr, RENAME } from '../lib/abbr.js?v=202612191437';
 
 export const TABS = [['tong-quan', 'Ngành'], ['chi-tiet', 'Chi tiết'], ['so-sanh', 'So sánh']];
 const cache = {}, ST = {};
@@ -817,6 +817,7 @@ function renderXepHang() {
   // B130 (Khoa 19/12): gộp 2 chỉ số cùng cột số tiền vào 1 chart — 2 loại chấm, xếp theo chấm thứ nhất
   const RK_MERGE = SC.key === 'securities' ? [{ into: 'Biên LN môi giới (%)', add: 'Tỷ trọng DT môi giới (%)', title: 'Biên LN & tỷ trọng DT môi giới' },
     { into: 'Biên LNTT (%)', add: 'Tăng trưởng LNTT YoY (%)', title: 'Biên LNTT & tăng trưởng LNTT' },
+    { into: 'Take rate cổ phiếu (%)', add: 'Take rate môi giới (%)', title: 'Take rate cổ phiếu & môi giới (gồm phái sinh)' },
     { into: 'Margin spread (%)', add: ['Margin rate (%)', 'Tăng trưởng margin (%)'], title: 'Margin: lãi suất, spread & tăng trưởng' }] : [];
   // nợ xấu (nhóm 3–5) và nợ nhóm 2 theo số tiền, từng NH, kỳ đang xếp hạng
   const RK_ABS = 'Nợ xấu và nợ nhóm 2 (tỷ đồng)';
